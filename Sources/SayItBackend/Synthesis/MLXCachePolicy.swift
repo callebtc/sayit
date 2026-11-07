@@ -9,6 +9,10 @@ enum MLXCachePolicy {
     /// 4.4–5.0 GB for 10–42 s references without changing latency, whereas
     /// 0 and 256 MiB caps raised the real-time factor by up to 4x.
     static let qwen3TTSCacheLimit = 1 << 30
+    /// Woof decodes whole sentences through a causal SEANet stack, so freed
+    /// activation buffers vary by sentence length and would otherwise grow
+    /// across requests up to the device memory limit.
+    static let underdogWoofCacheLimit = 256 << 20
 
     static func cacheLimit(
         forModelType modelType: String,
@@ -17,6 +21,8 @@ enum MLXCachePolicy {
         switch modelType.lowercased() {
         case "qwen3_tts":
             min(qwen3TTSCacheLimit, defaultLimit)
+        case "underdog_woof":
+            min(underdogWoofCacheLimit, defaultLimit)
         default:
             defaultLimit
         }
