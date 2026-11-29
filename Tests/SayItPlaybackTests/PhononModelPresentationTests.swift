@@ -49,6 +49,38 @@ struct PhononModelPresentationTests {
         )
     }
 
+    @Test("Model rows show capability badges instead of redundant section labels")
+    @MainActor
+    func modelRowCapabilityBadges() throws {
+        let models = Dictionary(
+            uniqueKeysWithValues: try ModelCatalogLoader()
+                .bundledCatalog()
+                .models
+                .map { ($0.id.rawValue, $0) }
+        )
+
+        #expect(
+            ModelRowView.badges(for: try #require(models["phonon-31m-en"]))
+                .map(\.title) == []
+        )
+        #expect(
+            ModelRowView.badges(for: try #require(models["kokoro-bf16"]))
+                .map(\.title) == ["Multilingual"]
+        )
+        #expect(
+            ModelRowView.badges(for: try #require(models["omnivoice"]))
+                .map(\.title) == ["Voice cloning"]
+        )
+        #expect(
+            ModelRowView.badges(for: try #require(models["zonos3-mini"]))
+                .map(\.title) == ["Voice cloning", "Multilingual"]
+        )
+        #expect(
+            ModelRowView.badges(for: try #require(models["moss-tts"]))
+                .map(\.title) == ["Unavailable"]
+        )
+    }
+
     private func phononModel() throws -> ModelDescriptor {
         try #require(ModelCatalogLoader().bundledCatalog().models.first {
             $0.id.rawValue == "phonon-31m-en"

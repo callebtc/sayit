@@ -130,6 +130,13 @@ struct ModelCatalogTests {
             "qwen3-06b-base-8bit",
             "qwen3-17b-customvoice-8bit",
             "omnivoice",
+            "zonos3-mini",
+            "voxcpm2-4bit",
+            "ming-3-05b-8bit",
+            "ming-3-tiny-4bit",
+            "vibevoice-realtime-05b-8bit",
+            "voxtral-4b-tts-4bit",
+            "higgs-audio-v3-tts-4b",
         ])
 
         let ranked = models
@@ -137,12 +144,19 @@ struct ModelCatalogTests {
                 model.experience.map { ($0.recommendationRank, model.id) }
             }
             .sorted { $0.0 < $1.0 }
-        #expect(ranked.prefix(5).map { $0.1.rawValue } == [
+        #expect(ranked.prefix(12).map { $0.1.rawValue } == [
             "phonon-31m-en",
             "kokoro-bf16",
             "qwen3-06b-base-8bit",
             "qwen3-17b-customvoice-8bit",
             "omnivoice",
+            "zonos3-mini",
+            "voxcpm2-4bit",
+            "ming-3-05b-8bit",
+            "ming-3-tiny-4bit",
+            "vibevoice-realtime-05b-8bit",
+            "voxtral-4b-tts-4bit",
+            "higgs-audio-v3-tts-4b",
         ])
         #expect(ranked.map(\.0) == Array(1...ranked.count))
     }
@@ -366,10 +380,15 @@ struct ModelCatalogTests {
 
         let supertonic = try #require(models["supertonic-3"])
         #expect(supertonic.modelType == "supertonic")
+        #expect(supertonic.stability == .experimental)
+        #expect(supertonic.experience?.note?.localizedCaseInsensitiveContains("glitchy") == true)
         #expect(supertonic.voices.count == 10)
         #expect(supertonic.languages.count == 31)
         #expect(!supertonic.capabilities.languageSelection)
         #expect(supertonic.supportsNativeSpeakingPace)
+
+        let vibeVoice15B = try #require(models["vibevoice-15b"])
+        #expect(vibeVoice15B.stability == .experimental)
 
         let zonos3 = try #require(models["zonos3-mini"])
         #expect(zonos3.modelType == "zonos3")

@@ -2,6 +2,11 @@ import SayItCore
 import SwiftUI
 
 struct ModelRowView: View {
+    struct Badge: Equatable, Sendable {
+        let title: String
+        let tint: Color
+    }
+
     @Environment(AppState.self) private var state
     @State private var isConfirmingDelete = false
     @State private var isConfirmingMemoryUse = false
@@ -20,12 +25,8 @@ struct ModelRowView: View {
                 HStack(spacing: 6) {
                     Text(model.displayName)
                         .fontWeight(.semibold)
-                    if model.stability == .recommended {
-                        SayItBadge(title: "Recommended")
-                    } else if model.stability == .experimental {
-                        SayItBadge(title: "Experimental", tint: .orange)
-                    } else if model.stability == .unavailable {
-                        SayItBadge(title: "Unavailable", tint: .secondary)
+                    ForEach(Self.badges(for: model), id: \.title) { badge in
+                        SayItBadge(title: badge.title, tint: badge.tint)
                     }
                 }
                 Text(modelSummary)
@@ -140,6 +141,20 @@ struct ModelRowView: View {
                 : "The background service must be connected to manage models."
         )
         .accessibilityElement(children: .contain)
+    }
+
+    static func badges(for model: ModelDescriptor) -> [Badge] {
+        if model.stability == .unavailable {
+            return [Badge(title: "Unavailable", tint: .secondary)]
+        }
+        var badges: [Badge] = []
+        if model.capabilities.voiceCloning {
+            badges.append(Badge(title: "Voice cloning", tint: .indigo))
+        }
+        if model.languages.count > 1 {
+            badges.append(Badge(title: "Multilingual", tint: .secondary))
+        }
+        return badges
     }
 
     private var statusSymbol: String {
