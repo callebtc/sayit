@@ -2529,6 +2529,23 @@ struct BackendServiceCommandTests {
             await fixture.synthesizer.requestedVoiceDescriptions.last
                 == "Dramatic narrator"
         )
+
+        let customDescriptionFailure = try await terminalErrorCode(
+            for: SpeechSubmission(
+                text: "Custom description overrides default preset.",
+                source: .frontend,
+                modelID: "qwen3-17b-voicedesign-8bit",
+                voiceSelection: .automaticStable,
+                voiceDescription: "Gravelly British detective",
+                permitsLongText: true
+            ),
+            service: fixture.service
+        )
+        #expect(customDescriptionFailure == "synthesis.failed")
+        #expect(
+            await fixture.synthesizer.requestedVoiceDescriptions.last
+                == "Gravelly British detective"
+        )
     }
 
     @Test("Playback startup failures are not reported as synthesis failures")

@@ -89,7 +89,7 @@ public struct ModelDescriptor: Codable, Identifiable, Equatable, Sendable {
 
     public var supportsNativeSpeakingPace: Bool {
         switch modelType.lowercased() {
-        case "kokoro", "kokoro_tts":
+        case "kokoro", "kokoro_tts", "supertonic", "supertonic_tts", "zonos3", "zonos3_mini":
             true
         default:
             false

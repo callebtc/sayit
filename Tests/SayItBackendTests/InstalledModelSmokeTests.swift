@@ -313,6 +313,10 @@ struct InstalledModelSmokeTests {
                 )
             )
         }
+        let auditVoiceDescription = auditValue(
+            "SAYIT_MODEL_AUDIT_VOICE_DESCRIPTION",
+            in: environment
+        )
         let voices: [String?]
         if environment["SAYIT_MODEL_AUDIT_ALL_VOICES"] == "1",
            !model.voices.isEmpty {
@@ -322,6 +326,9 @@ struct InstalledModelSmokeTests {
             in: environment
         ) {
             voices = [requestedVoice]
+        } else if auditVoiceDescription != nil,
+                  model.capabilities.voiceDescription {
+            voices = [nil]
         } else {
             voices = [model.defaultVoice]
         }
@@ -330,10 +337,13 @@ struct InstalledModelSmokeTests {
             "SAYIT_MODEL_AUDIT_LANGUAGE",
             in: environment
         )
-        let auditVoiceDescription = auditValue(
-            "SAYIT_MODEL_AUDIT_VOICE_DESCRIPTION",
+        let auditSpeakingPace = auditValue(
+            "SAYIT_MODEL_AUDIT_SPEAKING_PACE",
             in: environment
         )
+        .flatMap(Double.init)
+        .flatMap(SpeakingPace.init(rawValue:))
+            ?? .natural
 
         let repeats = max(
             1,
@@ -382,6 +392,9 @@ struct InstalledModelSmokeTests {
                             : .standard
                         : .savedProfile,
                     voiceReference: voiceReference,
+                    speakingPace: model.supportsNativeSpeakingPace
+                        ? auditSpeakingPace
+                        : .natural,
                     source: .preview
                 )
 

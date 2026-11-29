@@ -15,6 +15,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
     private static let minimumListItemPause: TimeInterval = 0.25
     private static let maxCachedReferenceAudios = 4
     private static let maxCachedQwen3Conditionings = 4
+    private static let maxCachedSpeakerEmbeddings = 4
     private static let fastStartFirstChunkTarget = 60
     private static let fastStartFirstChunkThreshold = 90
     private static let dramaFastStartFirstChunkTarget = 60
@@ -26,6 +27,13 @@ actor SynthesisActor: BackendSpeechSynthesizing {
     static let orpheusChunker = TextChunker(
         targetCharacterCount: 90,
         hardCharacterLimit: 120
+    )
+    // Ming 3.0 Tiny caps at 250 decode steps (~20 s) and Ming 3.0 0.5B caps
+    // combined prompt + patch positions at 512. Keep chunks bounded so long
+    // passages complete cleanly instead of truncating mid-paragraph.
+    static let mingChunker = TextChunker(
+        targetCharacterCount: 160,
+        hardCharacterLimit: 240
     )
     private static let operationGate = SynthesisOperationGate()
     // Read once, before any model narrows it, so other models get it back.
@@ -59,11 +67,33 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         let conditioning: Qwen3TTSModel.Qwen3TTSReferenceConditioning
     }
 
+    private struct Zonos3SpeakerCacheKey: Hashable {
+        let modelID: ObjectIdentifier
+        let audioID: ObjectIdentifier
+    }
+
+    private struct Zonos3SpeakerCacheEntry {
+        let referenceAudio: MLXArray
+        let embedding: MaterializedArray
+    }
+
+    private struct Higgs3ReferenceCacheKey: Hashable {
+        let modelID: ObjectIdentifier
+        let audioID: ObjectIdentifier
+        let transcript: String
+    }
+
+    private struct Higgs3ReferenceCacheEntry {
+        let referenceAudio: MLXArray
+        let reference: HiggsV3Reference
+    }
+
     private let modelURLProvider: ModelURLProvider
     private var chunker: TextChunker
     private var chunkDelay: Double = 0
     private var paragraphPause: Double = 0.18
     private var idleUnloadDelay: Double = 600
+    private var zonos3Speed: Float = 1.0
     private var loadedModel: SpeechGenerationModel?
     private var loadedModelID: ModelID?
     private var loadedModelURL: URL?
@@ -73,6 +103,10 @@ actor SynthesisActor: BackendSpeechSynthesizing {
     private var referenceAudioCacheOrder: [ReferenceAudioCacheKey] = []
     private var qwen3ConditioningCache: [Qwen3ConditioningCacheKey: Qwen3ConditioningCacheEntry] = [:]
     private var qwen3ConditioningCacheOrder: [Qwen3ConditioningCacheKey] = []
+    private var zonos3SpeakerCache: [Zonos3SpeakerCacheKey: Zonos3SpeakerCacheEntry] = [:]
+    private var zonos3SpeakerCacheOrder: [Zonos3SpeakerCacheKey] = []
+    private var higgs3ReferenceCache: [Higgs3ReferenceCacheKey: Higgs3ReferenceCacheEntry] = [:]
+    private var higgs3ReferenceCacheOrder: [Higgs3ReferenceCacheKey] = []
     private var operationGeneration: UInt64 = 0
     private var requestArrivalOrder: UInt64 = 0
     private var activeOperation: ActiveOperation?
@@ -372,6 +406,31 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                 transcript: transcript,
                 language: language
             )
+        } else if let zonos3 = loadedModel as? Zonos3Model,
+                  let voiceReference,
+                  voiceReference.kind == .audio,
+                  let referenceAudio = try? cachedReferenceAudio(
+                      from: voiceReference.audioURL,
+                      targetSampleRate: Double(loadedModel.sampleRate)
+                  ) {
+            retainedReferenceAudio = referenceAudio
+            _ = try? cachedZonos3SpeakerEmbedding(
+                for: zonos3,
+                referenceAudio: referenceAudio
+            )
+        } else if let higgs = loadedModel as? HiggsAudio3TTSModel,
+                  let voiceReference,
+                  voiceReference.kind == .audio,
+                  let referenceAudio = try? cachedReferenceAudio(
+                      from: voiceReference.audioURL,
+                      targetSampleRate: Double(loadedModel.sampleRate)
+                  ) {
+            retainedReferenceAudio = referenceAudio
+            _ = try? cachedHiggs3Reference(
+                for: higgs,
+                referenceAudio: referenceAudio,
+                transcript: voiceReference.transcript
+            )
         }
         try checkOperation(operationID)
         synchronizeMLXAfterSuccess()
@@ -520,6 +579,44 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                 referenceAudio: referenceAudio,
                 generationParameters: parameters
             )
+        } else if let zonos3 = loadedModel as? Zonos3Model {
+            let speakerEmbedding = try referenceAudio.map {
+                try cachedZonos3SpeakerEmbedding(for: zonos3, referenceAudio: $0)
+            }
+            samples = try await SerializedSpeechModel(zonos3)
+                .generateZonos3Samples(
+                    text: text,
+                    voice: speakerEmbedding == nil ? model.defaultVoice : nil,
+                    speakerEmbedding: SerializedMaterializedArray(speakerEmbedding),
+                    language: language,
+                    generationParameters: parameters,
+                    options: zonos3Options(speed: 1.0, tuning: tuning)
+                )
+        } else if let higgs = loadedModel as? HiggsAudio3TTSModel,
+                  let referenceAudio {
+            let cachedReference = try cachedHiggs3Reference(
+                for: higgs,
+                referenceAudio: referenceAudio,
+                transcript: reference?.transcript
+            )
+            samples = try await SerializedSpeechModel(higgs)
+                .generateHiggs3Samples(
+                    text: text,
+                    reference: SerializedHiggs3Reference(cachedReference),
+                    generationParameters: parameters
+                )
+        } else if let mingTiny = loadedModel as? MingTinyModel {
+            let options = mingTinyOptions(from: tuning)
+            samples = try await SerializedSpeechModel(mingTiny)
+                .generateMingTinySamples(
+                    text: text,
+                    voice: referenceAudio == nil ? model.defaultVoice : nil,
+                    referenceAudio: SerializedMLXArray(referenceAudio),
+                    refText: reference?.transcript,
+                    language: Self.normalizedMingLanguage(language),
+                    options: options,
+                    generationParameters: parameters
+                )
         } else {
             samples = try await SerializedSpeechModel(loadedModel)
                 .generateSamples(
@@ -569,6 +666,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         guard let loadedModel else {
             throw SynthesisError.modelNotInstalled
         }
+        zonos3Speed = 1.0
         try applySpeakingPace(
             request.speakingPace,
             to: loadedModel,
@@ -596,10 +694,21 @@ actor SynthesisActor: BackendSpeechSynthesizing {
             request.cleanedText.paragraphBreakStartOffsets ?? []
         )
         let modelTypeLower = request.model.modelType.lowercased()
-        let usesShortChunks = ["orpheus", "orpheus_tts"].contains(modelTypeLower)
-        var chunks = try (usesShortChunks ? Self.orpheusChunker : chunker).chunks(
+        let activeChunker: TextChunker
+        let separatesParagraphs: Bool
+        if ["orpheus", "orpheus_tts"].contains(modelTypeLower) {
+            activeChunker = Self.orpheusChunker
+            separatesParagraphs = true
+        } else if ["ming_dense", "dense", "ming_tiny", "lingv3_tts"].contains(modelTypeLower) {
+            activeChunker = Self.mingChunker
+            separatesParagraphs = true
+        } else {
+            activeChunker = chunker
+            separatesParagraphs = request.voiceMode == .randomPerParagraph
+        }
+        var chunks = try activeChunker.chunks(
             for: request.cleanedText.text,
-            separatesParagraphs: usesShortChunks || request.voiceMode == .randomPerParagraph,
+            separatesParagraphs: separatesParagraphs,
             listItemStartOffsets: listItemStartOffsets,
             paragraphBreakStartOffsets: paragraphBreakStartOffsets,
             checkingCancellation: Task.checkCancellation
@@ -899,7 +1008,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                         conditioning = cached.conditioning
                     } else {
                         let prepared = try qwen3.prepareReferenceConditioning(
-                            refAudio: referenceAudio,
+                            refAudio: referenceAudio.materialized(),
                             refText: referenceText,
                             language: request.language
                         )
@@ -928,6 +1037,96 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                         await managed.cancelAndWait()
                         throw error
                     }
+                } else if let zonos3 = loadedModel as? Zonos3Model {
+                    let speakerEmbedding: MaterializedArray?
+                    if usesReference, let referenceAudio {
+                        speakerEmbedding = try cachedZonos3SpeakerEmbedding(
+                            for: zonos3,
+                            referenceAudio: referenceAudio
+                        )
+                    } else {
+                        speakerEmbedding = nil
+                    }
+                    let managed = SerializedSpeechModel(zonos3)
+                        .makeManagedZonos3SamplesStream(
+                            text: chunk.text,
+                            voice: speakerEmbedding == nil ? voiceArgument : nil,
+                            speakerEmbedding: SerializedMaterializedArray(speakerEmbedding),
+                            language: request.language,
+                            generationParameters: parameters,
+                            streamingInterval: streamingInterval,
+                            options: zonos3Options(
+                                speed: zonos3Speed,
+                                tuning: request.voiceTuning
+                            )
+                        )
+                    do {
+                        for try await samples in managed.stream {
+                            try checkOperation(operationID)
+                            try emit(samples)
+                        }
+                        await managed.waitForCompletion()
+                    } catch {
+                        await managed.cancelAndWait()
+                        throw error
+                    }
+                } else if let higgs = loadedModel as? HiggsAudio3TTSModel,
+                          usesReference,
+                          let referenceAudio {
+                    let cachedReference = try cachedHiggs3Reference(
+                        for: higgs,
+                        referenceAudio: referenceAudio,
+                        transcript: referenceText
+                    )
+                    let samples = try await SerializedSpeechModel(higgs)
+                        .generateHiggs3Samples(
+                            text: chunk.text,
+                            reference: SerializedHiggs3Reference(cachedReference),
+                            generationParameters: parameters
+                        )
+                    try checkOperation(operationID)
+                    try emit(samples)
+                } else if let mingDense = loadedModel as? MingDenseModel {
+                    let mingVoice = configureMingDenseOptions(
+                        on: mingDense,
+                        request: request,
+                        usesReference: usesReference
+                    )
+                    let stream = SerializedSpeechModel(mingDense)
+                        .generateSamplesStream(
+                            text: chunk.text,
+                            voice: mingVoice,
+                            referenceAudio: SerializedMLXArray(
+                                usesReference ? referenceAudio : nil
+                            ),
+                            refText: usesReference ? referenceText : nil,
+                            language: request.language,
+                            generationParameters: parameters,
+                            streamingInterval: streamingInterval
+                        )
+                    for try await samples in stream {
+                        try checkOperation(operationID)
+                        try emit(samples)
+                    }
+                } else if let mingTiny = loadedModel as? MingTinyModel {
+                    let (mingVoice, options) = resolveMingTinyRequest(
+                        request: request,
+                        usesReference: usesReference
+                    )
+                    let samples = try await SerializedSpeechModel(mingTiny)
+                        .generateMingTinySamples(
+                            text: chunk.text,
+                            voice: mingVoice,
+                            referenceAudio: SerializedMLXArray(
+                                usesReference ? referenceAudio : nil
+                            ),
+                            refText: usesReference ? referenceText : nil,
+                            language: Self.normalizedMingLanguage(request.language),
+                            options: options,
+                            generationParameters: parameters
+                        )
+                    try checkOperation(operationID)
+                    try emit(samples)
                 } else {
                     let effectiveInterval = loadedModel is Qwen3TTSModel
                         ? (chunkCursor == 0 ? 0.32 : 2.0)
@@ -950,7 +1149,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     }
                 }
             } catch {
-                let replacements = chunker.subchunks(of: chunk)
+                let replacements = activeChunker.subchunks(of: chunk)
                 guard chunkSamples == 0,
                       isInputLengthError(error),
                       replacements.count > 1 else {
@@ -1118,7 +1317,8 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         forModelType modelType: String
     ) -> (target: Int, minimumLength: Int)? {
         switch modelType {
-        case "kokoro", "kokoro_tts", "kitten", "kitten_tts", "omnivoice", "soprano", "soprano_tts":
+        case "kokoro", "kokoro_tts", "kitten", "kitten_tts", "omnivoice", "soprano", "soprano_tts",
+             "supertonic", "supertonic_tts", "zonos3", "zonos3_mini", "vibevoice_streaming", "voxtral_tts":
             (fastStartFirstChunkTarget, fastStartFirstChunkThreshold)
         case "fish_drama3":
             (dramaFastStartFirstChunkTarget, dramaFastStartFirstChunkThreshold)
@@ -1133,10 +1333,127 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         _ tuning: VoiceSynthesisTuning?,
         to model: SpeechGenerationModel
     ) {
-        guard let chatterbox = model as? ChatterboxModel else { return }
-        chatterbox.cfgWeightOverride = tuning?.parameters["cfg"].map(Float.init)
-        chatterbox.emotionAdvOverride =
-            tuning?.parameters["exaggeration"].map(Float.init)
+        if let chatterbox = model as? ChatterboxModel {
+            chatterbox.cfgWeightOverride = tuning?.parameters["cfg"].map(Float.init)
+            chatterbox.emotionAdvOverride =
+                tuning?.parameters["exaggeration"].map(Float.init)
+        } else if let mingDense = model as? MingDenseModel {
+            var options = MingSpeechOptions()
+            if let cfgScale = tuning?.parameters["cfgScale"] {
+                options.cfgScale = Float(cfgScale)
+            }
+            if let flowSteps = tuning?.parameters["flowSteps"] {
+                options.flowSteps = max(1, Int(flowSteps.rounded()))
+            }
+            mingDense.options = options
+        } else if let voxtral = model as? VoxtralTTSModel {
+            var options = VoxtralTTSGenerationOptions()
+            if let denoisingSteps = tuning?.parameters["denoisingSteps"] {
+                options.denoisingSteps = max(1, Int(denoisingSteps.rounded()))
+            }
+            if let guidanceScale = tuning?.parameters["guidanceScale"] {
+                options.guidanceScale = Float(guidanceScale)
+            }
+            voxtral.generationOptions = options
+        }
+    }
+
+    private func zonos3Options(
+        speed: Float,
+        tuning: VoiceSynthesisTuning?
+    ) -> Zonos3Options {
+        var options = Zonos3Options()
+        options.speed = speed
+        if let speakerCFG = tuning?.parameters["speakerCFG"] {
+            options.speakerCFGScale = Float(speakerCFG)
+        }
+        return options
+    }
+
+    private func mingTinyOptions(
+        from tuning: VoiceSynthesisTuning?
+    ) -> MingTinyOptions {
+        var options = MingTinyOptions()
+        if let cfgScale = tuning?.parameters["cfgScale"] {
+            options.cfgScale = Float(cfgScale)
+        }
+        if let diffusionSteps = tuning?.parameters["diffusionSteps"] {
+            options.diffusionSteps = max(1, Int(diffusionSteps.rounded()))
+        }
+        return options
+    }
+
+    private func configureMingDenseOptions(
+        on model: MingDenseModel,
+        request: SpeechRequest,
+        usesReference: Bool
+    ) -> String? {
+        var options = MingSpeechOptions()
+        if let cfgScale = request.voiceTuning?.parameters["cfgScale"] {
+            options.cfgScale = Float(cfgScale)
+        }
+        if let flowSteps = request.voiceTuning?.parameters["flowSteps"] {
+            options.flowSteps = max(1, Int(flowSteps.rounded()))
+        }
+        if usesReference {
+            model.options = options
+            return nil
+        }
+        if let preset = Self.nonEmptyTrimmed(request.voice) {
+            model.options = options
+            return preset
+        }
+        if let description = Self.nonEmptyTrimmed(request.voiceDescription) {
+            if MingText.isVoice(description) {
+                model.options = options
+                return description
+            }
+            options.instruction = MingText.instruction(style: description)
+            options.zeroSpeakerEmbedding = true
+            model.options = options
+            return nil
+        }
+        model.options = options
+        return request.model.defaultVoice
+    }
+
+    private func resolveMingTinyRequest(
+        request: SpeechRequest,
+        usesReference: Bool
+    ) -> (voice: String?, options: MingTinyOptions) {
+        var options = mingTinyOptions(from: request.voiceTuning)
+        if usesReference {
+            return (nil, options)
+        }
+        if let preset = Self.nonEmptyTrimmed(request.voice) {
+            return (preset, options)
+        }
+        if let description = Self.nonEmptyTrimmed(request.voiceDescription) {
+            if MingText.isVoice(description) {
+                return (description, options)
+            }
+            options.task = .voiceDesign
+            options.style = description
+            return (nil, options)
+        }
+        return (request.model.defaultVoice, options)
+    }
+
+    static func normalizedMingLanguage(_ language: String?) -> String? {
+        guard let trimmed = nonEmptyTrimmed(language) else { return nil }
+        let normalized = trimmed.lowercased()
+        if let primary = normalized.split(whereSeparator: { $0 == "-" || $0 == "_" }).first {
+            return String(primary)
+        }
+        return normalized
+    }
+
+    private static func nonEmptyTrimmed(_ value: String?) -> String? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty else {
+            return nil
+        }
+        return trimmed
     }
 
     private func omniVoiceParameters(
@@ -1191,6 +1508,8 @@ actor SynthesisActor: BackendSpeechSynthesizing {
             switch model.modelType.lowercased() {
             case "fish_drama3":
                 candidate = try await DramaLibraryModel.fromDirectory(modelURL)
+            case "supertonic", "supertonic_tts":
+                candidate = try await SupertonicLibraryModel.fromDirectory(modelURL)
             case "omnivoice":
                 let hubCache = ProcessInfo.processInfo.environment[
                     "HF_HUB_CACHE"
@@ -1394,7 +1713,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
             return cached.conditioning
         }
         let prepared = try model.prepareReferenceConditioning(
-            refAudio: referenceAudio,
+            refAudio: referenceAudio.materialized(),
             refText: transcript,
             language: language
         )
@@ -1408,6 +1727,67 @@ actor SynthesisActor: BackendSpeechSynthesizing {
             qwen3ConditioningCache.removeValue(forKey: evicted)
         }
         return prepared
+    }
+
+    private func cachedZonos3SpeakerEmbedding(
+        for model: Zonos3Model,
+        referenceAudio: MLXArray
+    ) throws -> MaterializedArray {
+        let key = Zonos3SpeakerCacheKey(
+            modelID: ObjectIdentifier(model),
+            audioID: ObjectIdentifier(referenceAudio)
+        )
+        if let cached = zonos3SpeakerCache[key] {
+            if let existingIndex = zonos3SpeakerCacheOrder.firstIndex(of: key) {
+                zonos3SpeakerCacheOrder.remove(at: existingIndex)
+            }
+            zonos3SpeakerCacheOrder.append(key)
+            return cached.embedding
+        }
+        let embedding = try model.extractSpeakerEmbedding(
+            referenceAudio.materialized()
+        )
+        zonos3SpeakerCache[key] = Zonos3SpeakerCacheEntry(
+            referenceAudio: referenceAudio,
+            embedding: embedding
+        )
+        zonos3SpeakerCacheOrder.append(key)
+        if zonos3SpeakerCacheOrder.count > Self.maxCachedSpeakerEmbeddings {
+            let evicted = zonos3SpeakerCacheOrder.removeFirst()
+            zonos3SpeakerCache.removeValue(forKey: evicted)
+        }
+        return embedding
+    }
+
+    private func cachedHiggs3Reference(
+        for model: HiggsAudio3TTSModel,
+        referenceAudio: MLXArray,
+        transcript: String?
+    ) throws -> HiggsV3Reference {
+        let key = Higgs3ReferenceCacheKey(
+            modelID: ObjectIdentifier(model),
+            audioID: ObjectIdentifier(referenceAudio),
+            transcript: transcript ?? ""
+        )
+        if let cached = higgs3ReferenceCache[key] {
+            if let existingIndex = higgs3ReferenceCacheOrder.firstIndex(of: key) {
+                higgs3ReferenceCacheOrder.remove(at: existingIndex)
+            }
+            higgs3ReferenceCacheOrder.append(key)
+            return cached.reference
+        }
+        let codes = try model.encodeReferenceAudio(referenceAudio)
+        let reference = HiggsV3Reference(codes: codes, text: transcript)
+        higgs3ReferenceCache[key] = Higgs3ReferenceCacheEntry(
+            referenceAudio: referenceAudio,
+            reference: reference
+        )
+        higgs3ReferenceCacheOrder.append(key)
+        if higgs3ReferenceCacheOrder.count > Self.maxCachedSpeakerEmbeddings {
+            let evicted = higgs3ReferenceCacheOrder.removeFirst()
+            higgs3ReferenceCache.removeValue(forKey: evicted)
+        }
+        return reference
     }
 
     private func loadReferenceAudio(
@@ -1594,6 +1974,16 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                 throw SynthesisError.speakingPaceUnavailable
             }
             kokoro.speed = Float(pace.rawValue)
+        case "supertonic", "supertonic_tts":
+            guard let supertonic = loadedModel as? SupertonicLibraryModel else {
+                throw SynthesisError.speakingPaceUnavailable
+            }
+            supertonic.speed = Float(pace.rawValue)
+        case "zonos3", "zonos3_mini":
+            guard loadedModel is Zonos3Model else {
+                throw SynthesisError.speakingPaceUnavailable
+            }
+            zonos3Speed = Float(pace.rawValue)
         default:
             break
         }
@@ -1724,6 +2114,11 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         }
         qwen3ConditioningCache.removeAll(keepingCapacity: false)
         qwen3ConditioningCacheOrder.removeAll(keepingCapacity: false)
+        zonos3SpeakerCache.removeAll(keepingCapacity: false)
+        zonos3SpeakerCacheOrder.removeAll(keepingCapacity: false)
+        higgs3ReferenceCache.removeAll(keepingCapacity: false)
+        higgs3ReferenceCacheOrder.removeAll(keepingCapacity: false)
+        zonos3Speed = 1.0
         referenceAudioCache.removeAll(keepingCapacity: false)
         referenceAudioCacheOrder.removeAll(keepingCapacity: false)
         guard loadedModel != nil || retainedReferenceAudio != nil else {
@@ -1836,7 +2231,7 @@ private final class SerializedSpeechModel: @unchecked Sendable {
         let audio = try await model.generate(
             text: text,
             voice: voice,
-            refAudio: referenceAudio.value,
+            refAudio: referenceAudio.value?.materialized(),
             refText: refText,
             language: language,
             generationParameters: generationParameters
@@ -1860,7 +2255,7 @@ private final class SerializedSpeechModel: @unchecked Sendable {
         let audio = try await model.generate(
             text: text,
             voice: voice,
-            refAudio: referenceAudio.value,
+            refAudio: referenceAudio.value?.materialized(),
             refText: refText,
             language: language,
             ovParameters: parameters
@@ -1952,12 +2347,132 @@ private final class SerializedSpeechModel: @unchecked Sendable {
         model.generateSamplesStream(
             text: text,
             voice: voice,
-            refAudio: referenceAudio.value,
+            refAudio: referenceAudio.value?.materialized(),
             refText: refText,
             language: language,
             generationParameters: generationParameters,
             streamingInterval: streamingInterval
         )
+    }
+
+    func generateZonos3Samples(
+        text: String,
+        voice: String?,
+        speakerEmbedding: SerializedMaterializedArray,
+        language: String?,
+        generationParameters: GenerateParameters,
+        options: Zonos3Options
+    ) async throws -> [Float] {
+        guard let zonos3 = model as? Zonos3Model else {
+            throw SynthesisError.generatedNoAudio
+        }
+        let audio = try await zonos3.generate(
+            text: text,
+            voice: voice,
+            refAudio: nil,
+            speakerEmbedding: speakerEmbedding.value,
+            language: language,
+            generationParameters: generationParameters,
+            options: options
+        )
+        let samples = audio.asType(.float32).asArray(Float.self)
+        try Task.checkCancellation()
+        return samples
+    }
+
+    func makeManagedZonos3SamplesStream(
+        text: String,
+        voice: String?,
+        speakerEmbedding: SerializedMaterializedArray,
+        language: String?,
+        generationParameters: GenerateParameters,
+        streamingInterval: Double,
+        options: Zonos3Options
+    ) -> ManagedSampleStream {
+        guard model is Zonos3Model else {
+            let (stream, continuation) = AsyncThrowingStream<[Float], Error>.makeStream()
+            continuation.finish(throwing: SynthesisError.generatedNoAudio)
+            return ManagedSampleStream(stream: stream, producer: Task {})
+        }
+        let (stream, continuation) = AsyncThrowingStream<[Float], Error>.makeStream()
+        let task = Task {
+            do {
+                guard let zonos3 = self.model as? Zonos3Model else {
+                    throw SynthesisError.generatedNoAudio
+                }
+                let source = zonos3.generateStream(
+                    text: text,
+                    voice: voice,
+                    refAudio: nil,
+                    speakerEmbedding: speakerEmbedding.value,
+                    language: language,
+                    generationParameters: generationParameters,
+                    streamingInterval: streamingInterval,
+                    options: options
+                )
+                for try await event in source {
+                    try Task.checkCancellation()
+                    if case .audio(let array) = event {
+                        let samples = array.asType(.float32).asArray(Float.self)
+                        if !samples.isEmpty {
+                            continuation.yield(samples)
+                        }
+                    }
+                }
+                continuation.finish()
+            } catch {
+                continuation.finish(throwing: Task.isCancelled ? CancellationError() : error)
+            }
+        }
+        continuation.onTermination = { @Sendable _ in task.cancel() }
+        return ManagedSampleStream(stream: stream, producer: task)
+    }
+
+    func generateHiggs3Samples(
+        text: String,
+        reference: SerializedHiggs3Reference,
+        generationParameters: GenerateParameters
+    ) async throws -> [Float] {
+        guard let higgs = model as? HiggsAudio3TTSModel else {
+            throw SynthesisError.generatedNoAudio
+        }
+        let audio = try await higgs.generate(
+            text: text,
+            references: [reference.value],
+            generationParameters: generationParameters
+        )
+        let samples = audio.asType(.float32).asArray(Float.self)
+        try Task.checkCancellation()
+        return samples
+    }
+
+    func generateMingTinySamples(
+        text: String,
+        voice: String?,
+        referenceAudio: SerializedMLXArray,
+        refText: String?,
+        language: String?,
+        options: MingTinyOptions,
+        generationParameters: GenerateParameters
+    ) async throws -> [Float] {
+        guard let mingTiny = model as? MingTinyModel else {
+            throw SynthesisError.generatedNoAudio
+        }
+        let references = referenceAudio.value.map { [$0.materialized()] } ?? []
+        let transcripts = refText.map { [$0] } ?? []
+        let audio = try await mingTiny.generate(
+            text: text,
+            voice: voice,
+            references: references,
+            transcripts: transcripts,
+            language: language,
+            speakerEmbeddings: nil,
+            options: options,
+            generationParameters: generationParameters
+        )
+        let samples = audio.asType(.float32).asArray(Float.self)
+        try Task.checkCancellation()
+        return samples
     }
 }
 
@@ -2006,6 +2521,22 @@ private struct SerializedMLXArray: @unchecked Sendable {
     let value: MLXArray?
 
     init(_ value: MLXArray?) {
+        self.value = value
+    }
+}
+
+private struct SerializedMaterializedArray: @unchecked Sendable {
+    let value: MaterializedArray?
+
+    init(_ value: MaterializedArray?) {
+        self.value = value
+    }
+}
+
+private struct SerializedHiggs3Reference: @unchecked Sendable {
+    let value: HiggsV3Reference
+
+    init(_ value: HiggsV3Reference) {
         self.value = value
     }
 }

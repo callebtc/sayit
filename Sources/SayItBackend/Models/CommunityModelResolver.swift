@@ -75,15 +75,33 @@ actor CommunityModelResolver {
         let referenceOnly = [
             "echo_tts", "echo", "indextts", "index_tts", "moss_tts_nano"
         ].contains(rawType)
-        let voiceDesign = ["irodori_tts", "irodori", "omnivoice"].contains(rawType)
         let isPhonon = SupportedModelTypes.areCompatible(rawType, "phonon")
-        let progressive = isPhonon || [
+        let isZonos3 = SupportedModelTypes.areCompatible(rawType, "zonos3")
+        let isVoxCPM2 = SupportedModelTypes.areCompatible(rawType, "voxcpm2")
+        let isMing = SupportedModelTypes.areCompatible(rawType, "ming_dense")
+            || SupportedModelTypes.areCompatible(rawType, "ming_tiny")
+        let voiceDesign = isMing || ["irodori_tts", "irodori", "omnivoice"].contains(rawType)
+        let isVibeVoiceRealtime = rawType == "vibevoice_streaming"
+        let isVibeVoiceFull = rawType == "vibevoice"
+        let isVoxtral = rawType == "voxtral_tts"
+        let isHiggs3 = SupportedModelTypes.areCompatible(rawType, "higgs_audio_v3")
+        let progressive = isPhonon || isZonos3 || isVibeVoiceRealtime || isVoxtral || [
             "kokoro", "kokoro_tts", "kitten_tts", "kitten", "pocket_tts"
         ].contains(rawType)
+        let supportsCloning = referenceOnly || rawType == "fish_drama3"
+            || isZonos3 || isVoxCPM2 || isMing || isVibeVoiceFull || isHiggs3
         let defaultVoice: String? = if ["kokoro", "kokoro_tts"].contains(rawType) {
             "af_heart"
         } else if isPhonon {
             "default"
+        } else if isZonos3 {
+            "jett"
+        } else if isVibeVoiceRealtime {
+            "en-Carter_man"
+        } else if isVoxtral {
+            "casual_male"
+        } else if isMing {
+            "US_James"
         } else {
             nil
         }
@@ -115,7 +133,7 @@ actor CommunityModelResolver {
             capabilities: ModelCapabilities(
                 presetVoices: defaultVoice != nil,
                 voiceDescription: voiceDesign,
-                voiceCloning: referenceOnly || rawType == "fish_drama3",
+                voiceCloning: supportsCloning,
                 streaming: progressive || rawType == "fish_drama3",
                 longForm: true,
                 languageSelection: !isPhonon && rawType != "fish_drama3",
@@ -141,7 +159,7 @@ actor CommunityModelResolver {
             ),
             stability: referenceOnly ? .unavailable : .experimental,
             testedMLXAudioVersion: rawType == "fish_drama3"
-                ? "624fd54 + DramaTTS 3.2.1" : "0.1.3",
+                ? "cd0a5a5 + DramaTTS 3.2.1" : "cd0a5a5",
             testedDate: "Community model — not tested"
         )
     }
@@ -210,15 +228,33 @@ actor CommunityModelResolver {
         let referenceOnly = [
             "echo_tts", "echo", "indextts", "index_tts", "moss_tts_nano"
         ].contains(rawType)
-        let voiceDesign = ["irodori_tts", "irodori", "omnivoice"].contains(rawType)
         let isPhonon = SupportedModelTypes.areCompatible(rawType, "phonon")
-        let progressive = isPhonon || [
+        let isZonos3 = SupportedModelTypes.areCompatible(rawType, "zonos3")
+        let isVoxCPM2 = SupportedModelTypes.areCompatible(rawType, "voxcpm2")
+        let isMing = SupportedModelTypes.areCompatible(rawType, "ming_dense")
+            || SupportedModelTypes.areCompatible(rawType, "ming_tiny")
+        let voiceDesign = isMing || ["irodori_tts", "irodori", "omnivoice"].contains(rawType)
+        let isVibeVoiceRealtime = rawType == "vibevoice_streaming"
+        let isVibeVoiceFull = rawType == "vibevoice"
+        let isVoxtral = rawType == "voxtral_tts"
+        let isHiggs3 = SupportedModelTypes.areCompatible(rawType, "higgs_audio_v3")
+        let progressive = isPhonon || isZonos3 || isVibeVoiceRealtime || isVoxtral || [
             "kokoro", "kokoro_tts", "kitten_tts", "kitten", "pocket_tts"
         ].contains(rawType)
+        let supportsCloning = referenceOnly || rawType == "fish_drama3"
+            || isZonos3 || isVoxCPM2 || isMing || isVibeVoiceFull || isHiggs3
         let defaultVoice: String? = if ["kokoro", "kokoro_tts"].contains(rawType) {
             "af_heart"
         } else if isPhonon {
             "default"
+        } else if isZonos3 {
+            "jett"
+        } else if isVibeVoiceRealtime {
+            "en-Carter_man"
+        } else if isVoxtral {
+            "casual_male"
+        } else if isMing {
+            "US_James"
         } else {
             nil
         }
@@ -239,7 +275,7 @@ actor CommunityModelResolver {
             capabilities: ModelCapabilities(
                 presetVoices: defaultVoice != nil,
                 voiceDescription: voiceDesign,
-                voiceCloning: referenceOnly || rawType == "fish_drama3",
+                voiceCloning: supportsCloning,
                 streaming: progressive || rawType == "fish_drama3",
                 longForm: true,
                 languageSelection: !isPhonon && rawType != "fish_drama3",
@@ -265,7 +301,7 @@ actor CommunityModelResolver {
             ),
             stability: referenceOnly ? .unavailable : .experimental,
             testedMLXAudioVersion: rawType == "fish_drama3"
-                ? "624fd54 + DramaTTS 3.2.1" : "0.1.3",
+                ? "cd0a5a5 + DramaTTS 3.2.1" : "cd0a5a5",
             testedDate: "Local model — not tested"
         )
     }

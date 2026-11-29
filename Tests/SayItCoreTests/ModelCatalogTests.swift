@@ -8,11 +8,14 @@ struct ModelCatalogTests {
     func bundledCatalogIsValid() throws {
         let catalog = try ModelCatalogLoader().bundledCatalog()
 
-        #expect(catalog.models.count == 25)
+        #expect(catalog.models.count == 35)
         #expect(catalog.models.first?.id == ModelID("phonon-31m-en"))
         #expect(catalog.models.allSatisfy { $0.revision.count == 40 })
         #expect(catalog.models.allSatisfy {
-            ["0.1.3", "bf14ae0", "624fd54", "624fd54 + DramaTTS 3.2.1"].contains($0.testedMLXAudioVersion)
+            [
+                "0.1.3", "bf14ae0", "624fd54", "624fd54 + DramaTTS 3.2.1",
+                "cd0a5a5", "cd0a5a5 + SupertonicTTS 3.2.1"
+            ].contains($0.testedMLXAudioVersion)
         })
     }
 
@@ -206,7 +209,13 @@ struct ModelCatalogTests {
             .filter(\.supportsNativeSpeakingPace)
             .map(\.id)
 
-        #expect(supportedIDs == [ModelID("kokoro-bf16")])
+        #expect(
+            supportedIDs == [
+                ModelID("kokoro-bf16"),
+                ModelID("supertonic-3"),
+                ModelID("zonos3-mini")
+            ]
+        )
     }
 
     @Test("Kokoro preset prefixes select their matching language")
@@ -337,5 +346,44 @@ struct ModelCatalogTests {
         #expect(!kokoro.capabilities.supportsRandomVoiceSampling)
         #expect(!kokoro.capabilities.voiceCloning)
         #expect(kokoro.capabilities.voiceCloneRequirements == nil)
+
+        for id in [
+            "supertonic-3",
+            "zonos3-mini",
+            "voxcpm2-4bit",
+            "ming-3-05b-8bit",
+            "ming-3-tiny-4bit",
+            "phonon-40m-multilingual",
+            "vibevoice-realtime-05b-8bit",
+            "vibevoice-15b",
+            "voxtral-4b-tts-4bit",
+            "higgs-audio-v3-tts-4b"
+        ] {
+            let entry = try #require(models[id], "Missing \(id)")
+            #expect(entry.isSelectable, "\(id)")
+            #expect(entry.revision.count == 40, "\(id)")
+        }
+
+        let supertonic = try #require(models["supertonic-3"])
+        #expect(supertonic.modelType == "supertonic")
+        #expect(supertonic.voices.count == 10)
+        #expect(supertonic.languages.count == 31)
+        #expect(!supertonic.capabilities.languageSelection)
+        #expect(supertonic.supportsNativeSpeakingPace)
+
+        let zonos3 = try #require(models["zonos3-mini"])
+        #expect(zonos3.modelType == "zonos3")
+        #expect(zonos3.voices.count == 27)
+        #expect(zonos3.capabilities.streaming)
+        #expect(zonos3.capabilities.voiceCloning)
+        #expect(zonos3.supportsNativeSpeakingPace)
+        #expect(zonos3.license.commercialUseAllowed)
+
+        for mingID in ["ming-3-05b-8bit", "ming-3-tiny-4bit"] {
+            let ming = try #require(models[mingID])
+            #expect(ming.capabilities.voiceDescription)
+            #expect(ming.capabilities.voiceCloning)
+            #expect(ming.capabilities.presetVoices)
+        }
     }
 }

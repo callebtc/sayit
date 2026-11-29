@@ -212,6 +212,22 @@ struct VoiceRecordingProcessorTests {
             VoiceReferenceFormat.sampleRate(forModelType: "qwen3_tts")
                 == 24_000
         )
+        #expect(
+            VoiceReferenceFormat.sampleRate(forModelType: "zonos3")
+                == 44_100
+        )
+        #expect(
+            VoiceReferenceFormat.sampleRate(forModelType: "ming_dense")
+                == 44_100
+        )
+        #expect(
+            VoiceReferenceFormat.sampleRate(forModelType: "voxcpm2")
+                == 48_000
+        )
+        #expect(
+            VoiceReferenceFormat.sampleRate(forModelType: "higgs_audio_v3")
+                == 24_000
+        )
     }
 
     @Test("Backend validation rejects references that skipped processing")

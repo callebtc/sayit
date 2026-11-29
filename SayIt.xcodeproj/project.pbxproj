@@ -33,7 +33,7 @@
 		09E94756EA98F9506DD13C52 /* DiagnosticCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04A092AE8477F880752CF985 /* DiagnosticCategory.swift */; };
 		0A00DCDC6CC2981A2DF8C523 /* ModelID.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB04A144E7B0EC58078BD43A /* ModelID.swift */; };
 		0A2D669D9D8BCA189C6ECF28 /* SayItHTTPServer+VoiceRoutes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E46C278E2A69A51F79DE353 /* SayItHTTPServer+VoiceRoutes.swift */; };
-		0A6CFEC41D707770299C2D4E /* Transformers in Frameworks */ = {isa = PBXBuildFile; productRef = 01F1859E486870DC0E3F43CB /* Transformers */; };
+		0A6CFEC41D707770299C2D4E /* MLXNN in Frameworks */ = {isa = PBXBuildFile; productRef = E179132734C462632FAEE244 /* MLXNN */; };
 		0AA91D2459428B799CF9F727 /* SelectionRequestFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6FAD8898C143F6D470DFFE7 /* SelectionRequestFlow.swift */; };
 		0ABBF6D2B19B6666B372E308 /* VoiceReference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DC20994C0FBDFBF9945C121 /* VoiceReference.swift */; };
 		0B5B5BCD24A338EB27529A01 /* SayItHTTPServer+HistoryRoutes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CAEC9FF2C8C1913A888EA2F /* SayItHTTPServer+HistoryRoutes.swift */; };
@@ -56,7 +56,7 @@
 		1222CE5AD3F752C87A20D209 /* VoiceFingerprint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815F4468AEC35FC11968AE16 /* VoiceFingerprint.swift */; };
 		1277983D5FFBC76A6CD5274E /* ModelFileDescriptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D4CBC539AFA34387DA49C6 /* ModelFileDescriptor.swift */; };
 		12C62944CEE15619FB0B74DC /* UpdateOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9DD06F06BB2F0F12013A199 /* UpdateOffer.swift */; };
-		13A19D39D7E41300E27F7690 /* MLXAudioTTS in Frameworks */ = {isa = PBXBuildFile; productRef = A3CB740DA97596EA73A0ED80 /* MLXAudioTTS */; };
+		13A19D39D7E41300E27F7690 /* MLXAudioCore in Frameworks */ = {isa = PBXBuildFile; productRef = 71DDF93755CA3F43B4C3D31B /* MLXAudioCore */; };
 		1487C2E135090B89B5290D1F /* JSONEncoder+SayIt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E8C5D4E319B7ED9AA559B65 /* JSONEncoder+SayIt.swift */; };
 		1499573C719AFE565957C8DE /* AnywhereOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9139DB6590D67057C09ABBF /* AnywhereOnboardingView.swift */; };
 		14C2C345DED4A876DEB5AABB /* APITokenRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97C260D3D114063A57EE6106 /* APITokenRecord.swift */; };
@@ -100,6 +100,7 @@
 		276A0290B85378B837C59629 /* TestBundleToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0A48A60CD4D89DFA933338B /* TestBundleToken.swift */; };
 		2790FF938C2667A993615997 /* DequeModule in Frameworks */ = {isa = PBXBuildFile; productRef = 966CEFC1C422D50A7DA22CD1 /* DequeModule */; };
 		27E2E55268349CF87002F66F /* AudioRouteRecoveryPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0407AB9A49921D4AD219BA8F /* AudioRouteRecoveryPolicy.swift */; };
+		28C7B42E0F14B9A420CF1F21 /* MLXAudioCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8CF13406D40B7F7E4E5F42E5 /* MLXAudioCore */; };
 		29C02690A693E87D5A2FAC2C /* VoiceRecordingAnalysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2D23D58A8E035AA7F530EBA /* VoiceRecordingAnalysis.swift */; };
 		2AA1EDF6AE8183DA3C9C6B6F /* PlaybackControllerBoundaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E34A1926523800EBB0B6959D /* PlaybackControllerBoundaryTests.swift */; };
 		2BC6435590DB25F699123475 /* SettingsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5842EBC765548471AD55DED2 /* SettingsRootView.swift */; };
@@ -110,7 +111,7 @@
 		2F13AD95B66B59D9BEFAB69D /* VoiceProfileRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = D48CC76FCF104B6EA0CCFFC3 /* VoiceProfileRecord.swift */; };
 		2F98443BCC6A9CE666AFF7D2 /* SayItCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3E5B162BA286FB4707D990A4 /* SayItCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		30F806119784A3EA06D08732 /* APITokenCreation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96AADDFBAF6765A7A9E46F6F /* APITokenCreation.swift */; };
-		31CB6C9597C1FD2312EB3DE6 /* MLXNN in Frameworks */ = {isa = PBXBuildFile; productRef = E179132734C462632FAEE244 /* MLXNN */; };
+		31CB6C9597C1FD2312EB3DE6 /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = CAFF8992F9C4085232A242D2 /* MLX */; };
 		32FC4CC7ADAA06A627E07AD0 /* HTTPEventStreamTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FEAC3BEEF3A43EBD6DCF107 /* HTTPEventStreamTests.swift */; };
 		35C22B80D3F495E9B15559DB /* PhononVoiceImportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09C022565E5F0A887C7D6A12 /* PhononVoiceImportSheet.swift */; };
 		35C5858DED5258F9813091A5 /* SynthesisError.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF73CF550608FF1F4C96C1B /* SynthesisError.swift */; };
@@ -128,6 +129,7 @@
 		3A8223BA39074C1F96EBA1E7 /* SayItProtocolVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CCCCC406E665881290ECF79 /* SayItProtocolVersion.swift */; };
 		3B2AF833F79DAB8A9C1AF85F /* VoicesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF350864D071DCC0AD323701 /* VoicesSettingsView.swift */; };
 		3C2740D6D5CDFA7E43AA354D /* ServiceSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FB4CFAC282562BEBAE93BB0 /* ServiceSnapshot.swift */; };
+		3C94584D625EB1543EE32293 /* SupertonicLibraryModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29FB216C47DE08BEA6CE39B8 /* SupertonicLibraryModel.swift */; };
 		3C99E640EDA4D3175B6A2DB4 /* OnboardingProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 343B30687AD3CFE12DD4CDDE /* OnboardingProgressView.swift */; };
 		3D42A15E1FDD41183493A7F7 /* SpeechJobSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 266607DF46390FDCA1CDA0BE /* SpeechJobSource.swift */; };
 		3D77B8426C2F2EE3E790C4FE /* SayItBackend.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7E8C6A20E706CC206C44FC28 /* SayItBackend.framework */; };
@@ -136,7 +138,7 @@
 		3E69D945BB53BFBF82FCAA9D /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E68391B4A83D06AD4C1FFAA0 /* OnboardingView.swift */; };
 		3F22D38886E6E44E0156F0F7 /* VoiceDiscoveryRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82AD71761AE179BEA6A20967 /* VoiceDiscoveryRequest.swift */; };
 		40F3797F2C6B54BD494E8C74 /* APITokenDigestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8697FFA4EB481A4A7FB1A3A /* APITokenDigestTests.swift */; };
-		419CB00AB6F80C7F4A3F46BC /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = CAFF8992F9C4085232A242D2 /* MLX */; };
+		419CB00AB6F80C7F4A3F46BC /* PlaybackDSP in Frameworks */ = {isa = PBXBuildFile; productRef = 7D5589CFD718091E8391DB68 /* PlaybackDSP */; };
 		41DE1A049C2D3BFE630D7177 /* Atomics in Frameworks */ = {isa = PBXBuildFile; productRef = 12D3C7903194A06085F4C99C /* Atomics */; };
 		4251B261B2659D5CB44E474C /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C074F8772DC89E43CE2A267 /* DesignTokens.swift */; };
 		435E896B82A959E7FDFB0403 /* SayItApplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = F13CEBAFD3BF5D864C5BD06D /* SayItApplication.swift */; };
@@ -184,6 +186,7 @@
 		53DB45A73F558B1B14F40568 /* PlaybackMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60CD41EA706FD7F0233FC5E3 /* PlaybackMode.swift */; };
 		5569E42F0E35EE45C24EB0AC /* SayItClientValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2D4E715EB917ECA227B62A4 /* SayItClientValidator.swift */; };
 		55A0BF360396233B45F0EF2F /* SpeechTitleGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C106BF157F7205F40C061AA /* SpeechTitleGenerator.swift */; };
+		55BF35C1240584E18A80048A /* MLXAudioTTS in Frameworks */ = {isa = PBXBuildFile; productRef = 86B87A2DFE880F7BC6EBE5DC /* MLXAudioTTS */; };
 		55D0FFA88ED2C508F686997A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 82A711EE958FDE745E330925 /* Assets.xcassets */; };
 		560101541C1F3A848FE2B02F /* SayItSelectionAgentMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E19E0A44E938CCC17DEF7EE /* SayItSelectionAgentMain.swift */; };
 		560D74E1A13F3E50F535D55F /* MenuFooterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504A1CDB257EFB01D742FAE6 /* MenuFooterView.swift */; };
@@ -227,7 +230,7 @@
 		662931D02D9303078BB8AE62 /* VoiceTuningSpace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61809FAC6AB3B4223A714878 /* VoiceTuningSpace.swift */; };
 		673810EDC217C5CD2640A55A /* PlaybackRate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6517CAB9846FFD0FD879B897 /* PlaybackRate.swift */; };
 		6839BF65566C6ED84D181FE7 /* ModelDownloadControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A11C3EDB31F41439F37E13 /* ModelDownloadControls.swift */; };
-		690DD7FC6DABD5D8A65B7A48 /* PlaybackDSP in Frameworks */ = {isa = PBXBuildFile; productRef = 7D5589CFD718091E8391DB68 /* PlaybackDSP */; };
+		690DD7FC6DABD5D8A65B7A48 /* SupertonicTTS in Frameworks */ = {isa = PBXBuildFile; productRef = 867F78FFBF0749D9B790E77E /* SupertonicTTS */; };
 		69CE3A628AAE1587B7976D71 /* VoiceStudioSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56AEFBFB440C0388E52C0DEC /* VoiceStudioSnapshot.swift */; };
 		6B2A2003079910D0A146A378 /* SayItHTTPServer+PlaybackRoutes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CC29C1C1131C5748DA67D61 /* SayItHTTPServer+PlaybackRoutes.swift */; };
 		6B8EA518D4DB7702985F43FA /* RegisteredServiceStartup.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBB5BBA9182ED3B21E5A1465 /* RegisteredServiceStartup.swift */; };
@@ -500,7 +503,7 @@
 		EECE7B3F7BACB09CA84DA1D6 /* HistorySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE5F16E197CCDD51CC8BEC73 /* HistorySnapshot.swift */; };
 		EFB987AC996D3190C88081AF /* ModelRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0550FD90B6416B868A98A89 /* ModelRowView.swift */; };
 		F1117CAFD7B8384CBDD42C9E /* TextIngestionError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 714FE91E9E9B6DD5FD7EEA80 /* TextIngestionError.swift */; };
-		F1683376CB7D3E51AF32427A /* MLXAudioCore in Frameworks */ = {isa = PBXBuildFile; productRef = 71DDF93755CA3F43B4C3D31B /* MLXAudioCore */; };
+		F1683376CB7D3E51AF32427A /* Transformers in Frameworks */ = {isa = PBXBuildFile; productRef = 01F1859E486870DC0E3F43CB /* Transformers */; };
 		F1C9759FFD7F42B474603F0F /* HistoryItemSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90333F6EA2A7FFDB276CCF77 /* HistoryItemSnapshot.swift */; };
 		F23CE722598CD3E8CD87A3BF /* BackendPrimitiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9BFBF98DB02E32E3E824EF6 /* BackendPrimitiveTests.swift */; };
 		F3533C07DC9FF71C2FC05E10 /* MLXCachePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1B942725B7DC902DCDE1DC /* MLXCachePolicy.swift */; };
@@ -528,6 +531,7 @@
 		FED9870DF8EA343A6AFD71F5 /* PCMStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 336FF814DDD5418256DAC78D /* PCMStore.swift */; };
 		FEE8A4ECBC18430131EECE5A /* SpeechRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C7DA6B93D00A130CE1C5F1 /* SpeechRequest.swift */; };
 		FFDA6AAAF51DAC39E8D32853 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D47CAB42068B3B8CA73B1C23 /* AppState.swift */; };
+		FFFA576C417D3682228A2884 /* MLXAudioTTS in Frameworks */ = {isa = PBXBuildFile; productRef = A3CB740DA97596EA73A0ED80 /* MLXAudioTTS */; };
 		FFFF4D85067174B0A3BCAC1A /* DevelopmentServiceLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = C93B7EC837D3B6837807659B /* DevelopmentServiceLauncher.swift */; };
 /* End PBXBuildFile section */
 
@@ -942,6 +946,7 @@
 		2837701977770F5911182C7A /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
 		28D2B48986F4E2F21E7B8C15 /* PhononVoiceFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhononVoiceFile.swift; sourceTree = "<group>"; };
 		29E134E4C59A27E9192DF8D2 /* RecentHistoryRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentHistoryRowView.swift; sourceTree = "<group>"; };
+		29FB216C47DE08BEA6CE39B8 /* SupertonicLibraryModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupertonicLibraryModel.swift; sourceTree = "<group>"; };
 		2C8B25B86087F7FC6D9EBD10 /* PlaybackContentState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackContentState.swift; sourceTree = "<group>"; };
 		2CE9FEAEE8B390CA9BE7F2E8 /* TextSourcePayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextSourcePayload.swift; sourceTree = "<group>"; };
 		2CFB14EE60274EDCD63FE749 /* VoicesCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicesCommand.swift; sourceTree = "<group>"; };
@@ -1355,14 +1360,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				1647C5A55E0071042AE89CB8 /* DramaTTSLinkage.framework in Frameworks */,
-				690DD7FC6DABD5D8A65B7A48 /* PlaybackDSP in Frameworks */,
+				690DD7FC6DABD5D8A65B7A48 /* SupertonicTTS in Frameworks */,
+				419CB00AB6F80C7F4A3F46BC /* PlaybackDSP in Frameworks */,
 				0922BE8F5F7353F975466383 /* SayItCore.framework in Frameworks */,
 				89AD3D4D8907B9BD8BC76B7F /* SayItProtocol.framework in Frameworks */,
-				419CB00AB6F80C7F4A3F46BC /* MLX in Frameworks */,
-				31CB6C9597C1FD2312EB3DE6 /* MLXNN in Frameworks */,
-				0A6CFEC41D707770299C2D4E /* Transformers in Frameworks */,
-				F1683376CB7D3E51AF32427A /* MLXAudioCore in Frameworks */,
-				13A19D39D7E41300E27F7690 /* MLXAudioTTS in Frameworks */,
+				31CB6C9597C1FD2312EB3DE6 /* MLX in Frameworks */,
+				0A6CFEC41D707770299C2D4E /* MLXNN in Frameworks */,
+				F1683376CB7D3E51AF32427A /* Transformers in Frameworks */,
+				13A19D39D7E41300E27F7690 /* MLXAudioCore in Frameworks */,
+				FFFA576C417D3682228A2884 /* MLXAudioTTS in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1399,6 +1405,8 @@
 			files = (
 				89D4D1F9824FDC6B29ECA9AA /* SayItBackend.framework in Frameworks */,
 				E1E9D02A137084C5FFE4EFC3 /* SayItProtocol.framework in Frameworks */,
+				28C7B42E0F14B9A420CF1F21 /* MLXAudioCore in Frameworks */,
+				55BF35C1240584E18A80048A /* MLXAudioTTS in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1717,6 +1725,7 @@
 				4EAF175C830A9E97A975BA55 /* PocketTTSSentenceSplitter.swift */,
 				EC72224132F7AF4034E1AF6D /* PocketTTSStreamRunner.swift */,
 				0C8EBE5B271FE3440BCFC059 /* SpeechAudioCollector.swift */,
+				29FB216C47DE08BEA6CE39B8 /* SupertonicLibraryModel.swift */,
 				0C900418213D0916ED7E5673 /* SynthesisActor.swift */,
 				FDF73CF550608FF1F4C96C1B /* SynthesisError.swift */,
 			);
@@ -2490,6 +2499,7 @@
 			);
 			name = SayItBackend;
 			packageProductDependencies = (
+				867F78FFBF0749D9B790E77E /* SupertonicTTS */,
 				7D5589CFD718091E8391DB68 /* PlaybackDSP */,
 				CAFF8992F9C4085232A242D2 /* MLX */,
 				E179132734C462632FAEE244 /* MLXNN */,
@@ -2623,6 +2633,8 @@
 			);
 			name = SayItBackendTests;
 			packageProductDependencies = (
+				8CF13406D40B7F7E4E5F42E5 /* MLXAudioCore */,
+				86B87A2DFE880F7BC6EBE5DC /* MLXAudioTTS */,
 			);
 			productName = SayItBackendTests;
 			productReference = 7E69CC9DD867211672C68925 /* SayItBackendTests.xctest */;
@@ -3094,6 +3106,7 @@
 				05F4361DDBD00ADEC9FA4D25 /* SpeechItem.swift in Sources */,
 				BF93DE1D2B25E06EC0FA2815 /* SpeechJobSource+TriggerSource.swift in Sources */,
 				4F4C80F9B704A34D4DE00AEB /* String+Padding.swift in Sources */,
+				3C94584D625EB1543EE32293 /* SupertonicLibraryModel.swift in Sources */,
 				E70CB86990DB91139F05A377 /* SupportedModelTypes.swift in Sources */,
 				AC7F2812FD464707EE4D6006 /* SynthesisActor.swift in Sources */,
 				35C5858DED5258F9813091A5 /* SynthesisError.swift in Sources */,
@@ -4802,7 +4815,7 @@
 			repositoryURL = "https://github.com/ml-explore/mlx-swift.git";
 			requirement = {
 				kind = revision;
-				revision = ac4ae9a39af573d4135109d1640817147c79a5e7;
+				revision = 00afc1ddefbd31b5440d6423ae7ad34941e13108;
 			};
 		};
 		4C92387AC82437DA43399FCC /* XCRemoteSwiftPackageReference "swift-transformers" */ = {
@@ -4810,7 +4823,7 @@
 			repositoryURL = "https://github.com/huggingface/swift-transformers.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.3.3;
+				version = 1.4.0;
 			};
 		};
 		69B2450C9F3F9BA22499C57E /* XCRemoteSwiftPackageReference "Sparkle" */ = {
@@ -4825,8 +4838,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/ml-explore/mlx-swift-lm.git";
 			requirement = {
-				kind = revision;
-				revision = ee673d6a71d76e67b532dc7eaf91d92edc3bb8bb;
+				kind = exactVersion;
+				version = 3.33.0;
 			};
 		};
 		8C57CA57D58F0367C9CA83E8 /* XCRemoteSwiftPackageReference "swift-atomics" */ = {
@@ -4866,7 +4879,7 @@
 			repositoryURL = "https://github.com/Blaizzy/mlx-audio-swift.git";
 			requirement = {
 				kind = revision;
-				revision = 624fd5410b2fc8ea06f955500c9ac078e405261f;
+				revision = cd0a5a594808ff649ae5cd50b3ecea41d71753e8;
 			};
 		};
 		EFCFEE5C98DB5177DC86654D /* XCRemoteSwiftPackageReference "swift-tts" */ = {
@@ -4923,6 +4936,21 @@
 		7D5589CFD718091E8391DB68 /* PlaybackDSP */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PlaybackDSP;
+		};
+		867F78FFBF0749D9B790E77E /* SupertonicTTS */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EFCFEE5C98DB5177DC86654D /* XCRemoteSwiftPackageReference "swift-tts" */;
+			productName = SupertonicTTS;
+		};
+		86B87A2DFE880F7BC6EBE5DC /* MLXAudioTTS */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EDE9B52C93821E68A0BAF348 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
+			productName = MLXAudioTTS;
+		};
+		8CF13406D40B7F7E4E5F42E5 /* MLXAudioCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EDE9B52C93821E68A0BAF348 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
+			productName = MLXAudioCore;
 		};
 		966CEFC1C422D50A7DA22CD1 /* DequeModule */ = {
 			isa = XCSwiftPackageProductDependency;

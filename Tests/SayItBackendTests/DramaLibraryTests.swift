@@ -147,7 +147,7 @@ struct DramaLibraryTests {
         let speechStarted = ContinuousClock.now
         for try await event in model.generateStream(
             text: "A familiar voice can begin reading while the next sentence is prepared.",
-            voice: nil, refAudio: MLXArray(reference), refText: referenceText,
+            voice: nil, refAudio: MLXArray(reference).materialized(), refText: referenceText,
             language: nil, generationParameters: parameters) {
             if case .audio(let audio) = event {
                 if first == nil { first = seconds(speechStarted) }
@@ -163,7 +163,7 @@ struct DramaLibraryTests {
         print("DRAMATTS_Q4 firstAudio=\(first ?? -1) total=\(elapsed) audio=\(Double(samples.count)/44100) rtf=\(elapsed/(Double(samples.count)/44100)) pieces=\(pieces) rms=\(rms)")
         let task = Task {
             for try await _ in model.generateStream(text: String(repeating: "This is a cancellation test. ", count: 20),
-                voice: nil, refAudio: MLXArray(reference), refText: referenceText,
+                voice: nil, refAudio: MLXArray(reference).materialized(), refText: referenceText,
                 language: nil, generationParameters: parameters) {
                 try Task.checkCancellation()
             }
@@ -174,7 +174,7 @@ struct DramaLibraryTests {
         task.cancel()
         do { try await task.value; Issue.record("Cancelled synthesis unexpectedly succeeded") }
         catch is CancellationError { }
-        let recovery = try await model.generate(text: "Ready again.", voice: nil, refAudio: MLXArray(reference),
+        let recovery = try await model.generate(text: "Ready again.", voice: nil, refAudio: MLXArray(reference).materialized(),
             refText: referenceText, language: nil, generationParameters: parameters)
         #expect(recovery.size > 0)
         print("DRAMATTS_CANCEL_AND_RECOVER seconds=\(seconds(cancelStarted))")

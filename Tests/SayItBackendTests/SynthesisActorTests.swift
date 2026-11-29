@@ -201,6 +201,23 @@ struct SynthesisActorTests {
         #expect(!SynthesisActor.shouldCacheQwen3Conditioning(voiceMode: .randomPerParagraph))
     }
 
+    @Test("Ming chunker keeps long paragraphs within per-chunk limits and normalizes language tags")
+    func mingChunkerAndLanguageNormalization() {
+        let paragraph = Array(
+            repeating: "This sentence keeps Ming generation safely inside its step budget.",
+            count: 8
+        ).joined(separator: " ")
+        let chunks = SynthesisActor.mingChunker.chunks(
+            for: paragraph,
+            separatesParagraphs: true
+        )
+        #expect(chunks.count > 1)
+        #expect(chunks.allSatisfy { $0.text.count <= 240 })
+        #expect(SynthesisActor.normalizedMingLanguage("en-US") == "en")
+        #expect(SynthesisActor.normalizedMingLanguage("zh_CN") == "zh")
+        #expect(SynthesisActor.normalizedMingLanguage("   ") == nil)
+    }
+
     @Test("Pre-cancelled synthesis or voice-sample caller does not preempt active operation")
     func preCancelledCallerDoesNotPreemptActiveOperation() async throws {
         let gate = SynthesisActorCancellationGate()

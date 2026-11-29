@@ -13,10 +13,10 @@ packages:
     exactVersion: 3.2.1
   MLXSwiftLM:
     url: https://github.com/ml-explore/mlx-swift-lm.git
-    revision: ee673d6a71d76e67b532dc7eaf91d92edc3bb8bb
+    exactVersion: 3.33.0
   Transformers:
     url: https://github.com/huggingface/swift-transformers.git
-    exactVersion: 1.3.3
+    exactVersion: 1.4.0
   PlaybackDSP:
     path: Packages/PlaybackDSP
   Sparkle:
@@ -24,12 +24,10 @@ packages:
     exactVersion: 2.9.6
   MLXAudio:
     url: https://github.com/Blaizzy/mlx-audio-swift.git
-    revision: 624fd5410b2fc8ea06f955500c9ac078e405261f
-  # MLX core 0.32.2 regresses Metal token-generation throughput by ~50%.
-  # Pin the last mlx-swift commit before that core update until fixed upstream.
+    revision: cd0a5a594808ff649ae5cd50b3ecea41d71753e8
   MLXSwift:
     url: https://github.com/ml-explore/mlx-swift.git
-    revision: ac4ae9a39af573d4135109d1640817147c79a5e7
+    revision: 00afc1ddefbd31b5440d6423ae7ad34941e13108
   Hummingbird:
     url: https://github.com/hummingbird-project/hummingbird.git
     exactVersion: 2.22.0
@@ -148,6 +146,8 @@ targets:
       - target: DramaTTSLinkage
         link: true
         embed: false
+      - package: DramaTTS
+        product: SupertonicTTS
       - package: PlaybackDSP
         product: PlaybackDSP
       - target: SayItCore
@@ -520,6 +520,10 @@ targets:
     dependencies:
       - target: SayItBackend
       - target: SayItProtocol
+      - package: MLXAudio
+        product: MLXAudioCore
+      - package: MLXAudio
+        product: MLXAudioTTS
     settings:
       base:
         GENERATE_INFOPLIST_FILE: true

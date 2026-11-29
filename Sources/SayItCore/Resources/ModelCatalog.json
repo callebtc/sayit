@@ -1,92 +1,203 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-10-22",
+  "generatedAt": "2026-11-29",
   "dependencies": [
     {
       "id": "kitten-tts-g2p",
-      "modelTypes": ["kokoro", "kokoro_tts", "kitten", "kitten_tts"],
+      "modelTypes": [
+        "kokoro",
+        "kokoro_tts",
+        "kitten",
+        "kitten_tts"
+      ],
       "repository": "beshkenadze/kitten-tts-g2p",
       "revision": "9c692b92682d959d9013a9cfe6a49541997add18",
       "targetSubdirectory": "beshkenadze_kitten-tts-g2p",
       "files": [
-        {"path": "us_bart.safetensors", "byteCount": 3011692, "sha256": "dc4a02e62d4fcb4bb4097ecf00db89b8e1a12a549a52ab6adfbba220b80a55c5"},
-        {"path": "us_bart_config.json", "byteCount": 1257, "sha256": null},
-        {"path": "us_gold.json", "byteCount": 3001196, "sha256": null},
-        {"path": "us_silver.json", "byteCount": 3105352, "sha256": null}
+        {
+          "path": "us_bart.safetensors",
+          "byteCount": 3011692,
+          "sha256": "dc4a02e62d4fcb4bb4097ecf00db89b8e1a12a549a52ab6adfbba220b80a55c5"
+        },
+        {
+          "path": "us_bart_config.json",
+          "byteCount": 1257,
+          "sha256": null
+        },
+        {
+          "path": "us_gold.json",
+          "byteCount": 3001196,
+          "sha256": null
+        },
+        {
+          "path": "us_silver.json",
+          "byteCount": 3105352,
+          "sha256": null
+        }
       ]
     },
     {
       "id": "kokoro-ipa-lexicons",
-      "modelTypes": ["kokoro", "kokoro_tts"],
+      "modelTypes": [
+        "kokoro",
+        "kokoro_tts"
+      ],
       "repository": "beshkenadze/kokoro-ipa-lexicons",
       "revision": "a3d069caea9a2b63daed40834514431f73a2f11e",
       "targetSubdirectory": "beshkenadze_kokoro-ipa-lexicons",
       "files": [
-        {"path": "config.json", "byteCount": 1154, "sha256": null},
-        {"path": "es_lexicon.tsv", "byteCount": 22908669, "sha256": "73b27dffa4b429fa41fb35ee132151ef70fde7869c23f6dd1d5440e66651368d"},
-        {"path": "fr_lexicon.tsv", "byteCount": 2497324, "sha256": null},
-        {"path": "it_lexicon.tsv", "byteCount": 919494, "sha256": null},
-        {"path": "pt_lexicon.tsv", "byteCount": 2115398, "sha256": null}
+        {
+          "path": "config.json",
+          "byteCount": 1154,
+          "sha256": null
+        },
+        {
+          "path": "es_lexicon.tsv",
+          "byteCount": 22908669,
+          "sha256": "73b27dffa4b429fa41fb35ee132151ef70fde7869c23f6dd1d5440e66651368d"
+        },
+        {
+          "path": "fr_lexicon.tsv",
+          "byteCount": 2497324,
+          "sha256": null
+        },
+        {
+          "path": "it_lexicon.tsv",
+          "byteCount": 919494,
+          "sha256": null
+        },
+        {
+          "path": "pt_lexicon.tsv",
+          "byteCount": 2115398,
+          "sha256": null
+        }
       ]
     },
     {
       "id": "kokoro-neural-g2p",
-      "modelTypes": ["kokoro", "kokoro_tts"],
+      "modelTypes": [
+        "kokoro",
+        "kokoro_tts"
+      ],
       "repository": "beshkenadze/g2p-multilingual-byT5-tiny-mlx",
       "revision": "1388486ea7ddcd1806f0179bb6ae55119d9d1d45",
       "targetSubdirectory": "beshkenadze_g2p-multilingual-byT5-tiny-mlx",
       "files": [
-        {"path": "config.json", "byteCount": 817, "sha256": null},
-        {"path": "model.safetensors", "byteCount": 82635688, "sha256": "ba965cc26804861252459556f40fdf8a643b7bf6f0e5d9565674b6a2c2ec3e38"}
+        {
+          "path": "config.json",
+          "byteCount": 817,
+          "sha256": null
+        },
+        {
+          "path": "model.safetensors",
+          "byteCount": 82635688,
+          "sha256": "ba965cc26804861252459556f40fdf8a643b7bf6f0e5d9565674b6a2c2ec3e38"
+        }
       ]
     },
     {
       "id": "irodori-text-tokenizer",
-      "modelTypes": ["irodori_tts", "irodori"],
+      "modelTypes": [
+        "irodori_tts",
+        "irodori"
+      ],
       "repository": "llm-jp/llm-jp-3-150m",
       "revision": "b112feef602fff752e4dac4c30af6a2c2fa41c7a",
       "targetSubdirectory": "llm-jp_llm-jp-3-150m",
       "files": [
-        {"path": "config.json", "byteCount": 680, "sha256": null},
-        {"path": "generation_config.json", "byteCount": 111, "sha256": null},
-        {"path": "special_tokens_map.json", "byteCount": 237, "sha256": null},
-        {"path": "tokenizer.json", "byteCount": 6416433, "sha256": null},
-        {"path": "tokenizer_config.json", "byteCount": 494, "sha256": null}
+        {
+          "path": "config.json",
+          "byteCount": 680,
+          "sha256": null
+        },
+        {
+          "path": "generation_config.json",
+          "byteCount": 111,
+          "sha256": null
+        },
+        {
+          "path": "special_tokens_map.json",
+          "byteCount": 237,
+          "sha256": null
+        },
+        {
+          "path": "tokenizer.json",
+          "byteCount": 6416433,
+          "sha256": null
+        },
+        {
+          "path": "tokenizer_config.json",
+          "byteCount": 494,
+          "sha256": null
+        }
       ]
     },
     {
       "id": "qwen3-snac-codec",
       "modelTypes": [
-        "qwen3", "qwen", "llama_tts", "llama3_tts", "llama3", "llama",
-        "orpheus", "orpheus_tts"
+        "qwen3",
+        "qwen",
+        "llama_tts",
+        "llama3_tts",
+        "llama3",
+        "llama",
+        "orpheus",
+        "orpheus_tts"
       ],
       "repository": "mlx-community/snac_24khz",
       "revision": "556af1cd3b1c5f2d294f6aa9bb886245d7b716ac",
       "targetSubdirectory": "mlx-community_snac_24khz",
       "files": [
-        {"path": "config.json", "byteCount": 300, "sha256": null},
-        {"path": "model.safetensors", "byteCount": 79404951, "sha256": "e61ae2f638f56ee07a37592cd5a6a9e7d642560ddc78a76ee4a7f96d6922f1be"}
+        {
+          "path": "config.json",
+          "byteCount": 300,
+          "sha256": null
+        },
+        {
+          "path": "model.safetensors",
+          "byteCount": 79404951,
+          "sha256": "e61ae2f638f56ee07a37592cd5a6a9e7d642560ddc78a76ee4a7f96d6922f1be"
+        }
       ]
     },
     {
       "id": "chatterbox-s3-tokenizer",
-      "modelTypes": ["chatterbox", "chatterbox_tts", "chatterbox_turbo"],
+      "modelTypes": [
+        "chatterbox",
+        "chatterbox_tts",
+        "chatterbox_turbo"
+      ],
       "repository": "mlx-community/S3TokenizerV2",
       "revision": "e0c9886f0e1c35ae85b1f27277416fb19fc72bec",
       "targetSubdirectory": "mlx-community_S3TokenizerV2",
       "files": [
-        {"path": "config.json", "byteCount": 126, "sha256": null},
-        {"path": "model.safetensors", "byteCount": 494868984, "sha256": "928726bc1f206a613d36b8f49e297eae9c5593a21bf9b92ddfe2c23f85eb92cc"}
+        {
+          "path": "config.json",
+          "byteCount": 126,
+          "sha256": null
+        },
+        {
+          "path": "model.safetensors",
+          "byteCount": 494868984,
+          "sha256": "928726bc1f206a613d36b8f49e297eae9c5593a21bf9b92ddfe2c23f85eb92cc"
+        }
       ]
     },
     {
       "id": "chatterbox-default-conditioning",
-      "modelTypes": ["chatterbox", "chatterbox_tts"],
+      "modelTypes": [
+        "chatterbox",
+        "chatterbox_tts"
+      ],
       "repository": "mlx-community/chatterbox-fp16",
       "revision": "4923fcca09086356aeab5191a2348c5a17a23694",
       "targetSubdirectory": "mlx-community_chatterbox-fp16-default-conditioning",
       "files": [
-        {"path": "conds.safetensors", "byteCount": 105316, "sha256": "709e5a7fa80e010a011c8244f553853aed7a49c106fff54008fbd89a0f5a6148"}
+        {
+          "path": "conds.safetensors",
+          "byteCount": 105316,
+          "sha256": "709e5a7fa80e010a011c8244f553853aed7a49c106fff54008fbd89a0f5a6148"
+        }
       ]
     }
   ],
@@ -580,8 +691,73 @@
       "modelType": "kokoro",
       "parameterCount": "82M",
       "quantization": "BF16",
-      "languages": ["en-US", "en-GB", "es", "fr", "it", "pt", "ja", "hi", "cmn"],
-      "voices": ["af_alloy", "af_aoede", "af_bella", "af_heart", "af_jessica", "af_kore", "af_nicole", "af_nova", "af_river", "af_sarah", "af_sky", "am_adam", "am_echo", "am_eric", "am_fenrir", "am_liam", "am_michael", "am_onyx", "am_puck", "am_santa", "bf_alice", "bf_emma", "bf_isabella", "bf_lily", "bm_daniel", "bm_fable", "bm_george", "bm_lewis", "ef_dora", "em_alex", "em_santa", "ff_siwis", "hf_alpha", "hf_beta", "hm_omega", "hm_psi", "if_sara", "im_nicola", "jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo", "pf_dora", "pm_alex", "pm_santa", "zf_xiaobei", "zf_xiaoni", "zf_xiaoxiao", "zf_xiaoyi", "zm_yunjian", "zm_yunxi", "zm_yunxia", "zm_yunyang"],
+      "languages": [
+        "en-US",
+        "en-GB",
+        "es",
+        "fr",
+        "it",
+        "pt",
+        "ja",
+        "hi",
+        "cmn"
+      ],
+      "voices": [
+        "af_alloy",
+        "af_aoede",
+        "af_bella",
+        "af_heart",
+        "af_jessica",
+        "af_kore",
+        "af_nicole",
+        "af_nova",
+        "af_river",
+        "af_sarah",
+        "af_sky",
+        "am_adam",
+        "am_echo",
+        "am_eric",
+        "am_fenrir",
+        "am_liam",
+        "am_michael",
+        "am_onyx",
+        "am_puck",
+        "am_santa",
+        "bf_alice",
+        "bf_emma",
+        "bf_isabella",
+        "bf_lily",
+        "bm_daniel",
+        "bm_fable",
+        "bm_george",
+        "bm_lewis",
+        "ef_dora",
+        "em_alex",
+        "em_santa",
+        "ff_siwis",
+        "hf_alpha",
+        "hf_beta",
+        "hm_omega",
+        "hm_psi",
+        "if_sara",
+        "im_nicola",
+        "jf_alpha",
+        "jf_gongitsune",
+        "jf_nezumi",
+        "jf_tebukuro",
+        "jm_kumo",
+        "pf_dora",
+        "pm_alex",
+        "pm_santa",
+        "zf_xiaobei",
+        "zf_xiaoni",
+        "zf_xiaoxiao",
+        "zf_xiaoyi",
+        "zm_yunjian",
+        "zm_yunxi",
+        "zm_yunxia",
+        "zm_yunyang"
+      ],
       "defaultVoice": "af_heart",
       "defaultLanguage": "en-US",
       "capabilities": {
@@ -595,62 +771,286 @@
       },
       "playbackMode": "progressive",
       "files": [
-        {"path": "config.json", "byteCount": 2351, "sha256": null},
-        {"path": "kokoro-v1_0.safetensors", "byteCount": 327115152, "sha256": "4e9ecdf03b8b6cf906070390237feda473dc13327cb8d56a43deaa374c02acd8"},
-        {"path": "voices/af_alloy.safetensors", "byteCount": 522320, "sha256": "5bb848d02ade7e37981809acad52a1761ef7a586ff9f30d02d65fd71c4af95f9"},
-        {"path": "voices/af_aoede.safetensors", "byteCount": 522320, "sha256": "23809148777f2a2378983dd856bc14b9c261018279f916f98c23d86e844409a5"},
-        {"path": "voices/af_bella.safetensors", "byteCount": 522320, "sha256": "112d310468cbb3cf23404d3d0b50ad3adf017b87bf38bf9edd15f4ad572df6a3"},
-        {"path": "voices/af_heart.safetensors", "byteCount": 522320, "sha256": "2c1c733b0e6576c810e268d3e440c21dea4e0f0131a3ba4cfc98d7fe6136d094"},
-        {"path": "voices/af_jessica.safetensors", "byteCount": 522320, "sha256": "c358448e4277b79e8b13b92033711660a1a2205c3940c2dfb16698b99fed58a8"},
-        {"path": "voices/af_kore.safetensors", "byteCount": 522320, "sha256": "c491174280cb1ad25210a842f2f34b46a9ef904ec6f6a8e784839531795fa278"},
-        {"path": "voices/af_nicole.safetensors", "byteCount": 522320, "sha256": "574656386022c81a029e9a72558191925f44c3de2dad2fa2e45751938557d062"},
-        {"path": "voices/af_nova.safetensors", "byteCount": 522320, "sha256": "242b9a0a01eac1ac2865c69fc617a756b20d86df82d5fae3970533e2312ca50e"},
-        {"path": "voices/af_river.safetensors", "byteCount": 522320, "sha256": "82c866b0b976d50e82cbd781ac7bc771471ce5bd21decf05ab92812a08fb1c04"},
-        {"path": "voices/af_sarah.safetensors", "byteCount": 522320, "sha256": "4940072182542f54c1035d1daf4c1cf3136ca9baa9ac57c8e006b4befcc50be6"},
-        {"path": "voices/af_sky.safetensors", "byteCount": 522320, "sha256": "957af332330db8e9bd7f9dc449475a946cb0d7d689afef64b91007bbbf20eaa0"},
-        {"path": "voices/am_adam.safetensors", "byteCount": 522320, "sha256": "a4f60a3b9c20353c2604a17485ba53260502a758681a84d41e8af53cc559d929"},
-        {"path": "voices/am_echo.safetensors", "byteCount": 522320, "sha256": "031fc608a900332c4e1a29bd0884f5d0e84bd0348261fa79981e5cbd138c950d"},
-        {"path": "voices/am_eric.safetensors", "byteCount": 522320, "sha256": "1fb4a61dcee1f114f90886ecf29bc2feed05e29eed9caa6ddb109f1934d73274"},
-        {"path": "voices/am_fenrir.safetensors", "byteCount": 522320, "sha256": "9abed964b906c4cae6f404d9849e76260689aea862bc6ca85fc3f5207ba96538"},
-        {"path": "voices/am_liam.safetensors", "byteCount": 522320, "sha256": "66b65a96e16c3d91035a6e9019d9986ed524d27ce35b487270cdf61c99e3ebad"},
-        {"path": "voices/am_michael.safetensors", "byteCount": 522320, "sha256": "3940147ded35deba0bb52e8132f89b719298e0520258c34584358aa5a24da2ea"},
-        {"path": "voices/am_onyx.safetensors", "byteCount": 522320, "sha256": "b5d6132a5747648d98c82c9c4aaa9cf52d7230e63e403c1cb9c12858446ca5f5"},
-        {"path": "voices/am_puck.safetensors", "byteCount": 522320, "sha256": "9a8c2e56413bd2063f814cb4c3885fc425876157369117c3f8258d03c8a9ad89"},
-        {"path": "voices/am_santa.safetensors", "byteCount": 522320, "sha256": "d1f433b57ffccf105ea9e434ea19af6c2a8a7916ba6d1a73c34f0046bd226084"},
-        {"path": "voices/bf_alice.safetensors", "byteCount": 522320, "sha256": "9c77e390d93d9db7c4a7526c3b1f393290a2be46f233b89a00b8188e850c20a8"},
-        {"path": "voices/bf_emma.safetensors", "byteCount": 522320, "sha256": "8878a75a6661305849eeb1d6293a7177250193616e161b4c3100636434dfe69f"},
-        {"path": "voices/bf_isabella.safetensors", "byteCount": 522320, "sha256": "f7b6076f025649699fcfed1a6debf13049a87afdc7aafc8c72b7d81246db6ead"},
-        {"path": "voices/bf_lily.safetensors", "byteCount": 522320, "sha256": "ee77a419046a765420ac82cb46e8b8cf5754a0b9d20c340fece1d4b18be7ecdb"},
-        {"path": "voices/bm_daniel.safetensors", "byteCount": 522320, "sha256": "b195dec592ee024f57ddc5bf481464596082ba60998a2a295eba90bfc1064f4b"},
-        {"path": "voices/bm_fable.safetensors", "byteCount": 522320, "sha256": "9fa80184e96d016a744bc13b0b2e7695e55d6b855556fa003325cb1e5ebf2c2b"},
-        {"path": "voices/bm_george.safetensors", "byteCount": 522320, "sha256": "a3d9b8995cbbe5536f954b6be2a0f1f312f077118ba0d4d2178fc41dc8306672"},
-        {"path": "voices/bm_lewis.safetensors", "byteCount": 522320, "sha256": "e1e68013c21a141efe527aaec561e1174c2f5a6951b3bcecc8396adab315b247"},
-        {"path": "voices/ef_dora.safetensors", "byteCount": 522320, "sha256": "13f6dfe8a498ce97a384186af045b586db6292869acbfde123a0fa2798229351"},
-        {"path": "voices/em_alex.safetensors", "byteCount": 522320, "sha256": "e3bc4bf56ab47f0d52074cd3f84cd4f1713187285fdd85a545c6e167dfa3ab77"},
-        {"path": "voices/em_santa.safetensors", "byteCount": 522320, "sha256": "37c44211b77b3f29512f420bd5a2e146c7769a5ad3d904b3455cccd55055db62"},
-        {"path": "voices/ff_siwis.safetensors", "byteCount": 522320, "sha256": "5c659c9b9e12be28b98a4aa0cd6b1e66f359b6381ba5680264e9072945ac32b8"},
-        {"path": "voices/hf_alpha.safetensors", "byteCount": 522320, "sha256": "e93355a43e6f57e8cfde96874008c858f1fb7fd8b65dd043114d451882cad3f6"},
-        {"path": "voices/hf_beta.safetensors", "byteCount": 522320, "sha256": "976ea52ba7edce5da049c41ef06a663f3807fd470d2ea5c359245dfc2fb00d66"},
-        {"path": "voices/hm_omega.safetensors", "byteCount": 522320, "sha256": "227f0c710d1169686bf617fac486e8496982e96cc01617a3acd3579db75dd126"},
-        {"path": "voices/hm_psi.safetensors", "byteCount": 522320, "sha256": "03efb26b99e78c8d40ade3217f9c9905f8f84bbad7f21f921e270c036b01144e"},
-        {"path": "voices/if_sara.safetensors", "byteCount": 522320, "sha256": "2f3d092c8ba16f2007e8b234c9a55bdebec614a1e50143e41b39dd7f89fdb45b"},
-        {"path": "voices/im_nicola.safetensors", "byteCount": 522320, "sha256": "96b62f7d25c3e7efce4f2506beeaa9f63bcc73524c7b2862738c65433fe9ba16"},
-        {"path": "voices/jf_alpha.safetensors", "byteCount": 522320, "sha256": "455f78a6ebe633929cf314ce7c4a6b595ad1fb0ec7de6de7bc1d62d37e5264d2"},
-        {"path": "voices/jf_gongitsune.safetensors", "byteCount": 522320, "sha256": "30d744337db7a7a91185b129dfd24ca86c19f7d46acadf2daf077ba78edaba81"},
-        {"path": "voices/jf_nezumi.safetensors", "byteCount": 522320, "sha256": "65743c88fa1c8d30d7f41e402ce30a6ce461e2b0f8095c252e51905eb0c0754a"},
-        {"path": "voices/jf_tebukuro.safetensors", "byteCount": 522320, "sha256": "0cc28d928ce14b2ba4586b4c552edba36828a0961a37649530f80b3ad809bdec"},
-        {"path": "voices/jm_kumo.safetensors", "byteCount": 522320, "sha256": "9f6b9d85ae099c409193924add0f1c478d7c9b6904ef181f2297154bfe05cc2c"},
-        {"path": "voices/pf_dora.safetensors", "byteCount": 522320, "sha256": "9a8d587d60d0e041f593f7e7488943e7a6821f0136961bf0e554572e12c91c77"},
-        {"path": "voices/pm_alex.safetensors", "byteCount": 522320, "sha256": "bec864eaeb05cc1a6fa12777ad31faaae1b2ed6d5eb2a6f7370fb9cdc48e3e2f"},
-        {"path": "voices/pm_santa.safetensors", "byteCount": 522320, "sha256": "5009747fd93841c0865830be0f577ed50800b41b2122c469dedf51bb8311f78d"},
-        {"path": "voices/zf_xiaobei.safetensors", "byteCount": 522320, "sha256": "cbda378bbe266c735aa13c94c20b6224f2f8d0e16cf3abe612a4e6d93ebeab51"},
-        {"path": "voices/zf_xiaoni.safetensors", "byteCount": 522320, "sha256": "ef37a82850e10eb15f18a4549c76707a8eebd682e61facdda6ee4a4dc4eb0bf0"},
-        {"path": "voices/zf_xiaoxiao.safetensors", "byteCount": 522320, "sha256": "cf507ad2319c50121aca4755cd3b9793bde10eea9aa9caca6cb3b5914d5f258f"},
-        {"path": "voices/zf_xiaoyi.safetensors", "byteCount": 522320, "sha256": "1f2b7ce315a84870170ca83b2e4c0a072242bacbbd869f8a3b22377cc7d59e0b"},
-        {"path": "voices/zm_yunjian.safetensors", "byteCount": 522320, "sha256": "a08940c5dd3d8aadfda8a5576aa0f688a184ccbd5e4408d7a2a8144ab1fb3040"},
-        {"path": "voices/zm_yunxi.safetensors", "byteCount": 522320, "sha256": "78d8bb5ba4a2ea75a7f22c6148214a7434b436db85dc791a2ddf2aa7f6cc6fab"},
-        {"path": "voices/zm_yunxia.safetensors", "byteCount": 522320, "sha256": "59a4ba431ffa7165b95d5b953097affb71110b3039f81c4439cf0f7464bcb2ee"},
-        {"path": "voices/zm_yunyang.safetensors", "byteCount": 522320, "sha256": "8ad45c1077ab0d973ebb85ebb84f797caf6c6b188255c1178511a6feba3a0611"}
+        {
+          "path": "config.json",
+          "byteCount": 2351,
+          "sha256": null
+        },
+        {
+          "path": "kokoro-v1_0.safetensors",
+          "byteCount": 327115152,
+          "sha256": "4e9ecdf03b8b6cf906070390237feda473dc13327cb8d56a43deaa374c02acd8"
+        },
+        {
+          "path": "voices/af_alloy.safetensors",
+          "byteCount": 522320,
+          "sha256": "5bb848d02ade7e37981809acad52a1761ef7a586ff9f30d02d65fd71c4af95f9"
+        },
+        {
+          "path": "voices/af_aoede.safetensors",
+          "byteCount": 522320,
+          "sha256": "23809148777f2a2378983dd856bc14b9c261018279f916f98c23d86e844409a5"
+        },
+        {
+          "path": "voices/af_bella.safetensors",
+          "byteCount": 522320,
+          "sha256": "112d310468cbb3cf23404d3d0b50ad3adf017b87bf38bf9edd15f4ad572df6a3"
+        },
+        {
+          "path": "voices/af_heart.safetensors",
+          "byteCount": 522320,
+          "sha256": "2c1c733b0e6576c810e268d3e440c21dea4e0f0131a3ba4cfc98d7fe6136d094"
+        },
+        {
+          "path": "voices/af_jessica.safetensors",
+          "byteCount": 522320,
+          "sha256": "c358448e4277b79e8b13b92033711660a1a2205c3940c2dfb16698b99fed58a8"
+        },
+        {
+          "path": "voices/af_kore.safetensors",
+          "byteCount": 522320,
+          "sha256": "c491174280cb1ad25210a842f2f34b46a9ef904ec6f6a8e784839531795fa278"
+        },
+        {
+          "path": "voices/af_nicole.safetensors",
+          "byteCount": 522320,
+          "sha256": "574656386022c81a029e9a72558191925f44c3de2dad2fa2e45751938557d062"
+        },
+        {
+          "path": "voices/af_nova.safetensors",
+          "byteCount": 522320,
+          "sha256": "242b9a0a01eac1ac2865c69fc617a756b20d86df82d5fae3970533e2312ca50e"
+        },
+        {
+          "path": "voices/af_river.safetensors",
+          "byteCount": 522320,
+          "sha256": "82c866b0b976d50e82cbd781ac7bc771471ce5bd21decf05ab92812a08fb1c04"
+        },
+        {
+          "path": "voices/af_sarah.safetensors",
+          "byteCount": 522320,
+          "sha256": "4940072182542f54c1035d1daf4c1cf3136ca9baa9ac57c8e006b4befcc50be6"
+        },
+        {
+          "path": "voices/af_sky.safetensors",
+          "byteCount": 522320,
+          "sha256": "957af332330db8e9bd7f9dc449475a946cb0d7d689afef64b91007bbbf20eaa0"
+        },
+        {
+          "path": "voices/am_adam.safetensors",
+          "byteCount": 522320,
+          "sha256": "a4f60a3b9c20353c2604a17485ba53260502a758681a84d41e8af53cc559d929"
+        },
+        {
+          "path": "voices/am_echo.safetensors",
+          "byteCount": 522320,
+          "sha256": "031fc608a900332c4e1a29bd0884f5d0e84bd0348261fa79981e5cbd138c950d"
+        },
+        {
+          "path": "voices/am_eric.safetensors",
+          "byteCount": 522320,
+          "sha256": "1fb4a61dcee1f114f90886ecf29bc2feed05e29eed9caa6ddb109f1934d73274"
+        },
+        {
+          "path": "voices/am_fenrir.safetensors",
+          "byteCount": 522320,
+          "sha256": "9abed964b906c4cae6f404d9849e76260689aea862bc6ca85fc3f5207ba96538"
+        },
+        {
+          "path": "voices/am_liam.safetensors",
+          "byteCount": 522320,
+          "sha256": "66b65a96e16c3d91035a6e9019d9986ed524d27ce35b487270cdf61c99e3ebad"
+        },
+        {
+          "path": "voices/am_michael.safetensors",
+          "byteCount": 522320,
+          "sha256": "3940147ded35deba0bb52e8132f89b719298e0520258c34584358aa5a24da2ea"
+        },
+        {
+          "path": "voices/am_onyx.safetensors",
+          "byteCount": 522320,
+          "sha256": "b5d6132a5747648d98c82c9c4aaa9cf52d7230e63e403c1cb9c12858446ca5f5"
+        },
+        {
+          "path": "voices/am_puck.safetensors",
+          "byteCount": 522320,
+          "sha256": "9a8c2e56413bd2063f814cb4c3885fc425876157369117c3f8258d03c8a9ad89"
+        },
+        {
+          "path": "voices/am_santa.safetensors",
+          "byteCount": 522320,
+          "sha256": "d1f433b57ffccf105ea9e434ea19af6c2a8a7916ba6d1a73c34f0046bd226084"
+        },
+        {
+          "path": "voices/bf_alice.safetensors",
+          "byteCount": 522320,
+          "sha256": "9c77e390d93d9db7c4a7526c3b1f393290a2be46f233b89a00b8188e850c20a8"
+        },
+        {
+          "path": "voices/bf_emma.safetensors",
+          "byteCount": 522320,
+          "sha256": "8878a75a6661305849eeb1d6293a7177250193616e161b4c3100636434dfe69f"
+        },
+        {
+          "path": "voices/bf_isabella.safetensors",
+          "byteCount": 522320,
+          "sha256": "f7b6076f025649699fcfed1a6debf13049a87afdc7aafc8c72b7d81246db6ead"
+        },
+        {
+          "path": "voices/bf_lily.safetensors",
+          "byteCount": 522320,
+          "sha256": "ee77a419046a765420ac82cb46e8b8cf5754a0b9d20c340fece1d4b18be7ecdb"
+        },
+        {
+          "path": "voices/bm_daniel.safetensors",
+          "byteCount": 522320,
+          "sha256": "b195dec592ee024f57ddc5bf481464596082ba60998a2a295eba90bfc1064f4b"
+        },
+        {
+          "path": "voices/bm_fable.safetensors",
+          "byteCount": 522320,
+          "sha256": "9fa80184e96d016a744bc13b0b2e7695e55d6b855556fa003325cb1e5ebf2c2b"
+        },
+        {
+          "path": "voices/bm_george.safetensors",
+          "byteCount": 522320,
+          "sha256": "a3d9b8995cbbe5536f954b6be2a0f1f312f077118ba0d4d2178fc41dc8306672"
+        },
+        {
+          "path": "voices/bm_lewis.safetensors",
+          "byteCount": 522320,
+          "sha256": "e1e68013c21a141efe527aaec561e1174c2f5a6951b3bcecc8396adab315b247"
+        },
+        {
+          "path": "voices/ef_dora.safetensors",
+          "byteCount": 522320,
+          "sha256": "13f6dfe8a498ce97a384186af045b586db6292869acbfde123a0fa2798229351"
+        },
+        {
+          "path": "voices/em_alex.safetensors",
+          "byteCount": 522320,
+          "sha256": "e3bc4bf56ab47f0d52074cd3f84cd4f1713187285fdd85a545c6e167dfa3ab77"
+        },
+        {
+          "path": "voices/em_santa.safetensors",
+          "byteCount": 522320,
+          "sha256": "37c44211b77b3f29512f420bd5a2e146c7769a5ad3d904b3455cccd55055db62"
+        },
+        {
+          "path": "voices/ff_siwis.safetensors",
+          "byteCount": 522320,
+          "sha256": "5c659c9b9e12be28b98a4aa0cd6b1e66f359b6381ba5680264e9072945ac32b8"
+        },
+        {
+          "path": "voices/hf_alpha.safetensors",
+          "byteCount": 522320,
+          "sha256": "e93355a43e6f57e8cfde96874008c858f1fb7fd8b65dd043114d451882cad3f6"
+        },
+        {
+          "path": "voices/hf_beta.safetensors",
+          "byteCount": 522320,
+          "sha256": "976ea52ba7edce5da049c41ef06a663f3807fd470d2ea5c359245dfc2fb00d66"
+        },
+        {
+          "path": "voices/hm_omega.safetensors",
+          "byteCount": 522320,
+          "sha256": "227f0c710d1169686bf617fac486e8496982e96cc01617a3acd3579db75dd126"
+        },
+        {
+          "path": "voices/hm_psi.safetensors",
+          "byteCount": 522320,
+          "sha256": "03efb26b99e78c8d40ade3217f9c9905f8f84bbad7f21f921e270c036b01144e"
+        },
+        {
+          "path": "voices/if_sara.safetensors",
+          "byteCount": 522320,
+          "sha256": "2f3d092c8ba16f2007e8b234c9a55bdebec614a1e50143e41b39dd7f89fdb45b"
+        },
+        {
+          "path": "voices/im_nicola.safetensors",
+          "byteCount": 522320,
+          "sha256": "96b62f7d25c3e7efce4f2506beeaa9f63bcc73524c7b2862738c65433fe9ba16"
+        },
+        {
+          "path": "voices/jf_alpha.safetensors",
+          "byteCount": 522320,
+          "sha256": "455f78a6ebe633929cf314ce7c4a6b595ad1fb0ec7de6de7bc1d62d37e5264d2"
+        },
+        {
+          "path": "voices/jf_gongitsune.safetensors",
+          "byteCount": 522320,
+          "sha256": "30d744337db7a7a91185b129dfd24ca86c19f7d46acadf2daf077ba78edaba81"
+        },
+        {
+          "path": "voices/jf_nezumi.safetensors",
+          "byteCount": 522320,
+          "sha256": "65743c88fa1c8d30d7f41e402ce30a6ce461e2b0f8095c252e51905eb0c0754a"
+        },
+        {
+          "path": "voices/jf_tebukuro.safetensors",
+          "byteCount": 522320,
+          "sha256": "0cc28d928ce14b2ba4586b4c552edba36828a0961a37649530f80b3ad809bdec"
+        },
+        {
+          "path": "voices/jm_kumo.safetensors",
+          "byteCount": 522320,
+          "sha256": "9f6b9d85ae099c409193924add0f1c478d7c9b6904ef181f2297154bfe05cc2c"
+        },
+        {
+          "path": "voices/pf_dora.safetensors",
+          "byteCount": 522320,
+          "sha256": "9a8d587d60d0e041f593f7e7488943e7a6821f0136961bf0e554572e12c91c77"
+        },
+        {
+          "path": "voices/pm_alex.safetensors",
+          "byteCount": 522320,
+          "sha256": "bec864eaeb05cc1a6fa12777ad31faaae1b2ed6d5eb2a6f7370fb9cdc48e3e2f"
+        },
+        {
+          "path": "voices/pm_santa.safetensors",
+          "byteCount": 522320,
+          "sha256": "5009747fd93841c0865830be0f577ed50800b41b2122c469dedf51bb8311f78d"
+        },
+        {
+          "path": "voices/zf_xiaobei.safetensors",
+          "byteCount": 522320,
+          "sha256": "cbda378bbe266c735aa13c94c20b6224f2f8d0e16cf3abe612a4e6d93ebeab51"
+        },
+        {
+          "path": "voices/zf_xiaoni.safetensors",
+          "byteCount": 522320,
+          "sha256": "ef37a82850e10eb15f18a4549c76707a8eebd682e61facdda6ee4a4dc4eb0bf0"
+        },
+        {
+          "path": "voices/zf_xiaoxiao.safetensors",
+          "byteCount": 522320,
+          "sha256": "cf507ad2319c50121aca4755cd3b9793bde10eea9aa9caca6cb3b5914d5f258f"
+        },
+        {
+          "path": "voices/zf_xiaoyi.safetensors",
+          "byteCount": 522320,
+          "sha256": "1f2b7ce315a84870170ca83b2e4c0a072242bacbbd869f8a3b22377cc7d59e0b"
+        },
+        {
+          "path": "voices/zm_yunjian.safetensors",
+          "byteCount": 522320,
+          "sha256": "a08940c5dd3d8aadfda8a5576aa0f688a184ccbd5e4408d7a2a8144ab1fb3040"
+        },
+        {
+          "path": "voices/zm_yunxi.safetensors",
+          "byteCount": 522320,
+          "sha256": "78d8bb5ba4a2ea75a7f22c6148214a7434b436db85dc791a2ddf2aa7f6cc6fab"
+        },
+        {
+          "path": "voices/zm_yunxia.safetensors",
+          "byteCount": 522320,
+          "sha256": "59a4ba431ffa7165b95d5b953097affb71110b3039f81c4439cf0f7464bcb2ee"
+        },
+        {
+          "path": "voices/zm_yunyang.safetensors",
+          "byteCount": 522320,
+          "sha256": "8ad45c1077ab0d973ebb85ebb84f797caf6c6b188255c1178511a6feba3a0611"
+        }
       ],
       "estimatedDiskBytes": 355000000,
       "estimatedPeakMemoryBytes": 1350000000,
@@ -680,8 +1080,19 @@
       "modelType": "kitten_tts",
       "parameterCount": "73.8M",
       "quantization": "FP32",
-      "languages": ["en"],
-      "voices": ["Bella", "Jasper", "Luna", "Bruno", "Rosie", "Hugo", "Kiki", "Leo"],
+      "languages": [
+        "en"
+      ],
+      "voices": [
+        "Bella",
+        "Jasper",
+        "Luna",
+        "Bruno",
+        "Rosie",
+        "Hugo",
+        "Kiki",
+        "Leo"
+      ],
       "defaultVoice": "Jasper",
       "defaultLanguage": "en",
       "capabilities": {
@@ -695,10 +1106,26 @@
       },
       "playbackMode": "progressive",
       "files": [
-        {"path": "config.json", "byteCount": 8314, "sha256": null},
-        {"path": "model.safetensors", "byteCount": 289104072, "sha256": "9cb004f40e40ef642602c2dba23ed682d6afe57509b8807dc27894864c298586"},
-        {"path": "model.safetensors.index.json", "byteCount": 34175, "sha256": null},
-        {"path": "voices.npz", "byteCount": 3278902, "sha256": "40ad2638952b77b7b2f30127e2608e169fc69dd256b53bd8aaa3409a33193c42"}
+        {
+          "path": "config.json",
+          "byteCount": 8314,
+          "sha256": null
+        },
+        {
+          "path": "model.safetensors",
+          "byteCount": 289104072,
+          "sha256": "9cb004f40e40ef642602c2dba23ed682d6afe57509b8807dc27894864c298586"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "byteCount": 34175,
+          "sha256": null
+        },
+        {
+          "path": "voices.npz",
+          "byteCount": 3278902,
+          "sha256": "40ad2638952b77b7b2f30127e2608e169fc69dd256b53bd8aaa3409a33193c42"
+        }
       ],
       "estimatedDiskBytes": 293000000,
       "estimatedPeakMemoryBytes": 1250000000,
@@ -728,8 +1155,19 @@
       "modelType": "kitten_tts",
       "parameterCount": "7.6M",
       "quantization": "4-bit",
-      "languages": ["en"],
-      "voices": ["Bella", "Jasper", "Luna", "Bruno", "Rosie", "Hugo", "Kiki", "Leo"],
+      "languages": [
+        "en"
+      ],
+      "voices": [
+        "Bella",
+        "Jasper",
+        "Luna",
+        "Bruno",
+        "Rosie",
+        "Hugo",
+        "Kiki",
+        "Leo"
+      ],
       "defaultVoice": "Jasper",
       "defaultLanguage": "en",
       "capabilities": {
@@ -745,10 +1183,26 @@
       },
       "playbackMode": "progressive",
       "files": [
-        {"path": "config.json", "byteCount": 2079, "sha256": null},
-        {"path": "model.safetensors", "byteCount": 30266836, "sha256": "44d067f84c8a8ed026b129b9194e1d0cb16beb3e052a413ad6df831c44121513"},
-        {"path": "model.safetensors.index.json", "byteCount": 44352, "sha256": null},
-        {"path": "voices.npz", "byteCount": 3278902, "sha256": "8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f"}
+        {
+          "path": "config.json",
+          "byteCount": 2079,
+          "sha256": null
+        },
+        {
+          "path": "model.safetensors",
+          "byteCount": 30266836,
+          "sha256": "44d067f84c8a8ed026b129b9194e1d0cb16beb3e052a413ad6df831c44121513"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "byteCount": 44352,
+          "sha256": null
+        },
+        {
+          "path": "voices.npz",
+          "byteCount": 3278902,
+          "sha256": "8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f"
+        }
       ],
       "estimatedDiskBytes": 34000000,
       "estimatedPeakMemoryBytes": 750000000,
@@ -778,8 +1232,19 @@
       "modelType": "pocket_tts",
       "parameterCount": "100M",
       "quantization": "BF16",
-      "languages": ["en"],
-      "voices": ["alba", "azelma", "cosette", "eponine", "fantine", "javert", "jean", "marius"],
+      "languages": [
+        "en"
+      ],
+      "voices": [
+        "alba",
+        "azelma",
+        "cosette",
+        "eponine",
+        "fantine",
+        "javert",
+        "jean",
+        "marius"
+      ],
       "defaultVoice": "alba",
       "defaultLanguage": "en",
       "capabilities": {
@@ -821,7 +1286,9 @@
       "modelType": "soprano",
       "parameterCount": "80M",
       "quantization": "BF16",
-      "languages": ["en"],
+      "languages": [
+        "en"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -864,7 +1331,18 @@
       "modelType": "qwen3_tts",
       "parameterCount": "0.6B",
       "quantization": "8-bit",
-      "languages": ["en", "zh", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"],
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko",
+        "de",
+        "fr",
+        "ru",
+        "pt",
+        "es",
+        "it"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -916,8 +1394,26 @@
       "modelType": "qwen3_tts",
       "parameterCount": "1.7B",
       "quantization": "8-bit",
-      "languages": ["en", "zh", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"],
-      "voices": ["Warm storyteller", "Dramatic narrator", "Calm documentary narrator", "Bright animated guide", "Deep cinematic narrator", "Gentle conversational voice"],
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko",
+        "de",
+        "fr",
+        "ru",
+        "pt",
+        "es",
+        "it"
+      ],
+      "voices": [
+        "Warm storyteller",
+        "Dramatic narrator",
+        "Calm documentary narrator",
+        "Bright animated guide",
+        "Deep cinematic narrator",
+        "Gentle conversational voice"
+      ],
       "defaultVoice": "Warm storyteller",
       "defaultLanguage": "en",
       "capabilities": {
@@ -961,8 +1457,29 @@
       "modelType": "qwen3_tts",
       "parameterCount": "1.7B",
       "quantization": "8-bit",
-      "languages": ["en", "zh", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"],
-      "voices": ["ryan", "aiden", "serena", "vivian", "uncle_fu", "dylan", "eric", "ono_anna", "sohee"],
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko",
+        "de",
+        "fr",
+        "ru",
+        "pt",
+        "es",
+        "it"
+      ],
+      "voices": [
+        "ryan",
+        "aiden",
+        "serena",
+        "vivian",
+        "uncle_fu",
+        "dylan",
+        "eric",
+        "ono_anna",
+        "sohee"
+      ],
       "defaultVoice": "ryan",
       "defaultLanguage": "en",
       "capabilities": {
@@ -1013,7 +1530,9 @@
       "modelType": "chatterbox_turbo",
       "parameterCount": "600M",
       "quantization": "FP16",
-      "languages": ["en"],
+      "languages": [
+        "en"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -1065,7 +1584,31 @@
       "modelType": "chatterbox",
       "parameterCount": "500M",
       "quantization": "FP16",
-      "languages": ["ar", "da", "de", "el", "en", "es", "fi", "fr", "he", "hi", "it", "ja", "ko", "ms", "nl", "no", "pl", "pt", "ru", "sv", "sw", "tr", "zh"],
+      "languages": [
+        "ar",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "fi",
+        "fr",
+        "he",
+        "hi",
+        "it",
+        "ja",
+        "ko",
+        "ms",
+        "nl",
+        "no",
+        "pl",
+        "pt",
+        "ru",
+        "sv",
+        "sw",
+        "tr",
+        "zh"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -1117,7 +1660,9 @@
       "modelType": "chatterbox",
       "parameterCount": "500M",
       "quantization": "FP16",
-      "languages": ["en"],
+      "languages": [
+        "en"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -1169,7 +1714,9 @@
       "modelType": "omnivoice",
       "parameterCount": "0.6B",
       "quantization": "BF16",
-      "languages": ["en"],
+      "languages": [
+        "en"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -1221,7 +1768,12 @@
       "modelType": "fish_qwen3_omni",
       "parameterCount": "4B",
       "quantization": "8-bit",
-      "languages": ["en", "zh", "ja", "ko"],
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -1267,7 +1819,9 @@
       "modelType": "irodori_tts",
       "parameterCount": "600M",
       "quantization": "8-bit",
-      "languages": ["ja"],
+      "languages": [
+        "ja"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "ja",
@@ -1310,7 +1864,9 @@
       "modelType": "qwen3",
       "parameterCount": "1.7B",
       "quantization": "4-bit",
-      "languages": ["en"],
+      "languages": [
+        "en"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -1353,8 +1909,19 @@
       "modelType": "orpheus",
       "parameterCount": "3B",
       "quantization": "BF16",
-      "languages": ["en"],
-      "voices": ["tara", "leah", "jess", "leo", "dan", "mia", "zac", "zoe"],
+      "languages": [
+        "en"
+      ],
+      "voices": [
+        "tara",
+        "leah",
+        "jess",
+        "leo",
+        "dan",
+        "mia",
+        "zac",
+        "zoe"
+      ],
       "defaultVoice": "tara",
       "defaultLanguage": "en",
       "capabilities": {
@@ -1396,7 +1963,10 @@
       "modelType": "moss_tts",
       "parameterCount": "1.7B",
       "quantization": "BF16",
-      "languages": ["en", "zh"],
+      "languages": [
+        "en",
+        "zh"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -1433,8 +2003,19 @@
       "modelType": "orpheus",
       "parameterCount": "3B",
       "quantization": "4-bit",
-      "languages": ["en"],
-      "voices": ["tara", "leah", "jess", "leo", "dan", "mia", "zac", "zoe"],
+      "languages": [
+        "en"
+      ],
+      "voices": [
+        "tara",
+        "leah",
+        "jess",
+        "leo",
+        "dan",
+        "mia",
+        "zac",
+        "zoe"
+      ],
       "defaultVoice": "tara",
       "defaultLanguage": "en",
       "capabilities": {
@@ -1478,7 +2059,9 @@
       "modelType": "csm",
       "parameterCount": "250M",
       "quantization": "8-bit",
-      "languages": ["en"],
+      "languages": [
+        "en"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -1515,7 +2098,10 @@
       "modelType": "indextts",
       "parameterCount": "1.5B",
       "quantization": "MLX",
-      "languages": ["en", "zh"],
+      "languages": [
+        "en",
+        "zh"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": null,
@@ -1552,7 +2138,9 @@
       "modelType": "echo_tts",
       "parameterCount": "350M",
       "quantization": "MLX",
-      "languages": ["en"],
+      "languages": [
+        "en"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": "en",
@@ -1589,7 +2177,10 @@
       "modelType": "moss_tts_nano",
       "parameterCount": "100M",
       "quantization": "MLX",
-      "languages": ["en", "zh"],
+      "languages": [
+        "en",
+        "zh"
+      ],
       "voices": [],
       "defaultVoice": null,
       "defaultLanguage": null,
@@ -1797,6 +2388,1994 @@
         "size": "large",
         "speed": "medium-slow",
         "note": "Native upstream Swift streaming with the standard Drama 3 checkpoint. Suggested unified memory: 48 GB or more."
+      }
+    },
+    {
+      "id": "supertonic-3",
+      "displayName": "Supertonic 3",
+      "family": "Supertonic",
+      "repository": "arraypress/tts-supertonic-3",
+      "revision": "bbb561d2936ad3a745ed91c3aaa588ec1e4a1af9",
+      "modelType": "supertonic",
+      "parameterCount": "99M",
+      "quantization": "ONNX FP32",
+      "languages": [
+        "en",
+        "ko",
+        "ja",
+        "ar",
+        "bg",
+        "cs",
+        "da",
+        "de",
+        "el",
+        "es",
+        "et",
+        "fi",
+        "fr",
+        "hi",
+        "hr",
+        "hu",
+        "id",
+        "it",
+        "lt",
+        "lv",
+        "nl",
+        "pl",
+        "pt",
+        "ro",
+        "ru",
+        "sk",
+        "sl",
+        "sv",
+        "tr",
+        "uk",
+        "vi"
+      ],
+      "voices": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5"
+      ],
+      "defaultVoice": "F1",
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": true,
+        "voiceDescription": false,
+        "voiceCloning": false,
+        "streaming": false,
+        "longForm": true,
+        "languageSelection": false,
+        "requiresReferenceAudio": false
+      },
+      "playbackMode": "progressive",
+      "files": [
+        {
+          "path": "onnx/duration_predictor.onnx",
+          "byteCount": 3700147,
+          "sha256": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db"
+        },
+        {
+          "path": "onnx/text_encoder.onnx",
+          "byteCount": 36416150,
+          "sha256": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff"
+        },
+        {
+          "path": "onnx/tts.json",
+          "byteCount": 8253,
+          "sha256": null
+        },
+        {
+          "path": "onnx/unicode_indexer.json",
+          "byteCount": 277676,
+          "sha256": null
+        },
+        {
+          "path": "onnx/vector_estimator.onnx",
+          "byteCount": 256534781,
+          "sha256": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c"
+        },
+        {
+          "path": "onnx/vocoder.onnx",
+          "byteCount": 101424195,
+          "sha256": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        {
+          "path": "voice_styles/F1.json",
+          "byteCount": 292046,
+          "sha256": null
+        },
+        {
+          "path": "voice_styles/F2.json",
+          "byteCount": 292423,
+          "sha256": null
+        },
+        {
+          "path": "voice_styles/F3.json",
+          "byteCount": 290794,
+          "sha256": null
+        },
+        {
+          "path": "voice_styles/F4.json",
+          "byteCount": 291808,
+          "sha256": null
+        },
+        {
+          "path": "voice_styles/F5.json",
+          "byteCount": 291479,
+          "sha256": null
+        },
+        {
+          "path": "voice_styles/M1.json",
+          "byteCount": 291748,
+          "sha256": null
+        },
+        {
+          "path": "voice_styles/M2.json",
+          "byteCount": 292055,
+          "sha256": null
+        },
+        {
+          "path": "voice_styles/M3.json",
+          "byteCount": 290198,
+          "sha256": null
+        },
+        {
+          "path": "voice_styles/M4.json",
+          "byteCount": 291522,
+          "sha256": null
+        },
+        {
+          "path": "voice_styles/M5.json",
+          "byteCount": 291469,
+          "sha256": null
+        }
+      ],
+      "estimatedDiskBytes": 401276744,
+      "estimatedPeakMemoryBytes": 900000000,
+      "hardwareTier": "base",
+      "license": {
+        "identifier": "OpenRAIL-M",
+        "url": "https://huggingface.co/Supertone/supertonic-3",
+        "commercialUseAllowed": true,
+        "requiresAcceptance": true
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5 + SupertonicTTS 3.2.1",
+      "testedDate": "2026-11-29",
+      "experience": {
+        "recommendationRank": 20,
+        "size": "small",
+        "speed": "fast",
+        "note": "Lightweight 99M ONNX flow-matching model supporting 31 languages, 10 preset voices, and 44.1 kHz output on CPU."
+      }
+    },
+    {
+      "id": "zonos3-mini",
+      "displayName": "ZONOS3-Mini",
+      "family": "Zonos",
+      "repository": "mlx-community/ZONOS3-Mini",
+      "revision": "c3b1320037be83fdbe57586bd6678573de1789f4",
+      "modelType": "zonos3",
+      "parameterCount": "886M (100M active)",
+      "quantization": "BF16 / Mixed",
+      "languages": [
+        "en",
+        "fr",
+        "es",
+        "de",
+        "it",
+        "pt",
+        "nl",
+        "pl",
+        "ru",
+        "sv",
+        "tr",
+        "uk",
+        "cs",
+        "da",
+        "fi",
+        "el",
+        "hu",
+        "ro",
+        "sk",
+        "bg",
+        "zh",
+        "ja",
+        "ko",
+        "ar",
+        "he",
+        "vi",
+        "id",
+        "th",
+        "tl",
+        "ms",
+        "ka",
+        "hi",
+        "bn",
+        "ta",
+        "te",
+        "mr",
+        "gu",
+        "kn",
+        "ml",
+        "pa",
+        "or",
+        "ur"
+      ],
+      "voices": [
+        "jett",
+        "imogen",
+        "savannah",
+        "wyatt",
+        "cillian",
+        "rupert",
+        "thaddeus",
+        "willow",
+        "morgana",
+        "sakura",
+        "gaspard",
+        "liesel",
+        "wolfgang",
+        "rodrigo",
+        "ximena",
+        "ginevra",
+        "lorenzo",
+        "leonor",
+        "thiago",
+        "haoran",
+        "meilin",
+        "minjun",
+        "seoyeon",
+        "ananya",
+        "arjun",
+        "chaitanya",
+        "sravya"
+      ],
+      "defaultVoice": "jett",
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": true,
+        "voiceDescription": false,
+        "voiceCloning": true,
+        "streaming": true,
+        "longForm": true,
+        "languageSelection": true,
+        "requiresReferenceAudio": false,
+        "voiceCloneRequirements": {
+          "minimumDuration": 3,
+          "recommendedMinimumDuration": 5,
+          "recommendedMaximumDuration": 15,
+          "maximumDuration": 60,
+          "transcriptRequired": false
+        }
+      },
+      "playbackMode": "progressive",
+      "files": [],
+      "estimatedDiskBytes": 1408913747,
+      "estimatedPeakMemoryBytes": 3000000000,
+      "hardwareTier": "mid",
+      "license": {
+        "identifier": "Apache-2.0",
+        "url": "https://huggingface.co/Zyphra/ZONOS3-Mini",
+        "commercialUseAllowed": true,
+        "requiresAcceptance": false
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5",
+      "testedDate": "2026-11-29",
+      "experience": {
+        "recommendationRank": 21,
+        "size": "medium",
+        "speed": "fast",
+        "note": "Sparse MoE model (100M active) with 44.1 kHz streaming, 27 built-in voices, 42 languages, and transcript-free voice cloning."
+      }
+    },
+    {
+      "id": "voxcpm2-4bit",
+      "displayName": "VoxCPM2 (4-bit)",
+      "family": "VoxCPM",
+      "repository": "mlx-community/VoxCPM2-4bit",
+      "revision": "dc9e5c187858da5f4a13dc4c247e297339216381",
+      "modelType": "voxcpm2",
+      "parameterCount": "2B",
+      "quantization": "4-bit",
+      "languages": [
+        "zh",
+        "en",
+        "ar",
+        "my",
+        "da",
+        "nl",
+        "fi",
+        "fr",
+        "de",
+        "el",
+        "he",
+        "hi",
+        "id",
+        "it",
+        "ja",
+        "km",
+        "ko",
+        "lo",
+        "ms",
+        "no",
+        "pl",
+        "pt",
+        "ru",
+        "es",
+        "sw",
+        "sv",
+        "tl",
+        "th",
+        "tr",
+        "vi"
+      ],
+      "voices": [],
+      "defaultVoice": null,
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": false,
+        "voiceDescription": false,
+        "voiceCloning": true,
+        "streaming": true,
+        "longForm": true,
+        "languageSelection": true,
+        "requiresReferenceAudio": false,
+        "voiceDiscovery": true,
+        "randomVoiceSampling": true,
+        "voiceCloneRequirements": {
+          "minimumDuration": 3,
+          "recommendedMinimumDuration": 5,
+          "recommendedMaximumDuration": 15,
+          "maximumDuration": 30,
+          "transcriptRequired": false
+        }
+      },
+      "playbackMode": "buffered",
+      "files": [],
+      "estimatedDiskBytes": 2302044598,
+      "estimatedPeakMemoryBytes": 6000000000,
+      "hardwareTier": "mid",
+      "license": {
+        "identifier": "Apache-2.0",
+        "url": "https://huggingface.co/openbmb/VoxCPM2",
+        "commercialUseAllowed": true,
+        "requiresAcceptance": false
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5",
+      "testedDate": "2026-11-29",
+      "experience": {
+        "recommendationRank": 22,
+        "size": "medium",
+        "speed": "medium",
+        "note": "Tokenizer-free 48 kHz multilingual diffusion-autoregressive model across 30 languages with zero-shot cloning."
+      }
+    },
+    {
+      "id": "ming-3-05b-8bit",
+      "displayName": "Ming 3.0 TTS 0.5B (8-bit)",
+      "family": "Ming-TTS",
+      "repository": "mlx-community/Ming-3.0-tts-0.5B-8bit",
+      "revision": "d0d1da6f627e4b3f20cc2db6ba4aee86d45343ad",
+      "modelType": "ming_dense",
+      "parameterCount": "0.5B",
+      "quantization": "8-bit",
+      "languages": [
+        "en",
+        "zh",
+        "de",
+        "es",
+        "fr",
+        "ja",
+        "ko"
+      ],
+      "voices": [
+        "UK_Charlotte",
+        "US_James",
+        "灵小柔",
+        "灵楷"
+      ],
+      "defaultVoice": "UK_Charlotte",
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": true,
+        "voiceDescription": true,
+        "voiceCloning": true,
+        "streaming": true,
+        "longForm": true,
+        "languageSelection": true,
+        "requiresReferenceAudio": false,
+        "voiceCloneRequirements": {
+          "minimumDuration": 3,
+          "recommendedMinimumDuration": 5,
+          "recommendedMaximumDuration": 15,
+          "maximumDuration": 30,
+          "transcriptRequired": true
+        }
+      },
+      "playbackMode": "buffered",
+      "files": [],
+      "estimatedDiskBytes": 1617181518,
+      "estimatedPeakMemoryBytes": 3500000000,
+      "hardwareTier": "mid",
+      "license": {
+        "identifier": "MIT",
+        "url": "https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B",
+        "commercialUseAllowed": true,
+        "requiresAcceptance": false
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5",
+      "testedDate": "2026-11-29",
+      "experience": {
+        "recommendationRank": 23,
+        "size": "medium",
+        "speed": "medium",
+        "note": "Compact 44.1 kHz multilingual TTS from Ant Group (MIT) with preset voices and reference cloning."
+      }
+    },
+    {
+      "id": "ming-3-tiny-4bit",
+      "displayName": "Ming 3.0 TTS Tiny (4-bit)",
+      "family": "Ming-TTS",
+      "repository": "mlx-community/Ming-3.0-tts-tiny-4bit",
+      "revision": "6010a1204b1a07da4a310b923975b673117eeae9",
+      "modelType": "ming_tiny",
+      "parameterCount": "7.9B (1.3B active)",
+      "quantization": "4-bit",
+      "languages": [
+        "en",
+        "zh",
+        "de",
+        "es",
+        "fr",
+        "ja",
+        "ko"
+      ],
+      "voices": [
+        "US_James",
+        "UK_Charlotte",
+        "灵小柔",
+        "灵楷"
+      ],
+      "defaultVoice": "US_James",
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": true,
+        "voiceDescription": true,
+        "voiceCloning": true,
+        "streaming": false,
+        "longForm": true,
+        "languageSelection": true,
+        "requiresReferenceAudio": false,
+        "voiceCloneRequirements": {
+          "minimumDuration": 3,
+          "recommendedMinimumDuration": 5,
+          "recommendedMaximumDuration": 15,
+          "maximumDuration": 30,
+          "transcriptRequired": true
+        }
+      },
+      "playbackMode": "buffered",
+      "files": [],
+      "estimatedDiskBytes": 6663023870,
+      "estimatedPeakMemoryBytes": 10000000000,
+      "hardwareTier": "high",
+      "license": {
+        "identifier": "MIT",
+        "url": "https://huggingface.co/inclusionAI/Ming-3.0-tts-tiny",
+        "commercialUseAllowed": true,
+        "requiresAcceptance": false
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5",
+      "testedDate": "2026-11-29",
+      "experience": {
+        "recommendationRank": 24,
+        "size": "large",
+        "speed": "medium",
+        "note": "7.9B MoE (1.3B active) 44.1 kHz multilingual model from Ant Group (MIT) with preset voices and cloning."
+      }
+    },
+    {
+      "id": "phonon-40m-multilingual",
+      "displayName": "Phonon 40M Multilingual",
+      "family": "Phonon",
+      "repository": "gradium/phonon-40m-multilingual",
+      "revision": "1537ce46c64f42903e0d608b132ccb073dac46d2",
+      "modelType": "phonon",
+      "parameterCount": "40M",
+      "quantization": "BF16 / FP32",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "pt"
+      ],
+      "voices": [
+        "default",
+        "Zoey",
+        "Juniper",
+        "Everly",
+        "Harper",
+        "Hadley",
+        "Delia",
+        "Easton",
+        "Micah",
+        "Trevor",
+        "Russell",
+        "Preston",
+        "Miles",
+        "Maeve",
+        "Freya",
+        "Pippa",
+        "Elodie-Rose",
+        "Imogen",
+        "Lottie",
+        "Alfie",
+        "Hugh",
+        "Edwin",
+        "Spencer",
+        "Toby",
+        "Teddy",
+        "Noa",
+        "Lucía-Sol",
+        "Candela",
+        "Celia",
+        "Alba",
+        "Alicia",
+        "Marcos",
+        "Borja",
+        "Iker",
+        "Nuno",
+        "Izan",
+        "Guillermo",
+        "Rebeca",
+        "Regina",
+        "Danae",
+        "Azucena",
+        "Jimena",
+        "Ximena",
+        "Lalo",
+        "Aldo",
+        "Yael",
+        "Ulises",
+        "Leonel",
+        "Nico",
+        "Nele",
+        "Jette",
+        "Annika",
+        "Jule",
+        "Lotta",
+        "Josefine",
+        "Anton",
+        "Mirko",
+        "Mats",
+        "Henrik",
+        "Leon",
+        "Mika",
+        "Noémie",
+        "Coralie",
+        "Tiphaine",
+        "Maëlys",
+        "Orianne",
+        "Solène",
+        "Augustin",
+        "Arnaud",
+        "Jules",
+        "Baptiste",
+        "Lucien",
+        "Marius",
+        "Manuela-Lu",
+        "Isadora",
+        "Débora",
+        "Rafaela",
+        "Clarice",
+        "Flávia",
+        "Davi",
+        "Igor",
+        "Kauã",
+        "Vitor",
+        "Otávio",
+        "Marcelo",
+        "Bryony",
+        "Ninon",
+        "Nerea",
+        "Svea",
+        "Lilou",
+        "Hélène",
+        "Captain Silas Blackwater",
+        "Morwenna of the Deep",
+        "Old Mortlake",
+        "Azgorath",
+        "Fennick the Young Elf",
+        "The Thing Under the Stairs",
+        "Vyrmathrax the Ancient",
+        "Grub the Ogre",
+        "Master Aldric",
+        "The Snow Queen",
+        "Sir Bramwell",
+        "Fairy Godmother"
+      ],
+      "defaultVoice": "default",
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": true,
+        "voiceDescription": false,
+        "voiceCloning": false,
+        "streaming": true,
+        "longForm": true,
+        "languageSelection": false,
+        "requiresReferenceAudio": false
+      },
+      "playbackMode": "progressive",
+      "files": [
+        {
+          "path": "config.json",
+          "byteCount": 4674,
+          "sha256": null
+        },
+        {
+          "path": "model.safetensors",
+          "byteCount": 121713400,
+          "sha256": "54337d793c7e6ee231a4b24164fe23621cac06a726ddb55d57776ac0f8133210"
+        },
+        {
+          "path": "tokenizer.json",
+          "byteCount": 277749,
+          "sha256": null
+        },
+        {
+          "path": "tokenizer.model",
+          "byteCount": 65303,
+          "sha256": "6ff32b815a8325c2989b1b140794cb18ec4ffabda8fc80df955fa336cd58b162"
+        },
+        {
+          "path": "default-voice.safetensors",
+          "byteCount": 256136,
+          "sha256": "dc537478eaadc1a5257fcda2e3501ab81e14c111a5d95a5838f350db2afd0f1a"
+        },
+        {
+          "path": "voices/Zoey.safetensors",
+          "byteCount": 256136,
+          "sha256": "97c7f8c253413574406ab80dd23f49c3ebb2517163b00a9bf86b9c4cf43e7e23",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/NbpkqMVS3CJeq2j8.safetensors"
+          }
+        },
+        {
+          "path": "voices/Juniper.safetensors",
+          "byteCount": 256136,
+          "sha256": "444378eb06b7c492b86e8fc7d13e4db1a3c0cf3e68891a960bf6f0a41a13ef35",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/NIWIOv5vTi5eRMj8.safetensors"
+          }
+        },
+        {
+          "path": "voices/Everly.safetensors",
+          "byteCount": 256136,
+          "sha256": "958ea94da14f46dd48c7f64adac11ed2ad2aa45f7ccd165dfebab5272664402e",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/vjFyp2BcCyTlUmYb.safetensors"
+          }
+        },
+        {
+          "path": "voices/Harper.safetensors",
+          "byteCount": 256136,
+          "sha256": "6b3da6e2d796a20c51af892c482bd6509fb88267a221aff83c870843dee2a123",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/4SZHfMpw-p46Ywgs.safetensors"
+          }
+        },
+        {
+          "path": "voices/Hadley.safetensors",
+          "byteCount": 256136,
+          "sha256": "a879938aa9a2df0a8220bdadef88137929f71e887bd91e7db205bd5fa11661d2",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/bXwrkHhURL1VFJdG.safetensors"
+          }
+        },
+        {
+          "path": "voices/Delia.safetensors",
+          "byteCount": 256136,
+          "sha256": "a0c3dcb91b2247eca56536be9ae8e8becc1c807b1136c5fe101552d6a155b24a",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/nGzMHMPAWGaJFHOo.safetensors"
+          }
+        },
+        {
+          "path": "voices/Easton.safetensors",
+          "byteCount": 256136,
+          "sha256": "45c582673cb20edb04ddcca2b5a8865ddfb0a82599efadb269021e87d20fbdd4",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/LMDIYE0Oa377Qh6Z.safetensors"
+          }
+        },
+        {
+          "path": "voices/Micah.safetensors",
+          "byteCount": 256136,
+          "sha256": "0de1098d1051686a138d068e83ff09deb5053328bc74ec9541a1fdb90bfc24da",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/40QrMVgAxFiUnP9f.safetensors"
+          }
+        },
+        {
+          "path": "voices/Trevor.safetensors",
+          "byteCount": 256136,
+          "sha256": "dc1341c8937af5534e6bbcc5c0fc5e7c10312229b59061228074f93683fe2261",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/0zLApsZfVLLNaEGl.safetensors"
+          }
+        },
+        {
+          "path": "voices/Russell.safetensors",
+          "byteCount": 256136,
+          "sha256": "beae9e4030efce0a935fcb0f807dc0784d598bcaa87ad4aacb047436b1eaa411",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/_6Aslh2DxfmnRLmP.safetensors"
+          }
+        },
+        {
+          "path": "voices/Preston.safetensors",
+          "byteCount": 256136,
+          "sha256": "6e04b84d3ae8751b22bca0a4f63936f9cb648f4f2182b2d0788071ea1c0b68a1",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/qIxlZ7Ei8KvWlyQH.safetensors"
+          }
+        },
+        {
+          "path": "voices/Miles.safetensors",
+          "byteCount": 256136,
+          "sha256": "eab20e4f159b48cfbc01b1885804e24f681f80e7a64f909182763a4e3361bee8",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/d9XCyhjo4JhkHF1d.safetensors"
+          }
+        },
+        {
+          "path": "voices/Maeve.safetensors",
+          "byteCount": 256136,
+          "sha256": "56494ee67d533ad227ff0dfd0b1c13ff5aa91f1ad6e596e66c2986ba3005e844",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/6PWnV0Nq4wu7RVBT.safetensors"
+          }
+        },
+        {
+          "path": "voices/Freya.safetensors",
+          "byteCount": 256136,
+          "sha256": "eb3cd47418349e618408c16bea7153988b3ad04b41a6033039dd474a9a4dcd23",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/GgfEkEJtxZR7gnpy.safetensors"
+          }
+        },
+        {
+          "path": "voices/Pippa.safetensors",
+          "byteCount": 256136,
+          "sha256": "d41a8f01d6e33450f1ce062d332914da10beee99e585dab531750706f187c48a",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/uem82D50GRv2Dwma.safetensors"
+          }
+        },
+        {
+          "path": "voices/Elodie-Rose.safetensors",
+          "byteCount": 256136,
+          "sha256": "21eade9d83b2e66b9364e1b6cd999a3a6704c000a71f27f34e05ace5cdfd58bb",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/y9bQqIDnyxwqK01t.safetensors"
+          }
+        },
+        {
+          "path": "voices/Imogen.safetensors",
+          "byteCount": 256136,
+          "sha256": "1980ab3c35fa98a25b5f3b5e643fd852e14ca8a12a4a26b06aaf1abf2a8c68b1",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/gDT1nz7Ie36ZhL-C.safetensors"
+          }
+        },
+        {
+          "path": "voices/Lottie.safetensors",
+          "byteCount": 256136,
+          "sha256": "a906ebf17e43fded12b3d6bd077abb2df33bc86eff51c1beeb82e5d416527db3",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/m9MxpY6IUGXtWp76.safetensors"
+          }
+        },
+        {
+          "path": "voices/Alfie.safetensors",
+          "byteCount": 256136,
+          "sha256": "4de75497fff3030168e8aa6dca23ffeb332b1bc8c25d0bf3507ceadac953ae9c",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/X6NceqF285Gr04gb.safetensors"
+          }
+        },
+        {
+          "path": "voices/Hugh.safetensors",
+          "byteCount": 256136,
+          "sha256": "3169d74b47a54d1eb15e4c243f56393abe9fe90c7e1c308ecf96ee67618b152a",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/YyKcxPG7iIgS3jsK.safetensors"
+          }
+        },
+        {
+          "path": "voices/Edwin.safetensors",
+          "byteCount": 256136,
+          "sha256": "ff1d0735b8b45710462b1d1f846da040f970c6eb62c7c2f36dbfb8e5bde74f1e",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/zUCxzrOrugTSis03.safetensors"
+          }
+        },
+        {
+          "path": "voices/Spencer.safetensors",
+          "byteCount": 256136,
+          "sha256": "cc9ac1107b0ffce282374a19beb7bfa95847724e6b7afbac991b4ae4277d5e6d",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/JOW0vchyswkQUMDS.safetensors"
+          }
+        },
+        {
+          "path": "voices/Toby.safetensors",
+          "byteCount": 256136,
+          "sha256": "09ab315c7f4b72b4d71e66cb756184cedfb1f14d222d096e115bf95bfe7b29dc",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/dME3IWyZBvmh1n1q.safetensors"
+          }
+        },
+        {
+          "path": "voices/Teddy.safetensors",
+          "byteCount": 256136,
+          "sha256": "baea0ea9506f3237a5ebfc61afb7c72dbd189c5603b199ef42fbb00dbda379e0",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/Zn7g6NxLqXlJb7Qi.safetensors"
+          }
+        },
+        {
+          "path": "voices/Noa.safetensors",
+          "byteCount": 256136,
+          "sha256": "0bc37938a306a35f6c9f8ea53ccca14c5fc8b5575850f0cd15b352f4c3ce826e",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/b6FvJAiokjdqIti4.safetensors"
+          }
+        },
+        {
+          "path": "voices/Lucía-Sol.safetensors",
+          "byteCount": 256136,
+          "sha256": "275928c11b3c8b02e51c72653d060433e1d73a01458ef21b18e9a7f5cbd5205c",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/3p0eIGbkmny71GlA.safetensors"
+          }
+        },
+        {
+          "path": "voices/Candela.safetensors",
+          "byteCount": 256136,
+          "sha256": "4857d013c7502e4d074778b17122e85919bffa52741a0072e412dd3926853dcb",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/c9wqBDmQiBie5q6Y.safetensors"
+          }
+        },
+        {
+          "path": "voices/Celia.safetensors",
+          "byteCount": 256136,
+          "sha256": "6ed37f47fe59674b0c9f2c099ab983d4a847ca14d09aedf80f1608a11148c757",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/rmLBOdHrfkFym9MM.safetensors"
+          }
+        },
+        {
+          "path": "voices/Alba.safetensors",
+          "byteCount": 256136,
+          "sha256": "edd14cc89944ec7a9b1a87cc6be6f371f1a56791d344d921f850e2106e6dee9e",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/u2UscyAnHilpiwmf.safetensors"
+          }
+        },
+        {
+          "path": "voices/Alicia.safetensors",
+          "byteCount": 256136,
+          "sha256": "74c6bf732b76478e77072d21feca13b0bf0c664eccd2186902a63ba0d9effe59",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/4701YgRXjkBcg6sL.safetensors"
+          }
+        },
+        {
+          "path": "voices/Marcos.safetensors",
+          "byteCount": 256136,
+          "sha256": "be8c5f329070f40c39007bea13cee9503fe71599704cfe55c67d6eb51f5e6eb2",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/jvPx8j8zLGQ3utZz.safetensors"
+          }
+        },
+        {
+          "path": "voices/Borja.safetensors",
+          "byteCount": 256136,
+          "sha256": "fc8828dcdad4a09b7066b9008b108b77976ec4880d531da7761ded9a431bd208",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/tIjCgP8v3RY8UpgM.safetensors"
+          }
+        },
+        {
+          "path": "voices/Iker.safetensors",
+          "byteCount": 256136,
+          "sha256": "25c6df91a261bcb96d9e5152c9b0988398859c0e6f4ee5f08dd577fd3bd0300d",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/t-_TS1e-0GzDAX02.safetensors"
+          }
+        },
+        {
+          "path": "voices/Nuno.safetensors",
+          "byteCount": 256136,
+          "sha256": "60656e9cd518454850a7e6ecacb953572a4a23f0a358fe3b4fb946b67f6bf934",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/fghJGlv90qu8OJ36.safetensors"
+          }
+        },
+        {
+          "path": "voices/Izan.safetensors",
+          "byteCount": 256136,
+          "sha256": "471332253b2f76c406e395230453a7a737708cca18461237cfce0239430cb071",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/Ejb29qHnSOK0cIHY.safetensors"
+          }
+        },
+        {
+          "path": "voices/Guillermo.safetensors",
+          "byteCount": 256136,
+          "sha256": "31a3837cc6705f37f95c27282ebeba71609b32204622245a6436258cd3d3497d",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/FaLVVqpFQcDOtq45.safetensors"
+          }
+        },
+        {
+          "path": "voices/Rebeca.safetensors",
+          "byteCount": 256136,
+          "sha256": "8756dddf95fa449d0e5a8649c6a242a460329c53e2f870bbe6ed744d0573a251",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/Sx8m6WdXBG06zwZT.safetensors"
+          }
+        },
+        {
+          "path": "voices/Regina.safetensors",
+          "byteCount": 256136,
+          "sha256": "ab923d4fd9ed09954e3a91c61780bcd536f5bb5787e1d0541cb6ff56dd7ff531",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/s58clrg2fe0MO7Y-.safetensors"
+          }
+        },
+        {
+          "path": "voices/Danae.safetensors",
+          "byteCount": 256136,
+          "sha256": "549f2a8dec851b967edbbd67b29d2da0799eec9ec2fefb5b0ec8aa99436d3eea",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/evfxKSxpDIhmsNoq.safetensors"
+          }
+        },
+        {
+          "path": "voices/Azucena.safetensors",
+          "byteCount": 256136,
+          "sha256": "b5bcbbce39a6332b2f79067be19688753c28c1fc4053bf41fd4608d54c24e1ee",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/KJpIQlbYrZPA4aLq.safetensors"
+          }
+        },
+        {
+          "path": "voices/Jimena.safetensors",
+          "byteCount": 256136,
+          "sha256": "3d5590357dbd87b697a14573bbdc1f29e2abc5b6cd8a5e9ed3c98e325dede435",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/qG5BXOJYrKEnXLIX.safetensors"
+          }
+        },
+        {
+          "path": "voices/Ximena.safetensors",
+          "byteCount": 256136,
+          "sha256": "ccb1b88e3899db1cb7ba71007d08ed56dd743882214f0495b67feab89850ffe0",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/VDwnGxAo68C8U8vC.safetensors"
+          }
+        },
+        {
+          "path": "voices/Lalo.safetensors",
+          "byteCount": 256136,
+          "sha256": "08159aad0d92cb391361abaf8c4bf6ac0d8358ab1514cce8cf5c89b448395ce5",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/F05gqkzX7WhKVpSL.safetensors"
+          }
+        },
+        {
+          "path": "voices/Aldo.safetensors",
+          "byteCount": 256136,
+          "sha256": "128eeba9b5f5c6d336e1246ae20a40765fba8e5ac268aafa691b98bce1e0acfd",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/ax7dW1XB0eiMfHgO.safetensors"
+          }
+        },
+        {
+          "path": "voices/Yael.safetensors",
+          "byteCount": 256136,
+          "sha256": "f4ebe6b59ebfa09339cb4c15c9c8f0af72fb6cecd9feb1f550dee0d95c8092c1",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/ALczEazoF4n6PmGl.safetensors"
+          }
+        },
+        {
+          "path": "voices/Ulises.safetensors",
+          "byteCount": 256136,
+          "sha256": "fba1a4349c3c86aabc58d6570a82fac0ed643e5e7aa97b52a3ede6b792e6d420",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/G5HLUsQd659UtRe7.safetensors"
+          }
+        },
+        {
+          "path": "voices/Leonel.safetensors",
+          "byteCount": 256136,
+          "sha256": "d32ad93e71b8c726a8f1aac62f276db82346fc1a74a02cfc18ce2b867cf20a07",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/BkuASiOJRrJEB5qA.safetensors"
+          }
+        },
+        {
+          "path": "voices/Nico.safetensors",
+          "byteCount": 256136,
+          "sha256": "91af1c0e9233b3069fab26eabd191e6be4d7825eff5d5e1ce3034fbd8f7fcf24",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/PwgPEaweQILZdGc4.safetensors"
+          }
+        },
+        {
+          "path": "voices/Nele.safetensors",
+          "byteCount": 256136,
+          "sha256": "5d5ad59fdd4642cd162f082873b27f658705a5d8598957d6274b30bf4bd4dc0b",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/2A2fFf8SkDEJ8nzx.safetensors"
+          }
+        },
+        {
+          "path": "voices/Jette.safetensors",
+          "byteCount": 256136,
+          "sha256": "720e656aa74cd81729593e0672a6213f5f9e5480bead08321e2a6a327eb8e453",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/4Mn9VfG2wsLLEzi5.safetensors"
+          }
+        },
+        {
+          "path": "voices/Annika.safetensors",
+          "byteCount": 256136,
+          "sha256": "0a4ec738c4222645f175dca1015686b0a628f100650a5e0ab26e88d0a9b60fd4",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/p6Uutkyi3j2iNAUu.safetensors"
+          }
+        },
+        {
+          "path": "voices/Jule.safetensors",
+          "byteCount": 256136,
+          "sha256": "05160ccf33ce0e22da9a2eb601e992bc9fc34e2591e22d3af4f07a07f3731cb7",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/MxhgvuHuUER7qjmL.safetensors"
+          }
+        },
+        {
+          "path": "voices/Lotta.safetensors",
+          "byteCount": 256136,
+          "sha256": "a0f55b29cf02a7bab15a9f8ff961f632e7f7a393b2c69a0ce2c4026e7a9c1742",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/MOrDPn052KUlnKXk.safetensors"
+          }
+        },
+        {
+          "path": "voices/Josefine.safetensors",
+          "byteCount": 256136,
+          "sha256": "f0c5e9b03ec651da1b8ae2d76f23b46381c9943e1e7c7ad434f66a6bb1a16d44",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/yadpmqsHVrYC0NJp.safetensors"
+          }
+        },
+        {
+          "path": "voices/Anton.safetensors",
+          "byteCount": 256136,
+          "sha256": "b645c79148a02f6cd2ef7a6b3658373166e19a9a1c49fb81408be5d79667e6cb",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/3ZKKapPOvuWFcw9f.safetensors"
+          }
+        },
+        {
+          "path": "voices/Mirko.safetensors",
+          "byteCount": 256136,
+          "sha256": "275c9024bf16518fab2c477d4acdc76cad6f2c322ce083ab56238c3856012f57",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/Xn9xDzqSSr4xGTNg.safetensors"
+          }
+        },
+        {
+          "path": "voices/Mats.safetensors",
+          "byteCount": 256136,
+          "sha256": "1cd9e5471568fe905906742568b5d3d2e89cdac1fa8b8272780d984d7d54ec9a",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/Kf5m22mROozoMWj3.safetensors"
+          }
+        },
+        {
+          "path": "voices/Henrik.safetensors",
+          "byteCount": 256136,
+          "sha256": "4a1bea252ee32f44dff1852894a521bb5de0b58a3ba5f18011c84aab0ad45916",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/yyS1KYWs6mXoEw7D.safetensors"
+          }
+        },
+        {
+          "path": "voices/Leon.safetensors",
+          "byteCount": 256136,
+          "sha256": "28af62a4ed8af73b560dd5f78f48045969a74306f2d85aedcb4c820025f74870",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/20zdyYrQPzKlCwkk.safetensors"
+          }
+        },
+        {
+          "path": "voices/Mika.safetensors",
+          "byteCount": 256136,
+          "sha256": "36840305b88f217cc20e153276eaaf74718e5e2b50ac05f0dd6c4606b0d576a2",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/R3uU1GTAZJotUhUs.safetensors"
+          }
+        },
+        {
+          "path": "voices/Noémie.safetensors",
+          "byteCount": 256136,
+          "sha256": "9f575447f6908727214c2a855e0e33a7c316e9360a0d8b66c6ccaa8f6e15dade",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/FXxJ9mANRq6BCTX5.safetensors"
+          }
+        },
+        {
+          "path": "voices/Coralie.safetensors",
+          "byteCount": 256136,
+          "sha256": "21dd67c10f307aa48e1187f48159bb3d41b07d0cd17a3e6366efd508e6fe83a6",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/ZeSg853xFACESHHI.safetensors"
+          }
+        },
+        {
+          "path": "voices/Tiphaine.safetensors",
+          "byteCount": 256136,
+          "sha256": "5646677e9cf4a517e8cc316f94a34e18fa987e224925d916d6fe13396579b95b",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/0fvH6XAKvA748v2v.safetensors"
+          }
+        },
+        {
+          "path": "voices/Maëlys.safetensors",
+          "byteCount": 256136,
+          "sha256": "f7b80c03210e3fd736de6596586305e9b7eb0e615047dd1cbb1b58fc3f92985f",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/s048cR1l2Jmu4k3B.safetensors"
+          }
+        },
+        {
+          "path": "voices/Orianne.safetensors",
+          "byteCount": 256136,
+          "sha256": "cae40431c178258727313c8c4f7c037645ece7fc2f4287644cc7a7138ca4e90c",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/TUk4X11S6UytB3G6.safetensors"
+          }
+        },
+        {
+          "path": "voices/Solène.safetensors",
+          "byteCount": 256136,
+          "sha256": "fbed904e1c25c3410db4adc28b8e27686c9fd9d61353a02a23bcd1a6da054280",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/YhIHaAfQ0cQPDV9R.safetensors"
+          }
+        },
+        {
+          "path": "voices/Augustin.safetensors",
+          "byteCount": 256136,
+          "sha256": "0106f9a0d53685471695a76827f7912e6c890f21fea10b5e5160379da38ffe5b",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/Tek4tJXiX6_yvXq7.safetensors"
+          }
+        },
+        {
+          "path": "voices/Arnaud.safetensors",
+          "byteCount": 256136,
+          "sha256": "22421f1fbb25d325eabc351500fed2e92c53b54facc4bc97ba3bc6cc6e75e42c",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/aXMVwiUhITMrwPzd.safetensors"
+          }
+        },
+        {
+          "path": "voices/Jules.safetensors",
+          "byteCount": 256136,
+          "sha256": "16c1df0d46be869159d4a40c81b888eaa8dbc494045e57b24d293384149f008e",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/YKeBw3OV1RgpdhLh.safetensors"
+          }
+        },
+        {
+          "path": "voices/Baptiste.safetensors",
+          "byteCount": 256136,
+          "sha256": "cce882370d25a3c4d29cb226af218a44274674805e7091447d27d3ad61bb25b3",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/rqqeErpASHVQXHDd.safetensors"
+          }
+        },
+        {
+          "path": "voices/Lucien.safetensors",
+          "byteCount": 256136,
+          "sha256": "4f7f904c976c0b493e9d42654dc81d4f9e686b986fbb3a7d511a7dcc41c7dea6",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/LIv4NaG8ay4Mhqtd.safetensors"
+          }
+        },
+        {
+          "path": "voices/Marius.safetensors",
+          "byteCount": 256136,
+          "sha256": "a859356200a33faf75c591d24fc0fbb998aa66b53c2120f392ef6305d824ec9d",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/biuhvu17TxVKOcyy.safetensors"
+          }
+        },
+        {
+          "path": "voices/Manuela-Lu.safetensors",
+          "byteCount": 256136,
+          "sha256": "f6b455eec3ad536c2c8b7b2f18a5620cb46ebf7576a040299fce4de6376ad3a3",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/KgC2Nqnjj48NUiyV.safetensors"
+          }
+        },
+        {
+          "path": "voices/Isadora.safetensors",
+          "byteCount": 256136,
+          "sha256": "ad6f5ca7df38abbb15b85a09613b14ebd76d70108d5420e6f21486a6a10154c9",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/CtNvKUUMrx1h56ih.safetensors"
+          }
+        },
+        {
+          "path": "voices/Débora.safetensors",
+          "byteCount": 256136,
+          "sha256": "00d4323db427bb68d8b6eed15b1294840e2037bcabc1d6fe6385191efae414b0",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/K8mj96kYHMy8q3Hb.safetensors"
+          }
+        },
+        {
+          "path": "voices/Rafaela.safetensors",
+          "byteCount": 256136,
+          "sha256": "96ca40ceb24b3cbbff9868c6a920f6c7ff3d471b76698d8cd8b7c542c38d814f",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/6k6cRt7QJfm5ChrH.safetensors"
+          }
+        },
+        {
+          "path": "voices/Clarice.safetensors",
+          "byteCount": 256136,
+          "sha256": "edbfd1498e78dab5a1f707c4ff5a169e887741abf4e78d2e9759d242cd32b25c",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/sGCMzFIA53ppIngM.safetensors"
+          }
+        },
+        {
+          "path": "voices/Flávia.safetensors",
+          "byteCount": 256136,
+          "sha256": "f6e911481dd0bd60a36d77c1883f2f237b5b78275615498764a07456e8685c7c",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/gOc90Rjmv5CobHCj.safetensors"
+          }
+        },
+        {
+          "path": "voices/Davi.safetensors",
+          "byteCount": 256136,
+          "sha256": "593c8c56619008116b30d7ad1bae5433d6834060b5b757e51799574601badd99",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/NuUr_x5V90hSHzCJ.safetensors"
+          }
+        },
+        {
+          "path": "voices/Igor.safetensors",
+          "byteCount": 256136,
+          "sha256": "044d37978b68c5363e0fda99873c9f657323c350d8351b4d266bf03b2f839c30",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/l7520SIXi14iEamd.safetensors"
+          }
+        },
+        {
+          "path": "voices/Kauã.safetensors",
+          "byteCount": 256136,
+          "sha256": "b0c3223c6de2597e3eef285e9def7998e9861b2056ee4784cddb29174bfc4dc4",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/6HftnVU1XqVBJS8t.safetensors"
+          }
+        },
+        {
+          "path": "voices/Vitor.safetensors",
+          "byteCount": 256136,
+          "sha256": "8732e9ed54a3380cf864152d3adfd0ed056af85f5e2f468395244a51a923842e",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/mWgyMRkFED70QxQv.safetensors"
+          }
+        },
+        {
+          "path": "voices/Otávio.safetensors",
+          "byteCount": 256136,
+          "sha256": "2450c247061a20c202f63caabe4594379a8fc8599f9fcbb28642a2dd3d247ad1",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/JYtmeaysoaR0Wybf.safetensors"
+          }
+        },
+        {
+          "path": "voices/Marcelo.safetensors",
+          "byteCount": 256136,
+          "sha256": "842930df459e1d636cdd3414cd60ab2631ebfdff29460a922415e506b1cc5ed1",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/qDeAnE4L4bk0BRz1.safetensors"
+          }
+        },
+        {
+          "path": "voices/Bryony.safetensors",
+          "byteCount": 256136,
+          "sha256": "bcc207a73b7885e45b49ab633d3377a10158292e3a7cef9cd6764ad107f1cb9b",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/gfP44RlHwr2kEwk7.safetensors"
+          }
+        },
+        {
+          "path": "voices/Ninon.safetensors",
+          "byteCount": 256136,
+          "sha256": "250af13c97fdc3519ccde9c8d5e1ae1953f8ad365fc7d736aa5eae2ad2e14473",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/qtPlUYAZ4EJDuWMm.safetensors"
+          }
+        },
+        {
+          "path": "voices/Nerea.safetensors",
+          "byteCount": 256136,
+          "sha256": "c419a49606182c98e06c369d0cfb9b66cc0f16bfdbc70490fa7daf2289144986",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/EQcQFGkYfMn5YJgx.safetensors"
+          }
+        },
+        {
+          "path": "voices/Svea.safetensors",
+          "byteCount": 256136,
+          "sha256": "0179a71e0aa1e89320ed35da4c6dea30384f98d24ee931517916742ccf7e6002",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/Adoh4wA9tp5QXJi9.safetensors"
+          }
+        },
+        {
+          "path": "voices/Lilou.safetensors",
+          "byteCount": 256136,
+          "sha256": "c93483af64a9dd990e42264d2b6bb68909fcdff66873945acf7701e501d6e849",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/4iKxBtHBRzr1YOph.safetensors"
+          }
+        },
+        {
+          "path": "voices/Hélène.safetensors",
+          "byteCount": 256136,
+          "sha256": "a8c97074fdb4044fc8da2873bdccd8b2a64beeedab859d241d5fc11c0c400aad",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/Vvakv7iWZCUrBooR.safetensors"
+          }
+        },
+        {
+          "path": "voices/Captain Silas Blackwater.safetensors",
+          "byteCount": 256136,
+          "sha256": "a09f615b0084980ebc4076d71550bf73ccd8d4df076bbbee4a9beb523a1379d9",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/xPDpsV3F592srkjA.safetensors"
+          }
+        },
+        {
+          "path": "voices/Morwenna of the Deep.safetensors",
+          "byteCount": 256136,
+          "sha256": "2ff2db91e70648623df8d42c0dcd7c336b2f14cb4362d602a20f292a4d862154",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/nOykTmcH9ydsGGIc.safetensors"
+          }
+        },
+        {
+          "path": "voices/Old Mortlake.safetensors",
+          "byteCount": 256136,
+          "sha256": "d3f9429205e5906dcd3c78edaf7c9d5148c7e389e34c82c86f72f154adb5d923",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/lX3LavMNdlIbgEHH.safetensors"
+          }
+        },
+        {
+          "path": "voices/Azgorath.safetensors",
+          "byteCount": 256136,
+          "sha256": "83900e020c14946426614c6553c5a138ba6277e1aaa69832223bd0f0f8b73893",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/dGyGDKo2osj7h3s7.safetensors"
+          }
+        },
+        {
+          "path": "voices/Fennick the Young Elf.safetensors",
+          "byteCount": 256136,
+          "sha256": "a05944e4c69d61d10d66f689175ba0b081930df2d77b22f04d00ac40d3d69ecb",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/cXoIXJ2llS8S0WOW.safetensors"
+          }
+        },
+        {
+          "path": "voices/The Thing Under the Stairs.safetensors",
+          "byteCount": 256136,
+          "sha256": "bfa37bac98aefbb9de80f792c47d01a0f9e3b94e73776169040c249c8b722759",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/GXaSqMEmOg12OIYb.safetensors"
+          }
+        },
+        {
+          "path": "voices/Vyrmathrax the Ancient.safetensors",
+          "byteCount": 256136,
+          "sha256": "63ab4b15427844a804480a1603774262e8903dee33cb279e2749860dbfaedd10",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/xO8xQo3BrB8FuI6J.safetensors"
+          }
+        },
+        {
+          "path": "voices/Grub the Ogre.safetensors",
+          "byteCount": 256136,
+          "sha256": "b30fa847686ec1eb6be8c5bea4b6a5c5076ea66c3ff053cf98210a155d8aad1e",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/cYtsRSxV5q9IMehn.safetensors"
+          }
+        },
+        {
+          "path": "voices/Master Aldric.safetensors",
+          "byteCount": 256136,
+          "sha256": "a83430cc022b85c83753f859f9e44f406651646dab994fced8ef7a9a88005971",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/gSgG5Tor0GPEnqzC.safetensors"
+          }
+        },
+        {
+          "path": "voices/The Snow Queen.safetensors",
+          "byteCount": 256136,
+          "sha256": "bc8a8fcb95bb4f32d2d4376aa69d81b186b3ba2f8e9b6cb6a403b2b194590e85",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/NIWoEurJHMJjyUTe.safetensors"
+          }
+        },
+        {
+          "path": "voices/Sir Bramwell.safetensors",
+          "byteCount": 256136,
+          "sha256": "b3cea6789aeb58822af16ba08c4e5105d7febb840dcb67b47f426c19d1a8f209",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/y2eiKxtQo2B67deU.safetensors"
+          }
+        },
+        {
+          "path": "voices/Fairy Godmother.safetensors",
+          "byteCount": 256136,
+          "sha256": "f390c09f5e279c0f2171995a534b92f5ca5c83443906879da68fc27445f89d89",
+          "source": {
+            "repository": "gradium/phonon-voices",
+            "revision": "0ee17205f254b5abc43b266c8a0f215565c352f7",
+            "path": "voices/QXNr0SvkukLB4wPq.safetensors"
+          }
+        }
+      ],
+      "estimatedDiskBytes": 148443134,
+      "estimatedPeakMemoryBytes": 750000000,
+      "hardwareTier": "base",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "url": "https://huggingface.co/gradium/phonon-40m-multilingual",
+        "commercialUseAllowed": false,
+        "requiresAcceptance": true
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5",
+      "testedDate": "2026-11-29",
+      "experience": {
+        "recommendationRank": 25,
+        "size": "small",
+        "speed": "fast",
+        "note": "Ultra-fast 40M multilingual Phonon covering English, French, German, Spanish, and Portuguese. Requires Hugging Face login after accepting Gradium's gated CC-BY-NC terms."
+      }
+    },
+    {
+      "id": "vibevoice-realtime-05b-8bit",
+      "displayName": "VibeVoice Realtime 0.5B (8-bit)",
+      "family": "VibeVoice",
+      "repository": "mlx-community/VibeVoice-Realtime-0.5B-8bit",
+      "revision": "ae6a233e1b2d6d5e2315e7030581323cc8191bb3",
+      "modelType": "vibevoice_streaming",
+      "parameterCount": "0.5B",
+      "quantization": "8-bit",
+      "languages": [
+        "en",
+        "de",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "nl",
+        "pl",
+        "pt",
+        "es"
+      ],
+      "voices": [
+        "en-Carter_man",
+        "en-Davis_man",
+        "en-Emma_woman",
+        "en-Frank_man",
+        "en-Grace_woman",
+        "en-Mike_man",
+        "in-Samuel_man",
+        "de-Spk0_man",
+        "de-Spk1_woman",
+        "fr-Spk0_man",
+        "fr-Spk1_woman",
+        "it-Spk0_woman",
+        "it-Spk1_man",
+        "jp-Spk0_man",
+        "jp-Spk1_woman",
+        "kr-Spk0_woman",
+        "kr-Spk1_man",
+        "nl-Spk0_man",
+        "nl-Spk1_woman",
+        "pl-Spk0_man",
+        "pl-Spk1_woman",
+        "pt-Spk0_woman",
+        "pt-Spk1_man",
+        "sp-Spk0_woman",
+        "sp-Spk1_man"
+      ],
+      "defaultVoice": "en-Carter_man",
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": true,
+        "voiceDescription": false,
+        "voiceCloning": false,
+        "streaming": true,
+        "longForm": true,
+        "languageSelection": false,
+        "requiresReferenceAudio": false
+      },
+      "playbackMode": "progressive",
+      "files": [],
+      "estimatedDiskBytes": 1220585119,
+      "estimatedPeakMemoryBytes": 2600000000,
+      "hardwareTier": "mid",
+      "license": {
+        "identifier": "MIT",
+        "url": "https://huggingface.co/microsoft/VibeVoice-Realtime-0.5B",
+        "commercialUseAllowed": true,
+        "requiresAcceptance": false
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5",
+      "testedDate": "2026-11-29",
+      "experience": {
+        "recommendationRank": 26,
+        "size": "medium",
+        "speed": "fast",
+        "note": "Microsoft Research's streaming 0.5B model with 25 multilingual speaker presets."
+      }
+    },
+    {
+      "id": "vibevoice-15b",
+      "displayName": "VibeVoice 1.5B",
+      "family": "VibeVoice",
+      "repository": "microsoft/VibeVoice-1.5B",
+      "revision": "c00898d257e6b46004e3e2866a47534085fb685a",
+      "modelType": "vibevoice",
+      "parameterCount": "1.5B",
+      "quantization": "BF16",
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "voices": [],
+      "defaultVoice": null,
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": false,
+        "voiceDescription": false,
+        "voiceCloning": true,
+        "streaming": false,
+        "longForm": true,
+        "languageSelection": true,
+        "requiresReferenceAudio": false,
+        "voiceDiscovery": true,
+        "randomVoiceSampling": true,
+        "voiceCloneRequirements": {
+          "minimumDuration": 3,
+          "recommendedMinimumDuration": 5,
+          "recommendedMaximumDuration": 15,
+          "maximumDuration": 30,
+          "transcriptRequired": false
+        }
+      },
+      "playbackMode": "buffered",
+      "files": [],
+      "estimatedDiskBytes": 5408491036,
+      "estimatedPeakMemoryBytes": 9000000000,
+      "hardwareTier": "high",
+      "license": {
+        "identifier": "MIT",
+        "url": "https://huggingface.co/microsoft/VibeVoice-1.5B",
+        "commercialUseAllowed": true,
+        "requiresAcceptance": false
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5",
+      "testedDate": "2026-11-29",
+      "experience": {
+        "recommendationRank": 27,
+        "size": "large",
+        "speed": "medium",
+        "note": "Full long-form VibeVoice 1.5B model from Microsoft Research with zero-shot reference cloning."
+      }
+    },
+    {
+      "id": "voxtral-4b-tts-4bit",
+      "displayName": "Voxtral TTS 4B (4-bit)",
+      "family": "Voxtral",
+      "repository": "mlx-community/Voxtral-4B-TTS-2603-mlx-4bit",
+      "revision": "f98fc91b9cb5adc7dab56102c690458276c14c6a",
+      "modelType": "voxtral_tts",
+      "parameterCount": "4B",
+      "quantization": "4-bit",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "nl",
+        "pt",
+        "it",
+        "ar",
+        "hi"
+      ],
+      "voices": [
+        "casual_male",
+        "casual_female",
+        "cheerful_female",
+        "neutral_male",
+        "neutral_female",
+        "fr_female",
+        "fr_male",
+        "de_female",
+        "de_male",
+        "es_female",
+        "es_male",
+        "it_female",
+        "it_male",
+        "pt_female",
+        "pt_male",
+        "nl_female",
+        "nl_male",
+        "ar_male",
+        "hi_female",
+        "hi_male"
+      ],
+      "defaultVoice": "casual_male",
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": true,
+        "voiceDescription": false,
+        "voiceCloning": false,
+        "streaming": true,
+        "longForm": true,
+        "languageSelection": false,
+        "requiresReferenceAudio": false
+      },
+      "playbackMode": "progressive",
+      "files": [],
+      "estimatedDiskBytes": 2542800411,
+      "estimatedPeakMemoryBytes": 6000000000,
+      "hardwareTier": "mid",
+      "license": {
+        "identifier": "CC-BY-NC-4.0",
+        "url": "https://huggingface.co/mistralai/Voxtral-4B-TTS-2603",
+        "commercialUseAllowed": false,
+        "requiresAcceptance": true
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5",
+      "testedDate": "2026-11-29",
+      "experience": {
+        "recommendationRank": 28,
+        "size": "medium",
+        "speed": "medium",
+        "note": "Mistral AI's 4B streaming multilingual TTS with 20 preset voices across 9 languages (non-commercial)."
+      }
+    },
+    {
+      "id": "higgs-audio-v3-tts-4b",
+      "displayName": "Higgs Audio v3 TTS 4B",
+      "family": "Higgs Audio",
+      "repository": "bosonai/higgs-tts-3-4b",
+      "revision": "239f63fb7b02b1aa085f98d9efae5e35cc5523e8",
+      "modelType": "higgs_audio_v3",
+      "parameterCount": "4B",
+      "quantization": "BF16",
+      "languages": [
+        "en",
+        "zh",
+        "ja",
+        "ko",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "pt",
+        "ru",
+        "ar",
+        "hi",
+        "nl",
+        "pl",
+        "tr",
+        "vi",
+        "id",
+        "th",
+        "uk",
+        "sv",
+        "da",
+        "fi",
+        "no",
+        "cs",
+        "el",
+        "he",
+        "ro",
+        "hu",
+        "bg",
+        "sk"
+      ],
+      "voices": [],
+      "defaultVoice": null,
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": false,
+        "voiceDescription": false,
+        "voiceCloning": true,
+        "streaming": false,
+        "longForm": true,
+        "languageSelection": true,
+        "requiresReferenceAudio": false,
+        "voiceDiscovery": true,
+        "randomVoiceSampling": true,
+        "voiceCloneRequirements": {
+          "minimumDuration": 3,
+          "recommendedMinimumDuration": 5,
+          "recommendedMaximumDuration": 15,
+          "maximumDuration": 30,
+          "transcriptRequired": true
+        }
+      },
+      "playbackMode": "buffered",
+      "files": [],
+      "estimatedDiskBytes": 9321521482,
+      "estimatedPeakMemoryBytes": 14000000000,
+      "hardwareTier": "high",
+      "license": {
+        "identifier": "Boson Higgs Audio v3 Non-Commercial License",
+        "url": "https://huggingface.co/bosonai/higgs-tts-3-4b",
+        "commercialUseAllowed": false,
+        "requiresAcceptance": true
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5",
+      "testedDate": "2026-11-29",
+      "experience": {
+        "recommendationRank": 29,
+        "size": "large",
+        "speed": "medium-slow",
+        "note": "Boson AI's 4B expressive conversational TTS supporting 100+ languages, inline emotion tags, and reference cloning (non-commercial)."
       }
     }
   ]
