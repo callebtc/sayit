@@ -162,15 +162,6 @@ public enum VoiceTuningSpace {
                     step: 0.1
                 )
             ]
-        case "voxcpm2", "vox_cpm2":
-            [
-                VoiceTuningParameter(
-                    key: "temperature",
-                    title: "Temperature",
-                    range: 0.4...1.4,
-                    step: 0.05
-                )
-            ]
         case "ming_dense", "dense":
             [
                 VoiceTuningParameter(
@@ -204,10 +195,16 @@ public enum VoiceTuningSpace {
         case "vibevoice":
             [
                 VoiceTuningParameter(
-                    key: "temperature",
-                    title: "Temperature",
-                    range: 0.3...1.2,
-                    step: 0.05
+                    key: "guidanceScale",
+                    title: "Guidance",
+                    range: 0.5...3.0,
+                    step: 0.1
+                ),
+                VoiceTuningParameter(
+                    key: "diffusionSteps",
+                    title: "Diffusion Steps",
+                    range: 5...30,
+                    step: 1
                 )
             ]
         case "voxtral_tts":
@@ -341,12 +338,6 @@ public enum VoiceTuningSpace {
                 "repetitionPenalty": 2.0,
                 "speakerCFG": 1.0
             ]
-        case ("voxcpm2", .faithful), ("vox_cpm2", .faithful):
-            ["temperature": 0.75]
-        case ("voxcpm2", .natural), ("vox_cpm2", .natural):
-            ["temperature": 1.0]
-        case ("voxcpm2", .expressive), ("vox_cpm2", .expressive):
-            ["temperature": 1.2]
         case ("ming_dense", .faithful), ("dense", .faithful):
             ["cfgScale": 2.6, "flowSteps": 14]
         case ("ming_dense", .natural), ("dense", .natural):
@@ -360,11 +351,11 @@ public enum VoiceTuningSpace {
         case ("ming_tiny", .expressive), ("lingv3_tts", .expressive):
             ["cfgScale": 1.5, "diffusionSteps": 8]
         case ("vibevoice", .faithful):
-            ["temperature": 0.5]
+            ["guidanceScale": 2.0, "diffusionSteps": 24]
         case ("vibevoice", .natural):
-            ["temperature": 0.7]
+            ["guidanceScale": 1.5, "diffusionSteps": 20]
         case ("vibevoice", .expressive):
-            ["temperature": 0.95]
+            ["guidanceScale": 1.0, "diffusionSteps": 14]
         case ("voxtral_tts", .faithful):
             ["denoisingSteps": 12, "guidanceScale": 1.6]
         case ("voxtral_tts", .natural):

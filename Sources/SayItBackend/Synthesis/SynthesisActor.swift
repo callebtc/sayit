@@ -771,6 +771,11 @@ actor SynthesisActor: BackendSpeechSynthesizing {
             transcript: String,
             conditioning: Qwen3TTSModel.Qwen3TTSReferenceConditioning
         )?
+        var ephemeralHiggs3Reference: (
+            audioID: ObjectIdentifier,
+            transcript: String,
+            reference: HiggsV3Reference
+        )?
         while chunkCursor < chunks.count {
             try Task.checkCancellation()
             if chunkCursor > 0, chunkDelay > 0 {
@@ -917,10 +922,10 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                         )
                     try checkOperation(operationID)
                     try emit(samples)
-                } else if loadedModel is KokoroModel {
-                    // Kokoro emits a whole text chunk. Materialize it in the
-                    // generating task; the upstream stream proxy can evaluate
-                    // its lazy graph on a thread without its internal GPU streams.
+                } else if loadedModel is KokoroModel || loadedModel is SupertonicLibraryModel {
+                    // Kokoro and Supertonic emit a whole text chunk offline.
+                    // Materialize directly in the serialized task without
+                    // spawning an extra stream producer task.
                     let samples = try await SerializedSpeechModel(loadedModel)
                         .generateSamples(
                             text: chunk.text,
@@ -1073,11 +1078,30 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                 } else if let higgs = loadedModel as? HiggsAudio3TTSModel,
                           usesReference,
                           let referenceAudio {
-                    let cachedReference = try cachedHiggs3Reference(
-                        for: higgs,
-                        referenceAudio: referenceAudio,
-                        transcript: referenceText
-                    )
+                    let cachedReference: HiggsV3Reference
+                    if Self.shouldCacheQwen3Conditioning(voiceMode: request.voiceMode) {
+                        cachedReference = try cachedHiggs3Reference(
+                            for: higgs,
+                            referenceAudio: referenceAudio,
+                            transcript: referenceText
+                        )
+                    } else if let cached = ephemeralHiggs3Reference,
+                              cached.audioID == ObjectIdentifier(referenceAudio),
+                              cached.transcript == (referenceText ?? "") {
+                        cachedReference = cached.reference
+                    } else {
+                        let codes = try higgs.encodeReferenceAudio(referenceAudio)
+                        let prepared = HiggsV3Reference(
+                            codes: codes,
+                            text: referenceText
+                        )
+                        ephemeralHiggs3Reference = (
+                            ObjectIdentifier(referenceAudio),
+                            referenceText ?? "",
+                            prepared
+                        )
+                        cachedReference = prepared
+                    }
                     let samples = try await SerializedSpeechModel(higgs)
                         .generateHiggs3Samples(
                             text: chunk.text,
@@ -1092,8 +1116,8 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                         request: request,
                         usesReference: usesReference
                     )
-                    let stream = SerializedSpeechModel(mingDense)
-                        .generateSamplesStream(
+                    let managed = SerializedSpeechModel(mingDense)
+                        .makeManagedMingDenseSamplesStream(
                             text: chunk.text,
                             voice: mingVoice,
                             referenceAudio: SerializedMLXArray(
@@ -1101,12 +1125,17 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                             ),
                             refText: usesReference ? referenceText : nil,
                             language: request.language,
-                            generationParameters: parameters,
-                            streamingInterval: streamingInterval
+                            generationParameters: parameters
                         )
-                    for try await samples in stream {
-                        try checkOperation(operationID)
-                        try emit(samples)
+                    do {
+                        for try await samples in managed.stream {
+                            try checkOperation(operationID)
+                            try emit(samples)
+                        }
+                        await managed.waitForCompletion()
+                    } catch {
+                        await managed.cancelAndWait()
+                        throw error
                     }
                 } else if let mingTiny = loadedModel as? MingTinyModel {
                     let (mingVoice, options) = resolveMingTinyRequest(
@@ -1355,6 +1384,15 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                 options.guidanceScale = Float(guidanceScale)
             }
             voxtral.generationOptions = options
+        } else if let vibeVoice = model as? VibeVoiceTTSModel {
+            var options = VibeVoiceTTSGenerationOptions()
+            if let guidanceScale = tuning?.parameters["guidanceScale"] {
+                options.guidanceScale = Float(guidanceScale)
+            }
+            if let diffusionSteps = tuning?.parameters["diffusionSteps"] {
+                options.diffusionSteps = max(1, Int(diffusionSteps.rounded()))
+            }
+            vibeVoice.generationOptions = options
         }
     }
 
@@ -2473,6 +2511,51 @@ private final class SerializedSpeechModel: @unchecked Sendable {
         let samples = audio.asType(.float32).asArray(Float.self)
         try Task.checkCancellation()
         return samples
+    }
+
+    func makeManagedMingDenseSamplesStream(
+        text: String,
+        voice: String?,
+        referenceAudio: SerializedMLXArray,
+        refText: String?,
+        language: String?,
+        generationParameters: GenerateParameters
+    ) -> ManagedSampleStream {
+        guard model is MingDenseModel else {
+            let (stream, continuation) = AsyncThrowingStream<[Float], Error>.makeStream()
+            continuation.finish(throwing: SynthesisError.generatedNoAudio)
+            return ManagedSampleStream(stream: stream, producer: Task {})
+        }
+        let (stream, continuation) = AsyncThrowingStream<[Float], Error>.makeStream()
+        let task = Task {
+            do {
+                guard let mingDense = self.model as? MingDenseModel else {
+                    throw SynthesisError.generatedNoAudio
+                }
+                let source = mingDense.generateStream(
+                    text: text,
+                    voice: voice,
+                    refAudio: referenceAudio.value?.materialized(),
+                    refText: refText,
+                    language: language,
+                    generationParameters: generationParameters
+                )
+                for try await event in source {
+                    try Task.checkCancellation()
+                    if case .audio(let array) = event {
+                        let samples = array.asType(.float32).asArray(Float.self)
+                        if !samples.isEmpty {
+                            continuation.yield(samples)
+                        }
+                    }
+                }
+                continuation.finish()
+            } catch {
+                continuation.finish(throwing: Task.isCancelled ? CancellationError() : error)
+            }
+        }
+        continuation.onTermination = { @Sendable _ in task.cancel() }
+        return ManagedSampleStream(stream: stream, producer: task)
     }
 }
 

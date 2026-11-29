@@ -385,5 +385,14 @@ struct ModelCatalogTests {
             #expect(ming.capabilities.voiceCloning)
             #expect(ming.capabilities.presetVoices)
         }
+
+        let voxcpm2 = try #require(models["voxcpm2-4bit"])
+        #expect(!voxcpm2.capabilities.streaming)
+        #expect(!voxcpm2.capabilities.languageSelection)
+
+        for autoLangID in ["vibevoice-15b", "higgs-audio-v3-tts-4b"] {
+            let entry = try #require(models[autoLangID])
+            #expect(!entry.capabilities.languageSelection)
+        }
     }
 }

@@ -136,7 +136,13 @@ actor CommunityModelResolver {
                 voiceCloning: supportsCloning,
                 streaming: progressive || rawType == "fish_drama3",
                 longForm: true,
-                languageSelection: !isPhonon && rawType != "fish_drama3",
+                languageSelection: !isPhonon
+                    && rawType != "fish_drama3"
+                    && !isVoxCPM2
+                    && !isVibeVoiceRealtime
+                    && !isVibeVoiceFull
+                    && !isVoxtral
+                    && !isHiggs3,
                 requiresReferenceAudio: referenceOnly,
                 voiceDiscovery: rawType == "fish_drama3" ? true : nil,
                 randomVoiceSampling: rawType == "fish_drama3" ? true : nil,
@@ -278,7 +284,13 @@ actor CommunityModelResolver {
                 voiceCloning: supportsCloning,
                 streaming: progressive || rawType == "fish_drama3",
                 longForm: true,
-                languageSelection: !isPhonon && rawType != "fish_drama3",
+                languageSelection: !isPhonon
+                    && rawType != "fish_drama3"
+                    && !isVoxCPM2
+                    && !isVibeVoiceRealtime
+                    && !isVibeVoiceFull
+                    && !isVoxtral
+                    && !isHiggs3,
                 requiresReferenceAudio: referenceOnly,
                 voiceDiscovery: rawType == "fish_drama3" ? true : nil,
                 randomVoiceSampling: rawType == "fish_drama3" ? true : nil,

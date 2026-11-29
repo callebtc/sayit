@@ -9,7 +9,7 @@ struct VoiceTuningPolicyTests {
         let policy = VoiceTuningPolicy()
         for modelType in [
             "qwen3_tts", "fish_speech", "chatterbox", "omnivoice",
-            "zonos3", "voxcpm2", "ming_dense", "ming_tiny",
+            "zonos3", "ming_dense", "ming_tiny",
             "vibevoice", "voxtral_tts", "higgs_audio_v3"
         ] {
             for preset in VoiceTuningPreset.allCases {
@@ -48,7 +48,7 @@ struct VoiceTuningPolicyTests {
         let policy = VoiceTuningPolicy()
         for modelType in [
             "qwen3_tts", "fish_speech", "chatterbox", "omnivoice",
-            "zonos3", "voxcpm2", "ming_dense", "ming_tiny",
+            "zonos3", "ming_dense", "ming_tiny",
             "vibevoice", "voxtral_tts", "higgs_audio_v3"
         ] {
             for position in stride(from: 0.0, through: 1.0, by: 0.1) {
