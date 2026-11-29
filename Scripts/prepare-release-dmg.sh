@@ -164,8 +164,24 @@ item_count=$(find "$audit_mount" -mindepth 1 -maxdepth 1 \
 [ "$item_count" = 2 ] || fail 'Unexpected top-level DMG contents.'
 audit_app "$audit_mount/Say It.app"
 # Do not traverse the Applications symlink or include local paths in diagnostics.
-if find "$audit_mount/Say It.app" -type f -exec grep -a -E -l \
-    '/Users/|file:///Users/|/home/|file:///home/' {} + | grep -q .; then
+# Allow only generic CI runner paths baked into prebuilt third-party binaries
+# (Microsoft's onnxruntime.xcframework embeds /Users/runner/work/1/...).
+if ! Build/DMGTools/bin/python3 - "$audit_mount/Say It.app" <<'PYTHON'
+from pathlib import Path
+import re
+import sys
+
+root = Path(sys.argv[1])
+pattern = re.compile(rb"(?:file://)?/(?:Users|home)/[^\x00\r\n\"'<> ]+")
+for path in root.rglob("*"):
+    if not path.is_file() or path.is_symlink():
+        continue
+    data = path.read_bytes()
+    for match in pattern.findall(data):
+        if not match.startswith(b"/Users/runner/work/"):
+            raise SystemExit(1)
+PYTHON
+then
     fail 'The mounted app contains a local user path.'
 fi
 if [ "$mounted" = YES ]; then
