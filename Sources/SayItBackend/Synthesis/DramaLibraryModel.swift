@@ -234,8 +234,8 @@ final class DramaLibraryModel: Module, SpeechGenerationModel, @unchecked Sendabl
         text.components(separatedBy: .newlines).joined(separator: " ")
     }
 
-    func generate(text: String, voice: String?, refAudio: sending MLXArray?, refText: String?,
-                  language: String?, generationParameters: GenerateParameters) async throws -> sending MLXArray {
+    func generate(text: String, voice: String?, refAudio: MaterializedArray?, refText: String?,
+                  language: String?, generationParameters: GenerateParameters) async throws -> MaterializedArray {
         let input = try inputs(refAudio, refText, generationParameters, streamingFrames: Self.maximumStreamingFrames)
         try Task.checkCancellation()
         let result: (audio: SpokenAudio, report: DramaReport)
@@ -258,7 +258,7 @@ final class DramaLibraryModel: Module, SpeechGenerationModel, @unchecked Sendabl
         guard !result.audio.samples.isEmpty else {
             throw Drama3Error.emptyAudio
         }
-        return MLXArray(result.audio.samples)
+        return MLXArray(result.audio.samples).materialized()
     }
 
     /// Pre-encodes the reference clip and warms the 35B backbone/tower prefix
@@ -272,15 +272,15 @@ final class DramaLibraryModel: Module, SpeechGenerationModel, @unchecked Sendabl
         }
     }
 
-    func generateStream(text: String, voice: String?, refAudio: sending MLXArray?, refText: String?,
-                        language: String?, generationParameters: GenerateParameters) -> sending AsyncThrowingStream<AudioGeneration, Error> {
+    func generateStream(text: String, voice: String?, refAudio: MaterializedArray?, refText: String?,
+                        language: String?, generationParameters: GenerateParameters) -> AsyncThrowingStream<AudioGeneration, Error> {
         generateStream(text: text, voice: voice, refAudio: refAudio, refText: refText,
                        language: language, generationParameters: generationParameters, streamingInterval: 0.74)
     }
 
-    func generateStream(text: String, voice: String?, refAudio: sending MLXArray?, refText: String?,
+    func generateStream(text: String, voice: String?, refAudio: MaterializedArray?, refText: String?,
                         language: String?, generationParameters: GenerateParameters,
-                        streamingInterval: Double) -> sending AsyncThrowingStream<AudioGeneration, Error> {
+                        streamingInterval: Double) -> AsyncThrowingStream<AudioGeneration, Error> {
         let rawStream = generateDirectSamplesStream(
             text: text,
             refAudio: refAudio,

@@ -25,7 +25,7 @@ let package = Package(
         .package(path: "Packages/PlaybackDSP"),
         .package(
             url: "https://github.com/huggingface/swift-transformers.git",
-            exact: "1.3.3"
+            exact: "1.4.0"
         ),
         .package(
             url: "https://github.com/arraypress/swift-tts.git",
@@ -33,18 +33,16 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/ml-explore/mlx-swift-lm.git",
-            revision: "ee673d6a71d76e67b532dc7eaf91d92edc3bb8bb"
+            exact: "3.33.0"
         ),
         .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.6"),
         .package(
             url: "https://github.com/Blaizzy/mlx-audio-swift.git",
-            revision: "624fd5410b2fc8ea06f955500c9ac078e405261f"
+            revision: "cd0a5a594808ff649ae5cd50b3ecea41d71753e8"
         ),
-        // MLX core 0.32.2 regresses Metal token-generation throughput by ~50%.
-        // Pin the last mlx-swift commit before that core update until fixed upstream.
         .package(
             url: "https://github.com/ml-explore/mlx-swift.git",
-            revision: "ac4ae9a39af573d4135109d1640817147c79a5e7"
+            revision: "00afc1ddefbd31b5440d6423ae7ad34941e13108"
         ),
         .package(
             url: "https://github.com/apple/swift-openapi-generator",
@@ -92,6 +90,7 @@ let package = Package(
             dependencies: [
                 .product(name: "PlaybackDSP", package: "PlaybackDSP"),
                 .product(name: "DramaTTS", package: "swift-tts"),
+                .product(name: "SupertonicTTS", package: "swift-tts"),
                 .product(name: "SpeechSynthesizer", package: "swift-tts"),
                 "SayItCore",
                 "SayItProtocol",

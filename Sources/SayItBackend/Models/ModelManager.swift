@@ -196,6 +196,9 @@ actor ModelManager: ModelManaging {
            voice == "default" {
             return model.files.first { $0.path == "default-voice.safetensors" }
         }
+        if SupportedModelTypes.areCompatible(model.modelType, "supertonic") {
+            return model.files.first { $0.path == "voice_styles/\(voice).json" }
+        }
         return model.files.first { $0.path == "voices/\(voice).safetensors" }
     }
 
@@ -863,6 +866,8 @@ actor ModelManager: ModelManaging {
         let lower = path.lowercased()
         return lower.hasSuffix(".json")
             || lower.hasSuffix(".safetensors")
+            || lower.hasSuffix(".onnx")
+            || lower.hasSuffix(".jinja")
             || lower.hasSuffix(".npz")
             || lower.hasSuffix(".model")
             || lower.hasSuffix(".txt")
@@ -1023,6 +1028,36 @@ actor ModelManager: ModelManaging {
         model: ModelDescriptor,
         files: [ModelFileDescriptor]
     ) throws {
+        if SupportedModelTypes.areCompatible(model.modelType, "supertonic") {
+            let requiredPaths = [
+                "onnx/tts.json",
+                "onnx/unicode_indexer.json",
+                "onnx/duration_predictor.onnx",
+                "onnx/text_encoder.onnx",
+                "onnx/vector_estimator.onnx",
+                "onnx/vocoder.onnx"
+            ]
+            guard requiredPaths.allSatisfy({ required in
+                files.contains { $0.path == required && $0.byteCount > 0 }
+            }),
+            files.contains(where: {
+                $0.path.hasPrefix("voice_styles/")
+                    && $0.path.hasSuffix(".json")
+                    && $0.byteCount > 0
+            }) else {
+                throw ModelManagerError.incompleteSnapshot
+            }
+            let ttsConfig = url.appending(path: "onnx/tts.json")
+            guard let configData = try? Data(contentsOf: ttsConfig),
+                  (try? JSONSerialization.jsonObject(with: configData)) is [String: Any] else {
+                throw ModelManagerError.incompleteSnapshot
+            }
+            for file in files {
+                try verify(url.appending(path: file.path), descriptor: file)
+            }
+            return
+        }
+
         let config = url.appending(path: "config.json")
         guard let configData = try? Data(contentsOf: config),
               let configJSON = try? JSONSerialization.jsonObject(

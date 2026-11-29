@@ -1664,8 +1664,11 @@ public final class SayItBackendService: SayItService {
 
         switch selection {
         case .automaticStable:
+            let hasCustomVoiceDescription = model.capabilities.voiceDescription
+                && (submission.voiceDescription.flatMap(nonEmpty) != nil
+                    || nonEmpty(settings.voiceDescription) != nil)
             return ResolvedVoice(
-                preset: model.defaultVoice,
+                preset: hasCustomVoiceDescription ? nil : model.defaultVoice,
                 mode: model.capabilities.supportsRandomVoiceSampling
                     ? .automaticStable
                     : .standard,
@@ -1783,12 +1786,11 @@ public final class SayItBackendService: SayItService {
             settings: settings,
             model: model
         )
+        let customVoiceDescription = submission.voiceDescription.flatMap(nonEmpty)
+            ?? nonEmpty(settings.voiceDescription)
         let voiceDescription = model.capabilities.voiceDescription
-            ? resolvedVoice.preset
-                ?? submission.voiceDescription
-                ?? nonEmpty(settings.voiceDescription)
-            : submission.voiceDescription
-                ?? nonEmpty(settings.voiceDescription)
+            ? resolvedVoice.preset ?? customVoiceDescription
+            : customVoiceDescription
         let request = SpeechRequest(
             id: id,
             cleanedText: cleaned,

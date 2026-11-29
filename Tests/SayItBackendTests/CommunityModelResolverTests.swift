@@ -393,6 +393,40 @@ struct CommunityModelResolverTests {
             )
         }
     }
+
+    @Test("New 2026 MLX TTS model families resolve with expected loader aliases and defaults")
+    func resolvesNew2026Architectures() async throws {
+        let cases: [(raw: String, loader: String, defaultVoice: String?, streaming: Bool, cloning: Bool)] = [
+            ("zonos3", "zonos3", "jett", true, true),
+            ("voxcpm2", "voxcpm2", nil, false, true),
+            ("dense", "ming_dense", "US_James", false, true),
+            ("lingv3_tts", "ming_tiny", "US_James", false, true),
+            ("vibevoice_streaming", "vibevoice_streaming", "en-Carter_man", true, false),
+            ("voxtral_tts", "voxtral_tts", "casual_male", true, false),
+            ("higgs_multimodal_qwen3", "higgs_audio_v3", nil, false, true)
+        ]
+        for item in cases {
+            let session = makeStubSession { request in
+                if request.url?.path.hasPrefix("/api/models/") == true {
+                    return try response(
+                        request: request,
+                        json: [
+                            "sha": String(repeating: "b", count: 40),
+                            "siblings": [["rfilename": "model.safetensors", "size": 500_000_000]],
+                            "cardData": ["license": "apache-2.0"]
+                        ]
+                    )
+                }
+                return try response(request: request, json: ["model_type": item.raw])
+            }
+            let model = try await CommunityModelResolver(session: session)
+                .resolve(repository: "owner/\(item.raw)", revision: nil, token: nil)
+            #expect(model.modelType == item.loader, "\(item.raw)")
+            #expect(model.defaultVoice == item.defaultVoice, "\(item.raw)")
+            #expect(model.capabilities.streaming == item.streaming, "\(item.raw)")
+            #expect(model.capabilities.voiceCloning == item.cloning, "\(item.raw)")
+        }
+    }
 }
 
 private enum RemoteFailureScenario: CaseIterable, Sendable {

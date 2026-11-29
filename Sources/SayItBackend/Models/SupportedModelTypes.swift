@@ -24,14 +24,35 @@ enum SupportedModelTypes {
         ["kitten_tts", "kitten"],
         ["kokoro", "kokoro_tts"],
         ["omnivoice"],
-        ["indextts", "index_tts"]
+        ["indextts", "index_tts"],
+        ["zonos3", "zonos3_mini"],
+        ["voxcpm2", "vox_cpm2"],
+        ["ming_dense", "dense"],
+        ["ming_tiny", "lingv3_tts"],
+        ["supertonic", "supertonic_tts"],
+        ["vibevoice_streaming"],
+        ["vibevoice"],
+        ["voxtral_tts"],
+        ["higgs_audio_v3", "higgs_multimodal_qwen3"]
     ]
 
     static let all = Set(aliases.flatMap { $0 })
 
     static func loaderType(for modelType: String) -> String {
-        let type = modelType.lowercased()
-        return type == "gradium_phonon_tts" ? "phonon" : type
+        switch modelType.lowercased() {
+        case "gradium_phonon_tts":
+            "phonon"
+        case "dense":
+            "ming_dense"
+        case "lingv3_tts":
+            "ming_tiny"
+        case "higgs_multimodal_qwen3":
+            "higgs_audio_v3"
+        case "supertonic_tts":
+            "supertonic"
+        default:
+            modelType.lowercased()
+        }
     }
 
     static func areCompatible(_ catalogType: String, _ declaredType: String) -> Bool {

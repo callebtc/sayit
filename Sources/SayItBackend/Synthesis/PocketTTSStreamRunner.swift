@@ -70,8 +70,8 @@ enum PocketTTSStreamRunner {
         let offsetArrays: [MLXArray]
         let timeConds: [MLXArray]
         let depthwiseUpsample: DepthwiseUpsampleWeights?
-        var compiledStepsByCapacity: [Int: @Sendable ([MLXArray]) -> [MLXArray]]
-        var compiledQuadStepsByCapacity: [Int: @Sendable ([MLXArray]) -> [MLXArray]]
+        var compiledStepsByCapacity: [Int: ([MLXArray]) -> [MLXArray]]
+        var compiledQuadStepsByCapacity: [Int: ([MLXArray]) -> [MLXArray]]
     }
 
     private final class CacheStore: @unchecked Sendable {
@@ -1142,7 +1142,7 @@ enum PocketTTSStreamRunner {
         for model: PocketTTSModel,
         state: CompiledModelState,
         capacity: Int
-    ) -> @Sendable ([MLXArray]) -> [MLXArray] {
+    ) -> ([MLXArray]) -> [MLXArray] {
         let modelID = ObjectIdentifier(model)
         if let cached = cacheLock.withLock({
             cacheStore.compiledStates[modelID]?.compiledStepsByCapacity[capacity]
@@ -1209,7 +1209,7 @@ enum PocketTTSStreamRunner {
         for model: PocketTTSModel,
         state: CompiledModelState,
         capacity: Int
-    ) -> @Sendable ([MLXArray]) -> [MLXArray] {
+    ) -> ([MLXArray]) -> [MLXArray] {
         let modelID = ObjectIdentifier(model)
         if let cached = cacheLock.withLock({
             cacheStore.compiledStates[modelID]?.compiledQuadStepsByCapacity[capacity]

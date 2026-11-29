@@ -5,7 +5,9 @@ import Testing
 @Suite("Voice tuning space")
 struct VoiceTuningSpaceTests {
     private let modelTypes = [
-        "qwen3_tts", "fish_speech", "chatterbox", "omnivoice"
+        "qwen3_tts", "fish_speech", "chatterbox", "omnivoice",
+        "zonos3", "ming_dense", "ming_tiny",
+        "vibevoice", "voxtral_tts", "higgs_audio_v3"
     ]
 
     @Test("Slider anchors land on preset defaults")
