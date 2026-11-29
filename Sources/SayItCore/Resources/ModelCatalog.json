@@ -1138,7 +1138,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 7,
+        "recommendationRank": 14,
         "size": "small",
         "speed": "slow",
         "note": "Slow generation with lower voice quality."
@@ -1215,7 +1215,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 11,
+        "recommendationRank": 18,
         "size": "small",
         "speed": "medium",
         "note": "Extremely small and efficient; impressive for a 4-bit model, but voice quality is noticeably low."
@@ -1269,7 +1269,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 6,
+        "recommendationRank": 13,
         "size": "small",
         "speed": "medium-fast",
         "note": "Good quality with occasional audio artifacts."
@@ -1314,7 +1314,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 8,
+        "recommendationRank": 15,
         "size": "small",
         "speed": "fast",
         "note": "Playback compatibility is still being evaluated."
@@ -1440,7 +1440,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 10,
+        "recommendationRank": 17,
         "size": "large",
         "speed": "medium-slow",
         "note": "Six curated description presets plus custom natural-language voice design. This checkpoint does not support reference-audio cloning."
@@ -1567,7 +1567,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 16,
+        "recommendationRank": 23,
         "size": "medium",
         "speed": "medium",
         "note": "Glitch-prone and often inaccurate; voice cloning can sound unstable or unlike the reference."
@@ -1643,7 +1643,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 17,
+        "recommendationRank": 24,
         "size": "medium",
         "speed": "medium-slow",
         "note": "Twenty-three languages, but current generation and cross-language cloning are unreliable and may sound unnatural."
@@ -1697,7 +1697,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 14,
+        "recommendationRank": 21,
         "size": "medium",
         "speed": "slow",
         "note": "Slow generation and voices may sound unnatural."
@@ -1847,7 +1847,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 9,
+        "recommendationRank": 16,
         "size": "medium",
         "speed": "slow",
         "note": "Japanese voice design; playback compatibility is still being evaluated."
@@ -1892,7 +1892,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 15,
+        "recommendationRank": 22,
         "size": "medium",
         "speed": "medium-slow",
         "note": "Glitch-prone output that can sound unstable."
@@ -1946,7 +1946,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 12,
+        "recommendationRank": 19,
         "size": "large",
         "speed": "slow",
         "note": "Good voice quality, but slow and occasionally glitchy."
@@ -2042,7 +2042,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 13,
+        "recommendationRank": 20,
         "size": "medium",
         "speed": "medium-slow",
         "note": "Lower-storage expressive presets with short, paragraph-aware chunks that avoid the model's roughly 15-second generation ceiling; occasional glitches remain."
@@ -2246,7 +2246,7 @@
       },
       "stability": "experimental",
       "experience": {
-        "recommendationRank": 18,
+        "recommendationRank": 25,
         "size": "medium",
         "speed": "slow",
         "note": "Experimental English and Chinese speech with voice descriptions. Long startup delay; research and noncommercial use only."
@@ -2384,7 +2384,7 @@
       "testedMLXAudioVersion": "624fd54 + DramaTTS 3.2.1",
       "testedDate": "2026-11-04",
       "experience": {
-        "recommendationRank": 19,
+        "recommendationRank": 26,
         "size": "large",
         "speed": "medium-slow",
         "note": "Native upstream Swift streaming with the standard Drama 3 checkpoint. Suggested unified memory: 48 GB or more."
@@ -2551,10 +2551,10 @@
       "testedMLXAudioVersion": "cd0a5a5 + SupertonicTTS 3.2.1",
       "testedDate": "2026-11-29",
       "experience": {
-        "recommendationRank": 20,
+        "recommendationRank": 29,
         "size": "small",
         "speed": "fast",
-        "note": "Lightweight 99M ONNX flow-matching model supporting 31 languages, 10 preset voices, and 44.1 kHz output on CPU."
+        "note": "Lightweight 99M ONNX model across 31 languages and 10 voices, but output can sound glitchy."
       }
     },
     {
@@ -2668,11 +2668,11 @@
         "commercialUseAllowed": true,
         "requiresAcceptance": false
       },
-      "stability": "experimental",
+      "stability": "recommended",
       "testedMLXAudioVersion": "cd0a5a5",
       "testedDate": "2026-11-29",
       "experience": {
-        "recommendationRank": 21,
+        "recommendationRank": 6,
         "size": "medium",
         "speed": "fast",
         "note": "Sparse MoE model (100M active) with 44.1 kHz streaming, 27 built-in voices, 42 languages, and transcript-free voice cloning."
@@ -2751,11 +2751,11 @@
         "commercialUseAllowed": true,
         "requiresAcceptance": false
       },
-      "stability": "experimental",
+      "stability": "recommended",
       "testedMLXAudioVersion": "cd0a5a5",
       "testedDate": "2026-11-29",
       "experience": {
-        "recommendationRank": 22,
+        "recommendationRank": 7,
         "size": "medium",
         "speed": "medium",
         "note": "Tokenizer-free 48 kHz multilingual diffusion-autoregressive model across 30 languages with zero-shot cloning."
@@ -2814,11 +2814,11 @@
         "commercialUseAllowed": true,
         "requiresAcceptance": false
       },
-      "stability": "experimental",
+      "stability": "recommended",
       "testedMLXAudioVersion": "cd0a5a5",
       "testedDate": "2026-11-29",
       "experience": {
-        "recommendationRank": 23,
+        "recommendationRank": 8,
         "size": "medium",
         "speed": "medium",
         "note": "Compact 44.1 kHz multilingual TTS from Ant Group (MIT) with preset voices and reference cloning."
@@ -2877,11 +2877,11 @@
         "commercialUseAllowed": true,
         "requiresAcceptance": false
       },
-      "stability": "experimental",
+      "stability": "recommended",
       "testedMLXAudioVersion": "cd0a5a5",
       "testedDate": "2026-11-29",
       "experience": {
-        "recommendationRank": 24,
+        "recommendationRank": 9,
         "size": "large",
         "speed": "medium",
         "note": "7.9B MoE (1.3B active) 44.1 kHz multilingual model from Ant Group (MIT) with preset voices and cloning."
@@ -4080,7 +4080,7 @@
       "testedMLXAudioVersion": "cd0a5a5",
       "testedDate": "2026-11-29",
       "experience": {
-        "recommendationRank": 25,
+        "recommendationRank": 27,
         "size": "small",
         "speed": "fast",
         "note": "Ultra-fast 40M multilingual Phonon covering English, French, German, Spanish, and Portuguese. Requires Hugging Face login after accepting Gradium's gated CC-BY-NC terms."
@@ -4156,11 +4156,11 @@
         "commercialUseAllowed": true,
         "requiresAcceptance": false
       },
-      "stability": "experimental",
+      "stability": "recommended",
       "testedMLXAudioVersion": "cd0a5a5",
       "testedDate": "2026-11-29",
       "experience": {
-        "recommendationRank": 26,
+        "recommendationRank": 10,
         "size": "medium",
         "speed": "fast",
         "note": "Microsoft Research's streaming 0.5B model with 25 multilingual speaker presets."
@@ -4215,7 +4215,7 @@
       "testedMLXAudioVersion": "cd0a5a5",
       "testedDate": "2026-11-29",
       "experience": {
-        "recommendationRank": 27,
+        "recommendationRank": 28,
         "size": "large",
         "speed": "medium",
         "note": "Full long-form VibeVoice 1.5B model from Microsoft Research with zero-shot reference cloning."
@@ -4285,11 +4285,11 @@
         "commercialUseAllowed": false,
         "requiresAcceptance": true
       },
-      "stability": "experimental",
+      "stability": "recommended",
       "testedMLXAudioVersion": "cd0a5a5",
       "testedDate": "2026-11-29",
       "experience": {
-        "recommendationRank": 28,
+        "recommendationRank": 11,
         "size": "medium",
         "speed": "medium",
         "note": "Mistral AI's 4B streaming multilingual TTS with 20 preset voices across 9 languages (non-commercial)."
@@ -4368,11 +4368,11 @@
         "commercialUseAllowed": false,
         "requiresAcceptance": true
       },
-      "stability": "experimental",
+      "stability": "recommended",
       "testedMLXAudioVersion": "cd0a5a5",
       "testedDate": "2026-11-29",
       "experience": {
-        "recommendationRank": 29,
+        "recommendationRank": 12,
         "size": "large",
         "speed": "medium-slow",
         "note": "Boson AI's 4B expressive conversational TTS supporting 100+ languages, inline emotion tags, and reference cloning (non-commercial)."
