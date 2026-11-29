@@ -149,10 +149,10 @@ struct ModelRowView: View {
         }
         var badges: [Badge] = []
         if model.capabilities.voiceCloning {
-            badges.append(Badge(title: "Voice cloning", tint: .accentColor))
+            badges.append(Badge(title: "Voice cloning", tint: .indigo))
         }
         if model.languages.count > 1 {
-            badges.append(Badge(title: "Multilingual", tint: .teal))
+            badges.append(Badge(title: "Multilingual", tint: .secondary))
         }
         return badges
     }
