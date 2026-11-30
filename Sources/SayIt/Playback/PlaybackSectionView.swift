@@ -1,3 +1,4 @@
+import SayItCore
 import SwiftUI
 
 struct PlaybackSectionView: View {
@@ -32,7 +33,18 @@ struct PlaybackSectionView: View {
                 .transition(.opacity)
             }
             PlaybackControlsView()
+            if let attribution = displayedModel?.voiceAttribution {
+                Link(attribution.label, destination: attribution.url)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .animation(.smooth(duration: 0.3), value: state.playback.state == .preparing)
+    }
+
+    private var displayedModel: ModelDescriptor? {
+        let modelID = state.playback.modelID ?? state.settings.activeModelID
+        return state.models.first { $0.id == modelID }
     }
 }

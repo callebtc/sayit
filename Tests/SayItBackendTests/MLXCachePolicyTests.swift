@@ -20,6 +20,29 @@ struct MLXCachePolicyTests {
         )
     }
 
+    @Test("Underdog Woof caps the MLX buffer cache at 256 MiB")
+    func woofIsCapped() {
+        let defaultLimit = 96 << 30
+        #expect(
+            MLXCachePolicy.cacheLimit(
+                forModelType: "underdog_woof",
+                defaultLimit: defaultLimit
+            ) == 256 << 20
+        )
+        #expect(
+            MLXCachePolicy.cacheLimit(
+                forModelType: "UNDERDOG_WOOF",
+                defaultLimit: defaultLimit
+            ) == 256 << 20
+        )
+        #expect(
+            MLXCachePolicy.cacheLimit(
+                forModelType: "underdog_woof",
+                defaultLimit: 128 << 20
+            ) == 128 << 20
+        )
+    }
+
     @Test("A smaller default limit is never raised")
     func smallerDefaultWins() {
         #expect(

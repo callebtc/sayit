@@ -702,6 +702,9 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         } else if ["ming_dense", "dense", "ming_tiny", "lingv3_tts"].contains(modelTypeLower) {
             activeChunker = Self.mingChunker
             separatesParagraphs = true
+        } else if modelTypeLower == "underdog_woof" {
+            activeChunker = WoofModel.sentenceChunker
+            separatesParagraphs = request.voiceMode == .randomPerParagraph
         } else {
             activeChunker = chunker
             separatesParagraphs = request.voiceMode == .randomPerParagraph
@@ -922,8 +925,10 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                         )
                     try checkOperation(operationID)
                     try emit(samples)
-                } else if loadedModel is KokoroModel || loadedModel is SupertonicLibraryModel {
-                    // Kokoro and Supertonic emit a whole text chunk offline.
+                } else if loadedModel is KokoroModel
+                    || loadedModel is SupertonicLibraryModel
+                    || loadedModel is WoofModel {
+                    // Kokoro, Supertonic, and Woof emit a whole text chunk offline.
                     // Materialize directly in the serialized task without
                     // spawning an extra stream producer task.
                     let samples = try await SerializedSpeechModel(loadedModel)
@@ -1578,6 +1583,8 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     modelURL,
                     repo: model.repository
                 )
+            case "underdog_woof":
+                candidate = try WoofModel(directory: modelURL)
             default:
                 candidate = try await TTS.loadModel(
                     modelRepo: modelURL.path,
