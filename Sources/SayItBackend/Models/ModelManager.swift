@@ -7,6 +7,33 @@ actor ModelManager: ModelManaging {
     typealias ProgressHandler = @Sendable (ModelDownloadProgress) async -> Void
     typealias TokenProvider = @Sendable () async throws -> String?
 
+    private struct InstallProgress: Sendable {
+        let modelID: ModelID
+        let totalBytes: Int64
+        var completedBytes: Int64
+        let handler: ProgressHandler
+
+        func report(
+            _ state: ModelInstallationState,
+            bytesPerSecond: Int64 = 0
+        ) async {
+            await handler(
+                ModelDownloadProgress(
+                    modelID: modelID,
+                    state: state,
+                    completedBytes: completedBytes,
+                    totalBytes: totalBytes,
+                    bytesPerSecond: bytesPerSecond
+                )
+            )
+        }
+    }
+
+    private enum StagedFileResult {
+        case reused
+        case staged
+    }
+
     private var modelList: [ModelDescriptor]
     private let dependencyList: [ModelDependencyDescriptor]
     private let directories: AppDirectories
@@ -253,36 +280,19 @@ actor ModelManager: ModelManaging {
             withIntermediateDirectories: true
         )
 
-        var completedBytes = try existingManifestBytes(
+        let dependencyStagingRoot = staging.appending(path: "__dependencies")
+        let completedBytes = try existingManifestBytes(
             in: staging,
             files: files
-        )
-        for dependency in dependencies {
-            let installed = dependencyDestination(dependency)
-            if dependencyIsValid(dependency, at: installed) {
-                completedBytes += dependency.files.reduce(Int64(0)) {
-                    $0 + $1.byteCount
-                }
-            } else {
-                let dependencyStaging = staging
-                    .appending(path: "__dependencies")
-                    .appending(path: dependency.id)
-                completedBytes += existingVerifiedBytes(
-                    in: dependencyStaging,
-                    files: dependency.files
-                )
-            }
-        }
+        ) + existingDependencyBytes(dependencies, stagingRoot: dependencyStagingRoot)
         var speedMeter = DownloadSpeedMeter()
-        await progress(
-            ModelDownloadProgress(
-                modelID: model.id,
-                state: .downloading,
-                completedBytes: completedBytes,
-                totalBytes: totalBytes,
-                bytesPerSecond: 0
-            )
+        var installProgress = InstallProgress(
+            modelID: model.id,
+            totalBytes: totalBytes,
+            completedBytes: completedBytes,
+            handler: progress
         )
+        await installProgress.report(.downloading)
 
         do {
             for file in files {
@@ -291,56 +301,20 @@ actor ModelManager: ModelManaging {
                     file.path,
                     rootedAt: staging
                 )
-                if isValidExistingFile(destination, descriptor: file) {
-                    continue
-                }
-
-                try FileManager.default.createDirectory(
-                    at: destination.deletingLastPathComponent(),
-                    withIntermediateDirectories: true
-                )
-                let remoteURL = try downloadURL(
+                let result = try await stageFile(
+                    file,
                     repository: model.repository,
                     revision: model.revision,
-                    path: file.path
+                    at: destination,
+                    progress: installProgress
                 )
-                let resumeURL = destination.appendingPathExtension("resume")
-                let downloadedFile = destination.appendingPathExtension(
-                    "download"
-                )
-                let response = try await downloadFile(
-                    for: model.id,
-                    from: remoteURL,
-                    to: downloadedFile,
-                    resumeDataURL: resumeURL,
-                    completedBytes: completedBytes,
-                    totalBytes: totalBytes,
-                    progress: progress
-                )
-                guard let http = response as? HTTPURLResponse,
-                      (200..<300).contains(http.statusCode) else {
-                    throw ModelManagerError.invalidResponse
-                }
+                guard result == .staged else { continue }
 
-                if FileManager.default.fileExists(atPath: destination.path) {
-                    try FileManager.default.removeItem(at: destination)
-                }
-                try FileManager.default.moveItem(
-                    at: downloadedFile,
-                    to: destination
-                )
-                try? FileManager.default.removeItem(at: resumeURL)
-                try verify(destination, descriptor: file)
-                completedBytes += file.byteCount
-                _ = speedMeter.record(totalBytes: completedBytes)
-                await progress(
-                    ModelDownloadProgress(
-                        modelID: model.id,
-                        state: .downloading,
-                        completedBytes: completedBytes,
-                        totalBytes: totalBytes,
-                        bytesPerSecond: speedMeter.bytesPerSecond
-                    )
+                installProgress.completedBytes += file.byteCount
+                _ = speedMeter.record(totalBytes: installProgress.completedBytes)
+                await installProgress.report(
+                    .downloading,
+                    bytesPerSecond: speedMeter.bytesPerSecond
                 )
             }
 
@@ -349,80 +323,16 @@ actor ModelManager: ModelManaging {
                 if dependencyIsValid(dependency, at: installed) {
                     continue
                 }
-                let dependencyStaging = staging
-                    .appending(path: "__dependencies")
-                    .appending(path: dependency.id)
-                try FileManager.default.createDirectory(
-                    at: dependencyStaging,
-                    withIntermediateDirectories: true
-                )
-
-                for file in dependency.files {
-                    try Task.checkCancellation()
-                    let destination = dependencyStaging.appending(
-                        path: file.path
-                    )
-                    if isValidExistingFile(destination, descriptor: file) {
-                        continue
-                    }
-                    try FileManager.default.createDirectory(
-                        at: destination.deletingLastPathComponent(),
-                        withIntermediateDirectories: true
-                    )
-                    let remoteURL = try downloadURL(
-                        repository: dependency.repository,
-                        revision: dependency.revision,
-                        path: file.path
-                    )
-                    let resumeURL = destination.appendingPathExtension(
-                        "resume"
-                    )
-                    let downloadedFile = destination.appendingPathExtension(
-                        "download"
-                    )
-                    let response = try await downloadFile(
-                        for: model.id,
-                        from: remoteURL,
-                        to: downloadedFile,
-                        resumeDataURL: resumeURL,
-                        completedBytes: completedBytes,
-                        totalBytes: totalBytes,
-                        progress: progress
-                    )
-                    guard let http = response as? HTTPURLResponse,
-                          (200..<300).contains(http.statusCode) else {
-                        throw ModelManagerError.invalidResponse
-                    }
-                    if FileManager.default.fileExists(
-                        atPath: destination.path
-                    ) {
-                        try FileManager.default.removeItem(at: destination)
-                    }
-                    try FileManager.default.moveItem(
-                        at: downloadedFile,
-                        to: destination
-                    )
-                    try? FileManager.default.removeItem(at: resumeURL)
-                    try verify(destination, descriptor: file)
-                    completedBytes += file.byteCount
-                }
-                guard dependencyIsValid(
+                try await stageDependency(
                     dependency,
-                    at: dependencyStaging
-                ) else {
-                    throw ModelManagerError.incompleteSnapshot
+                    at: dependencyStagingRoot.appending(path: dependency.id),
+                    progress: &installProgress
+                ) {
+                    try Task.checkCancellation()
                 }
             }
 
-            await progress(
-                ModelDownloadProgress(
-                    modelID: model.id,
-                    state: .verifying,
-                    completedBytes: completedBytes,
-                    totalBytes: totalBytes,
-                    bytesPerSecond: 0
-                )
-            )
+            await installProgress.report(.verifying)
             try validateSnapshot(at: staging, model: model, files: files)
 
             for dependency in dependencies {
@@ -430,36 +340,11 @@ actor ModelManager: ModelManaging {
                 guard !dependencyIsValid(dependency, at: destination) else {
                     continue
                 }
-                let dependencyStaging = staging
-                    .appending(path: "__dependencies")
-                    .appending(path: dependency.id)
-                try FileManager.default.createDirectory(
-                    at: destination.deletingLastPathComponent(),
-                    withIntermediateDirectories: true
-                )
-                if FileManager.default.fileExists(atPath: destination.path) {
-                    try FileManager.default.removeItem(at: destination)
-                }
-                try FileManager.default.moveItem(
-                    at: dependencyStaging,
+                try publishDependency(
+                    dependency,
+                    from: dependencyStagingRoot.appending(path: dependency.id),
                     to: destination
                 )
-                if dependency.id == "kitten-tts-g2p" {
-                    let source = destination.appending(
-                        path: "us_bart_config.json"
-                    )
-                    let compatibilityConfig = destination.appending(
-                        path: "config.json"
-                    )
-                    if !FileManager.default.fileExists(
-                        atPath: compatibilityConfig.path
-                    ) {
-                        try FileManager.default.copyItem(
-                            at: source,
-                            to: compatibilityConfig
-                        )
-                    }
-                }
             }
             for dependency in dependencies {
                 try materializeCompatibilityFiles(
@@ -467,15 +352,13 @@ actor ModelManager: ModelManaging {
                     modelDirectory: staging
                 )
             }
-            try? FileManager.default.removeItem(
-                at: staging.appending(path: "__dependencies")
-            )
+            try? FileManager.default.removeItem(at: dependencyStagingRoot)
 
             let location = try installLocation(for: model)
             let installation = ModelInstallation(
                 modelID: model.id,
                 revision: model.revision,
-                installedBytes: completedBytes,
+                installedBytes: installProgress.completedBytes,
                 verifiedAt: .now,
                 dependenciesVerifiedAt: requiresManagedDependencies(model)
                     ? nil
@@ -497,15 +380,7 @@ actor ModelManager: ModelManaging {
                 try FileManager.default.removeItem(at: finalURL)
             }
             try FileManager.default.moveItem(at: staging, to: finalURL)
-            await progress(
-                ModelDownloadProgress(
-                    modelID: model.id,
-                    state: .installed,
-                    completedBytes: completedBytes,
-                    totalBytes: totalBytes,
-                    bytesPerSecond: 0
-                )
-            )
+            await installProgress.report(.installed)
         } catch is CancellationError {
             throw CancellationError()
         }
@@ -532,27 +407,13 @@ actor ModelManager: ModelManaging {
             withIntermediateDirectories: true
         )
 
-        var completedBytes = dependencies.reduce(Int64(0)) { total, dependency in
-            let installed = dependencyDestination(dependency)
-            if dependencyIsValid(dependency, at: installed) {
-                return total + dependency.files.reduce(Int64(0)) {
-                    $0 + $1.byteCount
-                }
-            }
-            return total + existingVerifiedBytes(
-                in: staging.appending(path: dependency.id),
-                files: dependency.files
-            )
-        }
-        await progress(
-            ModelDownloadProgress(
-                modelID: model.id,
-                state: .downloading,
-                completedBytes: completedBytes,
-                totalBytes: totalBytes,
-                bytesPerSecond: 0
-            )
+        var installProgress = InstallProgress(
+            modelID: model.id,
+            totalBytes: totalBytes,
+            completedBytes: existingDependencyBytes(dependencies, stagingRoot: staging),
+            handler: progress
         )
+        await installProgress.report(.downloading)
 
         for dependency in dependencies {
             try Task.checkCancellation()
@@ -561,77 +422,16 @@ actor ModelManager: ModelManaging {
                 continue
             }
             let dependencyStaging = staging.appending(path: dependency.id)
-            try FileManager.default.createDirectory(
+            try await stageDependency(
+                dependency,
                 at: dependencyStaging,
-                withIntermediateDirectories: true
+                progress: &installProgress
             )
-            for file in dependency.files {
-                let destination = dependencyStaging.appending(path: file.path)
-                if isValidExistingFile(destination, descriptor: file) {
-                    continue
-                }
-                try FileManager.default.createDirectory(
-                    at: destination.deletingLastPathComponent(),
-                    withIntermediateDirectories: true
-                )
-                let remoteURL = try downloadURL(
-                    repository: dependency.repository,
-                    revision: dependency.revision,
-                    path: file.path
-                )
-                let resumeURL = destination.appendingPathExtension("resume")
-                let downloadedFile = destination.appendingPathExtension(
-                    "download"
-                )
-                let response = try await downloadFile(
-                    for: model.id,
-                    from: remoteURL,
-                    to: downloadedFile,
-                    resumeDataURL: resumeURL,
-                    completedBytes: completedBytes,
-                    totalBytes: totalBytes,
-                    progress: progress
-                )
-                guard isSuccessful(response) else {
-                    throw ModelManagerError.invalidResponse
-                }
-                if FileManager.default.fileExists(atPath: destination.path) {
-                    try FileManager.default.removeItem(at: destination)
-                }
-                try FileManager.default.moveItem(
-                    at: downloadedFile,
-                    to: destination
-                )
-                try? FileManager.default.removeItem(at: resumeURL)
-                try verify(destination, descriptor: file)
-                completedBytes += file.byteCount
-            }
-            guard dependencyIsValid(dependency, at: dependencyStaging) else {
-                throw ModelManagerError.incompleteSnapshot
-            }
-            try FileManager.default.createDirectory(
-                at: installed.deletingLastPathComponent(),
-                withIntermediateDirectories: true
-            )
-            if FileManager.default.fileExists(atPath: installed.path) {
-                try FileManager.default.removeItem(at: installed)
-            }
-            try FileManager.default.moveItem(
-                at: dependencyStaging,
+            try publishDependency(
+                dependency,
+                from: dependencyStaging,
                 to: installed
             )
-            if dependency.id == "kitten-tts-g2p" {
-                let source = installed.appending(path: "us_bart_config.json")
-                let compatibilityConfig = installed.appending(path: "config.json")
-                if !FileManager.default.fileExists(
-                    atPath: compatibilityConfig.path
-                ) {
-                    try FileManager.default.copyItem(
-                        at: source,
-                        to: compatibilityConfig
-                    )
-                }
-            }
         }
 
         guard let installation = rawInstallation(for: model) else {
@@ -648,15 +448,8 @@ actor ModelManager: ModelManaging {
         }
 
         try? FileManager.default.removeItem(at: staging)
-        await progress(
-            ModelDownloadProgress(
-                modelID: model.id,
-                state: .installed,
-                completedBytes: totalBytes,
-                totalBytes: totalBytes,
-                bytesPerSecond: 0
-            )
-        )
+        installProgress.completedBytes = totalBytes
+        await installProgress.report(.installed)
     }
 
     private func persistCustomModels() throws {
@@ -703,7 +496,11 @@ actor ModelManager: ModelManaging {
     }
 
     private func shouldInstall(_ path: String) -> Bool {
-        if path.hasPrefix("samples/") || path.hasPrefix(".") {
+        // Ignore Hub dotfiles while letting manifest validation reject dot path components.
+        let isHiddenFile = path.hasPrefix(".")
+            && !path.hasPrefix("./")
+            && !path.hasPrefix("../")
+        if path.hasPrefix("samples/") || isHiddenFile {
             return false
         }
         let lower = path.lowercased()
@@ -715,6 +512,46 @@ actor ModelManager: ModelManaging {
             || lower.hasSuffix(".tiktoken")
             || lower.hasSuffix(".py")
             || lower.hasSuffix(".wav")
+    }
+
+    private func stageFile(
+        _ file: ModelFileDescriptor,
+        repository: String,
+        revision: String,
+        at destination: URL,
+        progress: InstallProgress
+    ) async throws -> StagedFileResult {
+        if isValidExistingFile(destination, descriptor: file) {
+            return .reused
+        }
+
+        try FileManager.default.createDirectory(
+            at: destination.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        let remoteURL = try downloadURL(
+            repository: repository,
+            revision: revision,
+            path: file.path
+        )
+        let resumeURL = destination.appendingPathExtension("resume")
+        let downloadedFile = destination.appendingPathExtension("download")
+        let response = try await downloadFile(
+            from: remoteURL,
+            to: downloadedFile,
+            resumeDataURL: resumeURL,
+            progress: progress
+        )
+        guard isSuccessful(response) else {
+            throw ModelManagerError.invalidResponse
+        }
+        if FileManager.default.fileExists(atPath: destination.path) {
+            try FileManager.default.removeItem(at: destination)
+        }
+        try FileManager.default.moveItem(at: downloadedFile, to: destination)
+        try? FileManager.default.removeItem(at: resumeURL)
+        try verify(destination, descriptor: file)
+        return .staged
     }
 
     private func downloadURL(
@@ -737,31 +574,32 @@ actor ModelManager: ModelManaging {
     }
 
     private func downloadFile(
-        for modelID: ModelID,
         from remoteURL: URL,
         to downloadedFile: URL,
         resumeDataURL: URL,
-        completedBytes: Int64,
-        totalBytes: Int64,
-        progress: @escaping ProgressHandler
+        progress: InstallProgress
     ) async throws -> URLResponse {
         let request = try await authorizedRequest(url: remoteURL)
-        let resumeData = try? Data(contentsOf: resumeDataURL)
-        if let resumeData {
+
+        func download(resumeData: Data?) async throws -> URLResponse {
             let delegate = ModelFileDownloadDelegate(
-                modelID: modelID,
-                baseCompletedBytes: completedBytes,
-                totalModelBytes: totalBytes,
-                progress: progress
+                modelID: progress.modelID,
+                baseCompletedBytes: progress.completedBytes,
+                totalModelBytes: progress.totalBytes,
+                progress: progress.handler
             )
+            return try await delegate.download(
+                using: session,
+                request: request,
+                resumeData: resumeData,
+                to: downloadedFile,
+                resumeDataURL: resumeDataURL
+            )
+        }
+
+        if let resumeData = try? Data(contentsOf: resumeDataURL) {
             do {
-                let response = try await delegate.download(
-                    using: session,
-                    request: request,
-                    resumeData: resumeData,
-                    to: downloadedFile,
-                    resumeDataURL: resumeDataURL
-                )
+                let response = try await download(resumeData: resumeData)
                 if isSuccessful(response) {
                     return response
                 }
@@ -779,19 +617,7 @@ actor ModelManager: ModelManaging {
             try? FileManager.default.removeItem(at: downloadedFile)
         }
 
-        let delegate = ModelFileDownloadDelegate(
-            modelID: modelID,
-            baseCompletedBytes: completedBytes,
-            totalModelBytes: totalBytes,
-            progress: progress
-        )
-        return try await delegate.download(
-            using: session,
-            request: request,
-            resumeData: nil,
-            to: downloadedFile,
-            resumeDataURL: resumeDataURL
-        )
+        return try await download(resumeData: nil)
     }
 
     private func isSuccessful(_ response: URLResponse) -> Bool {
@@ -825,6 +651,57 @@ actor ModelManager: ModelManaging {
                 directory.appending(path: $0.path),
                 descriptor: $0
             )
+        }
+    }
+
+    private func stageDependency(
+        _ dependency: ModelDependencyDescriptor,
+        at staging: URL,
+        progress: inout InstallProgress,
+        beforeFile: () throws -> Void = {}
+    ) async throws {
+        try FileManager.default.createDirectory(
+            at: staging,
+            withIntermediateDirectories: true
+        )
+        for file in dependency.files {
+            try beforeFile()
+            let result = try await stageFile(
+                file,
+                repository: dependency.repository,
+                revision: dependency.revision,
+                at: staging.appending(path: file.path),
+                progress: progress
+            )
+            if result == .staged {
+                progress.completedBytes += file.byteCount
+            }
+        }
+        guard dependencyIsValid(dependency, at: staging) else {
+            throw ModelManagerError.incompleteSnapshot
+        }
+    }
+
+    private func publishDependency(
+        _ dependency: ModelDependencyDescriptor,
+        from staging: URL,
+        to destination: URL
+    ) throws {
+        try FileManager.default.createDirectory(
+            at: destination.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        if FileManager.default.fileExists(atPath: destination.path) {
+            try FileManager.default.removeItem(at: destination)
+        }
+        try FileManager.default.moveItem(at: staging, to: destination)
+
+        if dependency.id == "kitten-tts-g2p" {
+            let source = destination.appending(path: "us_bart_config.json")
+            let compatibilityConfig = destination.appending(path: "config.json")
+            if !FileManager.default.fileExists(atPath: compatibilityConfig.path) {
+                try FileManager.default.copyItem(at: source, to: compatibilityConfig)
+            }
         }
     }
 
@@ -994,17 +871,20 @@ actor ModelManager: ModelManaging {
         try verify(destination, descriptor: descriptor)
     }
 
-    private func existingVerifiedBytes(
-        in directory: URL,
-        files: [ModelFileDescriptor]
+    private func existingDependencyBytes(
+        _ dependencies: [ModelDependencyDescriptor],
+        stagingRoot: URL
     ) -> Int64 {
-        files.reduce(Int64(0)) { result, file in
-            result + (
-                isValidExistingFile(
-                    directory.appending(path: file.path),
-                    descriptor: file
-                ) ? file.byteCount : 0
-            )
+        dependencies.reduce(Int64(0)) { total, dependency in
+            let installed = dependencyDestination(dependency)
+            if dependencyIsValid(dependency, at: installed) {
+                return total + dependency.files.reduce(Int64(0)) { $0 + $1.byteCount }
+            }
+            let staging = stagingRoot.appending(path: dependency.id)
+            return dependency.files.reduce(total) { total, file in
+                let url = staging.appending(path: file.path)
+                return total + (isValidExistingFile(url, descriptor: file) ? file.byteCount : 0)
+            }
         }
     }
 
@@ -1067,12 +947,13 @@ actor ModelManager: ModelManaging {
     private func installLocation(
         for model: ModelDescriptor
     ) throws -> (relativePath: String, directory: URL) {
-        let relativePath = if identityIsOnePathComponent(model) {
+        let relativePath: String
+        if identityIsOnePathComponent(model) {
             let id = try installPathComponent(model.id.rawValue)
             let revision = try installPathComponent(model.revision)
-            "\(id)/\(revision)"
+            relativePath = "\(id)/\(revision)"
         } else {
-            "\(model.id.rawValue)/\(model.revision)"
+            relativePath = "\(model.id.rawValue)/\(model.revision)"
         }
         return (
             relativePath,
