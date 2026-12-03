@@ -280,26 +280,11 @@ actor ModelManager: ModelManaging {
             withIntermediateDirectories: true
         )
 
-        var completedBytes = try existingManifestBytes(
+        let dependencyStagingRoot = staging.appending(path: "__dependencies")
+        let completedBytes = try existingManifestBytes(
             in: staging,
             files: files
-        )
-        for dependency in dependencies {
-            let installed = dependencyDestination(dependency)
-            if dependencyIsValid(dependency, at: installed) {
-                completedBytes += dependency.files.reduce(Int64(0)) {
-                    $0 + $1.byteCount
-                }
-            } else {
-                let dependencyStaging = staging
-                    .appending(path: "__dependencies")
-                    .appending(path: dependency.id)
-                completedBytes += existingVerifiedBytes(
-                    in: dependencyStaging,
-                    files: dependency.files
-                )
-            }
-        }
+        ) + existingDependencyBytes(dependencies, stagingRoot: dependencyStagingRoot)
         var speedMeter = DownloadSpeedMeter()
         var installProgress = InstallProgress(
             modelID: model.id,
@@ -338,32 +323,12 @@ actor ModelManager: ModelManaging {
                 if dependencyIsValid(dependency, at: installed) {
                     continue
                 }
-                let dependencyStaging = staging
-                    .appending(path: "__dependencies")
-                    .appending(path: dependency.id)
-                try FileManager.default.createDirectory(
-                    at: dependencyStaging,
-                    withIntermediateDirectories: true
-                )
-
-                for file in dependency.files {
-                    try Task.checkCancellation()
-                    let result = try await stageFile(
-                        file,
-                        repository: dependency.repository,
-                        revision: dependency.revision,
-                        at: dependencyStaging.appending(path: file.path),
-                        progress: installProgress
-                    )
-                    if result == .staged {
-                        installProgress.completedBytes += file.byteCount
-                    }
-                }
-                guard dependencyIsValid(
+                try await stageDependency(
                     dependency,
-                    at: dependencyStaging
-                ) else {
-                    throw ModelManagerError.incompleteSnapshot
+                    at: dependencyStagingRoot.appending(path: dependency.id),
+                    progress: &installProgress
+                ) {
+                    try Task.checkCancellation()
                 }
             }
 
@@ -375,12 +340,9 @@ actor ModelManager: ModelManaging {
                 guard !dependencyIsValid(dependency, at: destination) else {
                     continue
                 }
-                let dependencyStaging = staging
-                    .appending(path: "__dependencies")
-                    .appending(path: dependency.id)
                 try publishDependency(
                     dependency,
-                    from: dependencyStaging,
+                    from: dependencyStagingRoot.appending(path: dependency.id),
                     to: destination
                 )
             }
@@ -390,9 +352,7 @@ actor ModelManager: ModelManaging {
                     modelDirectory: staging
                 )
             }
-            try? FileManager.default.removeItem(
-                at: staging.appending(path: "__dependencies")
-            )
+            try? FileManager.default.removeItem(at: dependencyStagingRoot)
 
             let location = try installLocation(for: model)
             let installation = ModelInstallation(
@@ -447,22 +407,10 @@ actor ModelManager: ModelManaging {
             withIntermediateDirectories: true
         )
 
-        let completedBytes = dependencies.reduce(Int64(0)) { total, dependency in
-            let installed = dependencyDestination(dependency)
-            if dependencyIsValid(dependency, at: installed) {
-                return total + dependency.files.reduce(Int64(0)) {
-                    $0 + $1.byteCount
-                }
-            }
-            return total + existingVerifiedBytes(
-                in: staging.appending(path: dependency.id),
-                files: dependency.files
-            )
-        }
         var installProgress = InstallProgress(
             modelID: model.id,
             totalBytes: totalBytes,
-            completedBytes: completedBytes,
+            completedBytes: existingDependencyBytes(dependencies, stagingRoot: staging),
             handler: progress
         )
         await installProgress.report(.downloading)
@@ -474,25 +422,11 @@ actor ModelManager: ModelManaging {
                 continue
             }
             let dependencyStaging = staging.appending(path: dependency.id)
-            try FileManager.default.createDirectory(
+            try await stageDependency(
+                dependency,
                 at: dependencyStaging,
-                withIntermediateDirectories: true
+                progress: &installProgress
             )
-            for file in dependency.files {
-                let result = try await stageFile(
-                    file,
-                    repository: dependency.repository,
-                    revision: dependency.revision,
-                    at: dependencyStaging.appending(path: file.path),
-                    progress: installProgress
-                )
-                if result == .staged {
-                    installProgress.completedBytes += file.byteCount
-                }
-            }
-            guard dependencyIsValid(dependency, at: dependencyStaging) else {
-                throw ModelManagerError.incompleteSnapshot
-            }
             try publishDependency(
                 dependency,
                 from: dependencyStaging,
@@ -562,7 +496,11 @@ actor ModelManager: ModelManaging {
     }
 
     private func shouldInstall(_ path: String) -> Bool {
-        if path.hasPrefix("samples/") || path.hasPrefix(".") {
+        // Ignore Hub dotfiles while letting manifest validation reject dot path components.
+        let isHiddenFile = path.hasPrefix(".")
+            && !path.hasPrefix("./")
+            && !path.hasPrefix("../")
+        if path.hasPrefix("samples/") || isHiddenFile {
             return false
         }
         let lower = path.lowercased()
@@ -713,6 +651,34 @@ actor ModelManager: ModelManaging {
                 directory.appending(path: $0.path),
                 descriptor: $0
             )
+        }
+    }
+
+    private func stageDependency(
+        _ dependency: ModelDependencyDescriptor,
+        at staging: URL,
+        progress: inout InstallProgress,
+        beforeFile: () throws -> Void = {}
+    ) async throws {
+        try FileManager.default.createDirectory(
+            at: staging,
+            withIntermediateDirectories: true
+        )
+        for file in dependency.files {
+            try beforeFile()
+            let result = try await stageFile(
+                file,
+                repository: dependency.repository,
+                revision: dependency.revision,
+                at: staging.appending(path: file.path),
+                progress: progress
+            )
+            if result == .staged {
+                progress.completedBytes += file.byteCount
+            }
+        }
+        guard dependencyIsValid(dependency, at: staging) else {
+            throw ModelManagerError.incompleteSnapshot
         }
     }
 
@@ -905,17 +871,20 @@ actor ModelManager: ModelManaging {
         try verify(destination, descriptor: descriptor)
     }
 
-    private func existingVerifiedBytes(
-        in directory: URL,
-        files: [ModelFileDescriptor]
+    private func existingDependencyBytes(
+        _ dependencies: [ModelDependencyDescriptor],
+        stagingRoot: URL
     ) -> Int64 {
-        files.reduce(Int64(0)) { result, file in
-            result + (
-                isValidExistingFile(
-                    directory.appending(path: file.path),
-                    descriptor: file
-                ) ? file.byteCount : 0
-            )
+        dependencies.reduce(Int64(0)) { total, dependency in
+            let installed = dependencyDestination(dependency)
+            if dependencyIsValid(dependency, at: installed) {
+                return total + dependency.files.reduce(Int64(0)) { $0 + $1.byteCount }
+            }
+            let staging = stagingRoot.appending(path: dependency.id)
+            return dependency.files.reduce(total) { total, file in
+                let url = staging.appending(path: file.path)
+                return total + (isValidExistingFile(url, descriptor: file) ? file.byteCount : 0)
+            }
         }
     }
 
@@ -978,12 +947,13 @@ actor ModelManager: ModelManaging {
     private func installLocation(
         for model: ModelDescriptor
     ) throws -> (relativePath: String, directory: URL) {
-        let relativePath = if identityIsOnePathComponent(model) {
+        let relativePath: String
+        if identityIsOnePathComponent(model) {
             let id = try installPathComponent(model.id.rawValue)
             let revision = try installPathComponent(model.revision)
-            "\(id)/\(revision)"
+            relativePath = "\(id)/\(revision)"
         } else {
-            "\(model.id.rawValue)/\(model.revision)"
+            relativePath = "\(model.id.rawValue)/\(model.revision)"
         }
         return (
             relativePath,

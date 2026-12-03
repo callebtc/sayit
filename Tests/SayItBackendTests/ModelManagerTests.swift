@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import SayItCore
+import Synchronization
 import Testing
 @testable import SayItBackend
 
@@ -422,9 +423,6 @@ struct ModelManagerTests {
             download.lexicon,
             download.modelWeights
         ])
-        let session = scriptedModelSession { try script.respond(to: $0) }
-        defer { session.invalidateAndCancel() }
-        let manager = download.manager(in: fixture.directories, session: session)
         let modelID = download.model.id
         let staging = fixture.directories.downloads.appending(
             path: "kokoro-revision.partial"
@@ -438,7 +436,33 @@ struct ModelManagerTests {
         let stagedKittenConfig = staging.appending(
             path: "__dependencies/kitten-tts-g2p/us_bart_config.json"
         )
+        let stagedLexicon = staging.appending(path: "__dependencies/lexicon/en.tsv")
+        let resume = stagedLexicon.appendingPathExtension("resume")
+        let partialDownload = stagedLexicon.appendingPathExtension("download")
         let weightsPath = "weights/model.safetensors"
+        try FileManager.default.createDirectory(
+            at: stagedLexicon.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try Data("not resume data".utf8).write(to: resume)
+        try Data([0]).write(to: partialDownload)
+        let session = scriptedModelSession { request in
+            // A task built from invalid resume data can reach the URL protocol
+            // without a Hub URL. Reject it without consuming the fresh response.
+            guard request.url?.host == "huggingface.co" else {
+                throw URLError(.badURL)
+            }
+            if request.url?.path == download.lexicon.path {
+                #expect(!FileManager.default.fileExists(atPath: resume.path))
+                // The failed clean response may leave its own .download for retry.
+                if FileManager.default.fileExists(atPath: partialDownload.path) {
+                    #expect(try Data(contentsOf: partialDownload) != Data([0]))
+                }
+            }
+            return try script.respond(to: request)
+        }
+        defer { session.invalidateAndCancel() }
+        let manager = download.manager(in: fixture.directories, session: session)
 
         let firstAttempt = ProgressRecorder()
         await #expect(throws: ModelManagerError.invalidResponse) {
@@ -503,7 +527,7 @@ struct ModelManagerTests {
     }
 
     @Test("Dependency repair retains a published dependency when a later transfer fails")
-    func dependencyRepairRetriesPublishedDependencies() async throws {
+    func dependencyRepairReusesPublishedDependencies() async throws {
         let fixture = try TemporaryBackendFixture(prefix: "SayItModelTests")
         defer { fixture.remove() }
         let download = ManagedDependencyDownloads()
@@ -1050,8 +1074,8 @@ private struct ManagedDependencyDownloads {
     }
 }
 
-private final class ModelTransferScript: @unchecked Sendable {
-    struct Response {
+private final class ModelTransferScript: Sendable {
+    struct Response: Sendable {
         let path: String
         let data: Data
         var status = 200
@@ -1066,18 +1090,17 @@ private final class ModelTransferScript: @unchecked Sendable {
         }
     }
 
-    private let lock = NSLock()
-    private var remaining: ArraySlice<Response>
+    private let remaining: Mutex<ArraySlice<Response>>
 
     init(_ responses: [Response]) {
-        remaining = responses[...]
+        remaining = Mutex(responses[...])
     }
 
-    var isComplete: Bool { lock.withLock { remaining.isEmpty } }
+    var isComplete: Bool { remaining.withLock { $0.isEmpty } }
 
     func respond(to request: URLRequest) throws -> (HTTPURLResponse, Data) {
         let url = try #require(request.url)
-        let next = try #require(lock.withLock { remaining.popFirst() })
+        let next = try #require(remaining.withLock { $0.popFirst() })
         try #require(url.absoluteString == "https://huggingface.co\(next.path)")
         #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer test-token")
         let response = try #require(HTTPURLResponse(
