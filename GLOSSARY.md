@@ -37,3 +37,13 @@ retry, and idle unload).
 **Speech-model port**: the seam at which a loaded speech-model session
 generates samples, fits text, and quiesces (live MLX adapter in production,
 scripted adapter in tests).
+
+# Model installation
+
+## Language
+
+**Staged file**: a model or dependency file held in a partial directory before
+publication.
+
+**Managed dependency**: a companion download listed in the bundled catalog and
+stored in the shared model cache.

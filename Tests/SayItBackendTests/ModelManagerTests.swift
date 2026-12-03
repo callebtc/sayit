@@ -409,6 +409,175 @@ struct ModelManagerTests {
         #expect(await manager.installedModelIDs() == [model.id])
     }
 
+    @Test("Fresh install keeps dependencies staged until the model validates")
+    func freshInstallRetriesStagedDependencies() async throws {
+        let fixture = try TemporaryBackendFixture(prefix: "SayItModelTests")
+        defer { fixture.remove() }
+        let download = ManagedDependencyDownloads()
+        let script = ModelTransferScript([
+            download.modelConfig,
+            download.modelWeights,
+            download.kittenConfig,
+            download.lexicon.unavailable,
+            download.lexicon,
+            download.modelWeights
+        ])
+        let session = scriptedModelSession { try script.respond(to: $0) }
+        defer { session.invalidateAndCancel() }
+        let manager = download.manager(in: fixture.directories, session: session)
+        let modelID = download.model.id
+        let staging = fixture.directories.downloads.appending(
+            path: "kokoro-revision.partial"
+        )
+        let modelDirectory = fixture.directories.models.appending(
+            path: "kokoro/revision"
+        )
+        let cache = fixture.directories.hubCache.appending(path: "mlx-audio")
+        let kittenCache = cache.appending(path: "kitten-g2p")
+        let lexiconCache = cache.appending(path: "lexicon")
+        let stagedKittenConfig = staging.appending(
+            path: "__dependencies/kitten-tts-g2p/us_bart_config.json"
+        )
+        let weightsPath = "weights/model.safetensors"
+
+        let firstAttempt = ProgressRecorder()
+        await #expect(throws: ModelManagerError.invalidResponse) {
+            try await manager.install(modelID) { value in
+                await firstAttempt.append(value)
+            }
+        }
+        let failed = await firstAttempt.values
+        #expect(failed.first?.completedBytes == 0)
+        #expect(failed.contains { $0.completedBytes == download.modelConfig.byteCount })
+        #expect(failed.allSatisfy {
+            $0.state == .downloading && $0.totalBytes == download.totalBytes
+        })
+        #expect(try Data(contentsOf: stagedKittenConfig) == download.kittenConfig.data)
+        #expect(!FileManager.default.fileExists(atPath: kittenCache.path))
+        #expect(!FileManager.default.fileExists(atPath: modelDirectory.path))
+
+        // A same-size corrupt file survives the staging reuse check and fails full validation.
+        try Data([4, 3, 2, 1]).write(to: staging.appending(path: weightsPath))
+        let secondAttempt = ProgressRecorder()
+        await #expect(throws: ModelManagerError.checksumMismatch(path: weightsPath)) {
+            try await manager.install(modelID) { value in
+                await secondAttempt.append(value)
+            }
+        }
+        let rejected = await secondAttempt.values
+        #expect(rejected.first?.state == .downloading)
+        #expect(
+            rejected.first?.completedBytes == download.totalBytes - download.lexicon.byteCount
+        )
+        #expect(rejected.last?.state == .verifying)
+        #expect(rejected.last?.completedBytes == download.totalBytes)
+        #expect(!FileManager.default.fileExists(atPath: kittenCache.path))
+        #expect(!FileManager.default.fileExists(atPath: lexiconCache.path))
+        #expect(!FileManager.default.fileExists(atPath: modelDirectory.path))
+
+        let retry = ProgressRecorder()
+        try await manager.install(modelID) { value in
+            await retry.append(value)
+        }
+
+        #expect(script.isComplete)
+        let finished = await retry.values
+        #expect(
+            finished.first?.completedBytes == download.totalBytes - download.modelWeights.byteCount
+        )
+        #expect(finished.suffix(2).map(\.state) == [.verifying, .installed])
+        #expect(finished.suffix(2).allSatisfy { $0.completedBytes == download.totalBytes })
+        #expect(finished.allSatisfy { $0.totalBytes == download.totalBytes })
+        #expect(
+            try Data(contentsOf: kittenCache.appending(path: "config.json"))
+                == download.kittenConfig.data
+        )
+        #expect(try Data(contentsOf: lexiconCache.appending(path: "en.tsv")) == download.lexicon.data)
+        #expect(
+            try Data(contentsOf: modelDirectory.appending(path: weightsPath))
+                == download.modelWeights.data
+        )
+        #expect(await manager.installedURL(for: modelID) == nil)
+        try await manager.markDependenciesVerified(modelID)
+        #expect(await manager.installedModelIDs() == [modelID])
+    }
+
+    @Test("Dependency repair retains a published dependency when a later transfer fails")
+    func dependencyRepairRetriesPublishedDependencies() async throws {
+        let fixture = try TemporaryBackendFixture(prefix: "SayItModelTests")
+        defer { fixture.remove() }
+        let download = ManagedDependencyDownloads()
+        let script = ModelTransferScript([
+            download.kittenConfig,
+            download.lexicon.unavailable,
+            download.lexicon
+        ])
+        let session = scriptedModelSession { try script.respond(to: $0) }
+        defer { session.invalidateAndCancel() }
+        let manager = download.manager(in: fixture.directories, session: session)
+        let model = download.model
+        let modelDirectory = fixture.directories.models.appending(
+            path: "kokoro/revision"
+        )
+        let config = modelDirectory.appending(path: "config.json")
+        let weights = modelDirectory.appending(path: "weights/model.safetensors")
+        let metadata = modelDirectory.appending(path: "installation.json")
+        try FileManager.default.createDirectory(
+            at: weights.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try download.modelConfig.data.write(to: config)
+        try download.modelWeights.data.write(to: weights)
+        let installation = try JSONEncoder.sayIt.encode(ModelInstallation(
+            modelID: model.id,
+            revision: model.revision,
+            installedBytes: model.downloadByteCount,
+            verifiedAt: .distantPast,
+            dependenciesVerifiedAt: .distantPast,
+            relativePath: "kokoro/revision"
+        ))
+        try installation.write(to: metadata)
+        let cache = fixture.directories.hubCache.appending(path: "mlx-audio")
+        let kittenConfig = cache.appending(path: "kitten-g2p/config.json")
+
+        let firstAttempt = ProgressRecorder()
+        await #expect(throws: ModelManagerError.invalidResponse) {
+            try await manager.install(model.id) { value in
+                await firstAttempt.append(value)
+            }
+        }
+        let failed = await firstAttempt.values
+        #expect(failed.first?.completedBytes == 0)
+        #expect(failed.allSatisfy {
+            $0.state == .downloading && $0.totalBytes == download.dependencyBytes
+        })
+        #expect(try Data(contentsOf: kittenConfig) == download.kittenConfig.data)
+        #expect(!FileManager.default.fileExists(atPath: cache.appending(path: "lexicon").path))
+        #expect(try Data(contentsOf: metadata) == installation)
+
+        let retry = ProgressRecorder()
+        try await manager.install(model.id) { value in
+            await retry.append(value)
+        }
+
+        #expect(script.isComplete)
+        let finished = await retry.values
+        #expect(finished.first?.state == .downloading)
+        #expect(finished.first?.completedBytes == download.kittenConfig.byteCount)
+        #expect(finished.dropLast().allSatisfy { $0.state == .downloading })
+        #expect(finished.last?.state == .installed)
+        #expect(finished.last?.completedBytes == download.dependencyBytes)
+        #expect(finished.allSatisfy { $0.totalBytes == download.dependencyBytes })
+        #expect(try Data(contentsOf: kittenConfig) == download.kittenConfig.data)
+        #expect(
+            try Data(contentsOf: cache.appending(path: "lexicon/en.tsv")) == download.lexicon.data
+        )
+        #expect(try Data(contentsOf: config) == download.modelConfig.data)
+        #expect(try Data(contentsOf: weights) == download.modelWeights.data)
+        #expect(try Data(contentsOf: metadata) == installation)
+        #expect(await manager.installedModelIDs().isEmpty)
+    }
+
     @Test("Local imports persist custom descriptors and can be replaced")
     func localImportAndCustomModelPersistence() async throws {
         let fixture = try TemporaryBackendFixture(prefix: "SayItModelTests")
@@ -553,7 +722,7 @@ struct ModelManagerTests {
             revision: "abcdef0123456789",
             files: []
         )
-        let session = manifestSession { request in
+        let session = scriptedModelSession { request in
             let url = try #require(request.url)
             let body = try JSONSerialization.data(
                 withJSONObject: [
@@ -810,7 +979,7 @@ private func sha256(_ data: Data) -> String {
 }
 
 private func failingManifestSession() -> URLSession {
-    manifestSession { request in
+    scriptedModelSession { request in
         let url = try #require(request.url)
         return (
             HTTPURLResponse(
@@ -824,16 +993,113 @@ private func failingManifestSession() -> URLSession {
     }
 }
 
-private func manifestSession(
+private struct ManagedDependencyDownloads {
+    let modelConfig = ModelTransferScript.Response(
+        path: "/owner/model/resolve/revision/config.json",
+        data: Data(#"{"model_type":"kokoro"}"#.utf8)
+    )
+    let modelWeights = ModelTransferScript.Response(
+        path: "/owner/model/resolve/revision/weights/model.safetensors",
+        data: Data([1, 2, 3, 4])
+    )
+    let kittenConfig = ModelTransferScript.Response(
+        path: "/owner/kitten-g2p/resolve/kitten-revision/us_bart_config.json",
+        data: Data(#"{"dependency":true}"#.utf8)
+    )
+    let lexicon = ModelTransferScript.Response(
+        path: "/owner/lexicon/resolve/lexicon-revision/en.tsv",
+        data: Data("apple\tæpəl\n".utf8)
+    )
+
+    var model: ModelDescriptor {
+        makeModel(id: "kokoro", modelType: "kokoro", files: [
+            modelConfig.descriptor(path: "config.json"),
+            modelWeights.descriptor(path: "weights/model.safetensors")
+        ])
+    }
+
+    var dependencyBytes: Int64 { kittenConfig.byteCount + lexicon.byteCount }
+    var totalBytes: Int64 { modelConfig.byteCount + modelWeights.byteCount + dependencyBytes }
+
+    func manager(in directories: AppDirectories, session: URLSession) -> ModelManager {
+        let dependencies = [
+            ModelDependencyDescriptor(
+                id: "kitten-tts-g2p",
+                modelTypes: ["kokoro"],
+                repository: "owner/kitten-g2p",
+                revision: "kitten-revision",
+                targetSubdirectory: "kitten-g2p",
+                files: [kittenConfig.descriptor(path: "us_bart_config.json")]
+            ),
+            ModelDependencyDescriptor(
+                id: "lexicon",
+                modelTypes: ["kokoro"],
+                repository: "owner/lexicon",
+                revision: "lexicon-revision",
+                targetSubdirectory: "lexicon",
+                files: [lexicon.descriptor(path: "en.tsv")]
+            )
+        ]
+        return ModelManager(
+            catalog: makeCatalog(models: [model], dependencies: dependencies),
+            directories: directories,
+            activeModelID: ModelID("active"),
+            session: session,
+            tokenProvider: { "test-token" }
+        )
+    }
+}
+
+private final class ModelTransferScript: @unchecked Sendable {
+    struct Response {
+        let path: String
+        let data: Data
+        var status = 200
+
+        var byteCount: Int64 { Int64(data.count) }
+        var unavailable: Self {
+            Self(path: path, data: Data("Service unavailable".utf8), status: 503)
+        }
+
+        func descriptor(path: String) -> ModelFileDescriptor {
+            ModelFileDescriptor(path: path, byteCount: byteCount, sha256: sha256(data))
+        }
+    }
+
+    private let lock = NSLock()
+    private var remaining: ArraySlice<Response>
+
+    init(_ responses: [Response]) {
+        remaining = responses[...]
+    }
+
+    var isComplete: Bool { lock.withLock { remaining.isEmpty } }
+
+    func respond(to request: URLRequest) throws -> (HTTPURLResponse, Data) {
+        let url = try #require(request.url)
+        let next = try #require(lock.withLock { remaining.popFirst() })
+        try #require(url.absoluteString == "https://huggingface.co\(next.path)")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer test-token")
+        let response = try #require(HTTPURLResponse(
+            url: url,
+            statusCode: next.status,
+            httpVersion: "HTTP/1.1",
+            headerFields: ["Content-Length": "\(next.data.count)"]
+        ))
+        return (response, next.data)
+    }
+}
+
+private func scriptedModelSession(
     handler: @escaping @Sendable (URLRequest) throws -> (HTTPURLResponse, Data)
 ) -> URLSession {
-    ManifestStubURLProtocol.setHandler(handler)
+    ScriptedModelURLProtocol.setHandler(handler)
     let configuration = URLSessionConfiguration.ephemeral
-    configuration.protocolClasses = [ManifestStubURLProtocol.self]
+    configuration.protocolClasses = [ScriptedModelURLProtocol.self]
     return URLSession(configuration: configuration)
 }
 
-private final class ManifestStubURLProtocol: URLProtocol, @unchecked Sendable {
+private final class ScriptedModelURLProtocol: URLProtocol, @unchecked Sendable {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var handler:
         (@Sendable (URLRequest) throws -> (HTTPURLResponse, Data))?
