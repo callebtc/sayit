@@ -22,11 +22,17 @@ actor SynthesisActor: BackendSpeechSynthesizing {
     private static let dramaFastStartFirstChunkThreshold = 95
     private static let qwenFastStartFirstChunkTarget = 60
     private static let qwenFastStartFirstChunkThreshold = 95
-    // MLX Audio caps Orpheus at 1,200 audio tokens, roughly 15 seconds.
+    // MLX Audio caps Orpheus and Vyvo (SNAC) at 1,200 audio tokens, roughly 15 seconds.
     // Short inputs let each request reach EOS instead of truncating mid-block.
     static let orpheusChunker = TextChunker(
         targetCharacterCount: 90,
         hardCharacterLimit: 120
+    )
+    // Irodori caps each DiT pass at 30 s and silently truncates past 256 text
+    // tokens; keep chunks small enough for Japanese and CJK text density too.
+    static let irodoriChunker = TextChunker(
+        targetCharacterCount: 140,
+        hardCharacterLimit: 200
     )
     // Ming 3.0 Tiny caps at 250 decode steps (~20 s) and Ming 3.0 0.5B caps
     // combined prompt + patch positions at 512. Keep chunks bounded so long
@@ -35,6 +41,29 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         targetCharacterCount: 160,
         hardCharacterLimit: 240
     )
+    // Echo (~29.7 s / 768 bytes), Chatterbox (~30.7 s at 768 tokens without
+    // prompt tokens), Breeze (60 s across CJK/English), and IndexTTS
+    // (maxTextTokens / maxMelTokens) silently truncate or drift on longer blocks.
+    static let shortUtteranceChunker = TextChunker(
+        targetCharacterCount: 220,
+        hardCharacterLimit: 300
+    )
+    // ZONOS3-Mini (2,000 frames without LACI rollback) and Higgs Audio v3
+    // (2,048 frames ≈ 82 s across English/Chinese) stay reliable within ~20-30 s.
+    static let zonos3Chunker = TextChunker(
+        targetCharacterCount: 300,
+        hardCharacterLimit: 450
+    )
+    // Marvis/CSM (750 frames = 60 s) and VibeVoice Realtime (512 frames = 68 s)
+    // handle standard blocks cleanly but truncate when users raise block size.
+    static let oneMinuteChunker = TextChunker(
+        targetCharacterCount: 450,
+        hardCharacterLimit: 650
+    )
+    // ZONOS3's speaking_rate condition maps 1.5x (22.79 UTF-8 bytes/s) into
+    // tail bucket 27/30, which destabilizes decoding and triggers early EOA.
+    // 1.25x (bucket 23/30) stays reliably aligned across voices.
+    static let zonos3MaximumSpeed: Float = 1.25
     private static let operationGate = SynthesisOperationGate()
     // Read once, before any model narrows it, so other models get it back.
     private static let defaultMLXCacheLimit = Memory.cacheLimit
@@ -696,11 +725,11 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         let modelTypeLower = request.model.modelType.lowercased()
         let activeChunker: TextChunker
         let separatesParagraphs: Bool
-        if ["orpheus", "orpheus_tts"].contains(modelTypeLower) {
-            activeChunker = Self.orpheusChunker
-            separatesParagraphs = true
-        } else if ["ming_dense", "dense", "ming_tiny", "lingv3_tts"].contains(modelTypeLower) {
-            activeChunker = Self.mingChunker
+        if let ceiling = Self.modelChunkCeiling(forModelType: modelTypeLower) {
+            activeChunker = Self.boundedChunker(
+                chunker,
+                ceiling: ceiling
+            )
             separatesParagraphs = true
         } else {
             activeChunker = chunker
@@ -1396,6 +1425,50 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         }
     }
 
+    static func modelChunkCeiling(forModelType modelType: String) -> TextChunker? {
+        switch modelType.lowercased() {
+        case "orpheus", "orpheus_tts", "llama_tts", "llama3_tts", "llama3", "llama",
+             "qwen3", "qwen":
+            orpheusChunker
+        case "irodori_tts", "irodori":
+            irodoriChunker
+        case "ming_dense", "dense", "ming_tiny", "lingv3_tts":
+            mingChunker
+        case "chatterbox", "chatterbox_tts", "chatterbox_turbo",
+             "echo_tts", "echo",
+             "breeze_tts", "breeze",
+             "indextts", "index_tts":
+            shortUtteranceChunker
+        case "zonos3", "zonos3_mini",
+             "higgs_audio_v3", "higgs_multimodal_qwen3":
+            zonos3Chunker
+        case "csm", "sesame", "vibevoice_streaming":
+            oneMinuteChunker
+        default:
+            nil
+        }
+    }
+
+    static func boundedChunker(
+        _ configured: TextChunker,
+        ceiling: TextChunker
+    ) -> TextChunker {
+        TextChunker(
+            targetCharacterCount: min(
+                configured.targetCharacterCount,
+                ceiling.targetCharacterCount
+            ),
+            hardCharacterLimit: min(
+                configured.hardCharacterLimit,
+                ceiling.hardCharacterLimit
+            )
+        )
+    }
+
+    static func resolvedZonos3Speed(for pace: SpeakingPace) -> Float {
+        min(Float(pace.rawValue), zonos3MaximumSpeed)
+    }
+
     private func zonos3Options(
         speed: Float,
         tuning: VoiceSynthesisTuning?
@@ -2021,7 +2094,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
             guard loadedModel is Zonos3Model else {
                 throw SynthesisError.speakingPaceUnavailable
             }
-            zonos3Speed = Float(pace.rawValue)
+            zonos3Speed = Self.resolvedZonos3Speed(for: pace)
         default:
             break
         }
