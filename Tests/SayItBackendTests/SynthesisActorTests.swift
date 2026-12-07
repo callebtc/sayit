@@ -218,6 +218,95 @@ struct SynthesisActorTests {
         #expect(SynthesisActor.normalizedMingLanguage("   ") == nil)
     }
 
+    @Test("ZONOS3 bounds oversized text blocks and clamps unstable fast speaking pace")
+    func zonos3ChunkingAndSpeakingPaceClamp() {
+        let oversizedConfigured = TextChunker(
+            targetCharacterCount: 1_714,
+            hardCharacterLimit: 2_064
+        )
+        let boundedLarge = SynthesisActor.boundedChunker(
+            oversizedConfigured,
+            ceiling: SynthesisActor.zonos3Chunker
+        )
+        #expect(boundedLarge.targetCharacterCount == 300)
+        #expect(boundedLarge.hardCharacterLimit == 450)
+
+        let compactConfigured = TextChunker(
+            targetCharacterCount: 150,
+            hardCharacterLimit: 1_000
+        )
+        let boundedCompact = SynthesisActor.boundedChunker(
+            compactConfigured,
+            ceiling: SynthesisActor.zonos3Chunker
+        )
+        #expect(boundedCompact.targetCharacterCount == 150)
+        #expect(boundedCompact.hardCharacterLimit == 450)
+
+        let longText = """
+        \(Array(repeating: "This long paragraph stays well inside ZONOS3's reliable utterance window.", count: 10).joined(separator: " "))
+
+        \(Array(repeating: "The second paragraph starts on a fresh chunk without merging across paragraph breaks.", count: 8).joined(separator: " "))
+        """
+        let chunks = boundedLarge.chunks(
+            for: longText,
+            separatesParagraphs: true
+        )
+        #expect(chunks.count >= 4)
+        #expect(chunks.allSatisfy { $0.text.count <= 450 })
+        #expect(chunks.contains { $0.startsParagraph && $0.text.hasPrefix("The second paragraph") })
+        #expect(
+            chunks.flatMap { $0.text.split(whereSeparator: \.isWhitespace) }
+                == longText.split(whereSeparator: \.isWhitespace)
+        )
+
+        #expect(SynthesisActor.resolvedZonos3Speed(for: .slower) == 0.75)
+        #expect(SynthesisActor.resolvedZonos3Speed(for: .slow) == 0.9)
+        #expect(SynthesisActor.resolvedZonos3Speed(for: .natural) == 1.0)
+        #expect(SynthesisActor.resolvedZonos3Speed(for: .brisk) == 1.1)
+        #expect(SynthesisActor.resolvedZonos3Speed(for: .fast) == 1.25)
+        #expect(SynthesisActor.resolvedZonos3Speed(for: .faster) == 1.25)
+    }
+
+    @Test("Model chunk ceilings bound every token-capped architecture against oversized blocks")
+    func modelChunkCeilingsCoverTokenCappedArchitectures() throws {
+        let oversized = TextChunker(
+            targetCharacterCount: 1_714,
+            hardCharacterLimit: 2_064
+        )
+        let expected: [(String, Int, Int)] = [
+            ("orpheus", 90, 120),
+            ("llama_tts", 90, 120),
+            ("qwen3", 90, 120),
+            ("irodori_tts", 140, 200),
+            ("ming_dense", 160, 240),
+            ("ming_tiny", 160, 240),
+            ("chatterbox", 220, 300),
+            ("chatterbox_turbo", 220, 300),
+            ("echo_tts", 220, 300),
+            ("breeze_tts", 220, 300),
+            ("indextts", 220, 300),
+            ("zonos3", 300, 450),
+            ("higgs_audio_v3", 300, 450),
+            ("csm", 450, 650),
+            ("vibevoice_streaming", 450, 650)
+        ]
+        for (modelType, target, hard) in expected {
+            let ceiling = try #require(
+                SynthesisActor.modelChunkCeiling(forModelType: modelType),
+                "Missing chunk ceiling for \(modelType)"
+            )
+            let bounded = SynthesisActor.boundedChunker(oversized, ceiling: ceiling)
+            #expect(bounded.targetCharacterCount == target, "Target mismatch for \(modelType)")
+            #expect(bounded.hardCharacterLimit == hard, "Hard limit mismatch for \(modelType)")
+        }
+        for unbounded in ["kokoro", "qwen3_tts", "pocket_tts", "phonon", "voxtral_tts", "voxcpm2"] {
+            #expect(
+                SynthesisActor.modelChunkCeiling(forModelType: unbounded) == nil,
+                "Unexpected ceiling for \(unbounded)"
+            )
+        }
+    }
+
     @Test("Pre-cancelled synthesis or voice-sample caller does not preempt active operation")
     func preCancelledCallerDoesNotPreemptActiveOperation() async throws {
         let gate = SynthesisActorCancellationGate()
