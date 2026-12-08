@@ -1,5 +1,15 @@
 import Foundation
 
+public struct ModelAttribution: Equatable, Sendable {
+    public let label: String
+    public let url: URL
+
+    public init(label: String, url: URL) {
+        self.label = label
+        self.url = url
+    }
+}
+
 public struct ModelDescriptor: Codable, Identifiable, Equatable, Sendable {
     public let id: ModelID
     public let displayName: String
@@ -93,6 +103,17 @@ public struct ModelDescriptor: Codable, Identifiable, Equatable, Sendable {
             true
         default:
             false
+        }
+    }
+
+    public var voiceAttribution: ModelAttribution? {
+        switch modelType.lowercased() {
+        case "underdog_woof":
+            URL(string: "https://underdog.ai").map {
+                ModelAttribution(label: "Voice by Underdog Woof", url: $0)
+            }
+        default:
+            nil
         }
     }
 

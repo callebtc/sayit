@@ -3480,12 +3480,12 @@ private actor DeterministicSynthesizer: BackendSpeechSynthesizing {
         referenceTranscripts.append(reference?.transcript)
         if let reference { referenceKinds.append(reference.kind) }
         sampleTunings.append(tuning)
+        let samples: [Float] = (0..<2_400).map { frame in
+            let angle = 2.0 * Double.pi * 220.0 * Double(frame) / 24_000.0
+            return Float(sin(angle) * 0.1)
+        }
         return GeneratedVoiceSample(
-            samples: (0..<2_400).map { frame in
-                Float(
-                    sin(2 * .pi * 220 * Double(frame) / 24_000) * 0.1
-                )
-            },
+            samples: samples,
             sampleRate: 24_000
         )
     }

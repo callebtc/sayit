@@ -4377,6 +4377,70 @@
         "speed": "medium-slow",
         "note": "Boson AI's 4B expressive conversational TTS supporting 100+ languages, inline emotion tags, and reference cloning (non-commercial)."
       }
+    },
+    {
+      "id": "underdog-woof",
+      "displayName": "Underdog Woof",
+      "family": "Underdog Woof",
+      "repository": "LoyalAI/Underdog-Woof",
+      "revision": "be702960539777fc3f698e54335276a8391b00f9",
+      "modelType": "underdog_woof",
+      "parameterCount": "38M",
+      "quantization": "INT8",
+      "languages": [
+        "en"
+      ],
+      "voices": [
+        "Juno",
+        "Mira"
+      ],
+      "defaultVoice": "Juno",
+      "defaultLanguage": "en",
+      "capabilities": {
+        "presetVoices": true,
+        "voiceDescription": false,
+        "voiceCloning": false,
+        "streaming": false,
+        "longForm": true,
+        "languageSelection": false,
+        "requiresReferenceAudio": false
+      },
+      "playbackMode": "progressive",
+      "files": [
+        {
+          "path": "woof_int8.npz",
+          "byteCount": 40595426,
+          "sha256": "d895fbbe84b8f4f461e3e94ab48b1164353b1988ce8d365f5aa8263d0de1203e"
+        },
+        {
+          "path": "LICENSE",
+          "byteCount": 7612,
+          "sha256": "784c4a353d15f370ff387f74bde64f50a2041df9c6f2338c3d8a2f781b944de5"
+        },
+        {
+          "path": "NOTICE",
+          "byteCount": 919,
+          "sha256": "0849de251c109869d24f8a0b520260afa10594334ae3d0c06b75e68be1e2c623"
+        }
+      ],
+      "estimatedDiskBytes": 40603957,
+      "estimatedPeakMemoryBytes": 1500000000,
+      "hardwareTier": "base",
+      "license": {
+        "identifier": "Underdog Non-Commercial 1.0",
+        "url": "https://huggingface.co/LoyalAI/Underdog-Woof/blob/be702960539777fc3f698e54335276a8391b00f9/LICENSE",
+        "commercialUseAllowed": false,
+        "requiresAcceptance": true
+      },
+      "stability": "experimental",
+      "testedMLXAudioVersion": "cd0a5a5",
+      "testedDate": "2026-11-30",
+      "experience": {
+        "recommendationRank": 30,
+        "size": "small",
+        "speed": "fast",
+        "note": "Voice by Underdog Woof (underdog.ai). Experimental 38M English model with two preset voices, Juno and Mira, and sentence-at-a-time playback. Non-commercial use only."
+      }
     }
   ]
 }

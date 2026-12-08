@@ -33,7 +33,8 @@ enum SupportedModelTypes {
         ["vibevoice_streaming"],
         ["vibevoice"],
         ["voxtral_tts"],
-        ["higgs_audio_v3", "higgs_multimodal_qwen3"]
+        ["higgs_audio_v3", "higgs_multimodal_qwen3"],
+        ["underdog_woof"]
     ]
 
     static let all = Set(aliases.flatMap { $0 })

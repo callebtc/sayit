@@ -37,6 +37,10 @@ struct ModelRowView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let attribution = model.voiceAttribution {
+                    Link(attribution.label, destination: attribution.url)
+                        .font(.caption)
+                }
                 HStack {
                     Text(
                         state.downloadByteCount(for: model),
