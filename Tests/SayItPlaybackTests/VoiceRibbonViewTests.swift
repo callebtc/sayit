@@ -5,52 +5,96 @@ import Testing
 
 @Suite("Voice ribbon waveform stability")
 struct VoiceRibbonViewTests {
-    @Test("Backend amplitude bucketing never drops bucket count when crossing capacity")
-    func backendBucketsStayMonotonic() {
-        let count = SayItBackend.PlaybackController.displayAmplitudeBucketCount
-        let atCapacity = Array(repeating: Float(0.5), count: count)
-        let justAboveCapacity = Array(repeating: Float(0.5), count: count + 1)
-        let doubleCapacity = Array(repeating: Float(0.5), count: count * 2 + 7)
+    typealias Backend = SayItBackend.PlaybackController
 
-        let bucketsAtCapacity = SayItBackend.PlaybackController.displayAmplitudeBuckets(
-            from: atCapacity,
-            count: count
-        )
-        let bucketsJustAbove = SayItBackend.PlaybackController.displayAmplitudeBuckets(
-            from: justAboveCapacity,
-            count: count
-        )
-        let bucketsDouble = SayItBackend.PlaybackController.displayAmplitudeBuckets(
-            from: doubleCapacity,
-            count: count
-        )
+    @Test("Backend buckets cover fixed time spans and stay within capacity")
+    func backendBucketsUseFixedDurations() {
+        let capacity = Backend.displayAmplitudeBucketCount
+        for windowCount in [1, capacity, capacity + 1, capacity * 2 + 7, 4_095] {
+            let display = Backend.displayAmplitudeBuckets(
+                from: Array(repeating: Float(0.5), count: windowCount),
+                windowDuration: 0.05,
+                maximumCount: capacity
+            )
+            #expect(display.amplitudes.count <= capacity)
+            #expect(display.amplitudes.allSatisfy { abs($0 - 0.5) < 0.0001 })
+            // Power-of-two grouping: each bucket spans 0.05 s * 2^k.
+            let group = (display.bucketDuration / 0.05).rounded()
+            #expect(group >= 1 && Int(group).nonzeroBitCount == 1)
+            #expect(Double(display.amplitudes.count) * display.bucketDuration
+                >= Double(windowCount) * 0.05 - 1e-9)
+        }
 
-        #expect(bucketsAtCapacity.count == count)
-        #expect(bucketsJustAbove.count == count)
-        #expect(bucketsDouble.count == count)
-        #expect(bucketsJustAbove.allSatisfy { abs($0 - 0.5) < 0.0001 })
-        #expect(bucketsDouble.allSatisfy { abs($0 - 0.5) < 0.0001 })
+        let short: [Float] = [0.1, 0.4, 0.9]
+        let preserved = Backend.displayAmplitudeBuckets(
+            from: short, windowDuration: 0.05, maximumCount: 10
+        )
+        #expect(preserved.amplitudes == short)
+        #expect(preserved.bucketDuration == 0.05)
+        let empty = Backend.displayAmplitudeBuckets(
+            from: [], windowDuration: 0.05, maximumCount: 10
+        )
+        #expect(empty.amplitudes.isEmpty)
+        #expect(empty.bucketDuration == 0)
     }
 
-    @Test("Backend amplitude bucketing preserves short inputs and energy distribution")
+    @Test("Backend buckets preserve energy and keep a partial trailing bucket")
     func backendBucketsPreserveEnergy() {
-        let short: [Float] = [0.1, 0.4, 0.9]
-        #expect(
-            SayItBackend.PlaybackController.displayAmplitudeBuckets(from: short, count: 10) == short
+        let windows = Array(repeating: Float(0.8), count: 8)
+            + Array(repeating: Float(0.2), count: 8)
+            + [Float(0.6)]
+        let display = Backend.displayAmplitudeBuckets(
+            from: windows, windowDuration: 0.05, maximumCount: 5
         )
-        #expect(
-            SayItBackend.PlaybackController.displayAmplitudeBuckets(from: [], count: 10).isEmpty
-        )
+        #expect(display.bucketDuration == 0.2)
+        #expect(display.amplitudes.count == 5)
+        #expect(abs(display.amplitudes[0] - 0.8) < 0.0001)
+        #expect(abs(display.amplitudes[1] - 0.8) < 0.0001)
+        #expect(abs(display.amplitudes[2] - 0.2) < 0.0001)
+        #expect(abs(display.amplitudes[3] - 0.2) < 0.0001)
+        #expect(abs(display.amplitudes[4] - 0.6) < 0.0001)
+    }
 
-        // First half loud (0.8), second half quiet (0.2), odd length across boundary.
-        let windows = Array(repeating: Float(0.8), count: 100)
-            + Array(repeating: Float(0.2), count: 100)
-        let buckets = SayItBackend.PlaybackController.displayAmplitudeBuckets(from: windows, count: 4)
-        #expect(buckets.count == 4)
-        #expect(abs(buckets[0] - 0.8) < 0.0001)
-        #expect(abs(buckets[1] - 0.8) < 0.0001)
-        #expect(abs(buckets[2] - 0.2) < 0.0001)
-        #expect(abs(buckets[3] - 0.2) < 0.0001)
+    @Test("Appending audio only changes the trailing backend bucket")
+    func backendBucketsAreStableWhileStreaming() {
+        let windows = Self.speechWindows(seconds: 120)
+        var previous: Backend.DisplayAmplitudes?
+        for count in stride(from: 10, through: windows.count, by: 3) {
+            let display = Backend.displayAmplitudeBuckets(
+                from: Array(windows.prefix(count)),
+                windowDuration: 0.05,
+                maximumCount: Backend.displayAmplitudeBucketCount
+            )
+            if let previous, previous.bucketDuration == display.bucketDuration {
+                // Every complete bucket is bit-identical to the previous update.
+                #expect(Array(display.amplitudes.prefix(previous.amplitudes.count - 1))
+                    == Array(previous.amplitudes.prefix(previous.amplitudes.count - 1)))
+            }
+            previous = display
+        }
+    }
+
+    @Test("Backend window compaction does not change display buckets")
+    func backendCompactionIsInvisible() {
+        let windows = Array(Self.speechWindows(seconds: 205).prefix(4_096))
+        var compacted: [Float] = []
+        for index in stride(from: 0, to: windows.count, by: 2) {
+            let first = windows[index], second = windows[index + 1]
+            compacted.append(sqrt((first * first + second * second) / 2))
+        }
+        let before = Backend.displayAmplitudeBuckets(
+            from: windows, windowDuration: 0.05,
+            maximumCount: Backend.displayAmplitudeBucketCount
+        )
+        let after = Backend.displayAmplitudeBuckets(
+            from: compacted, windowDuration: 0.1,
+            maximumCount: Backend.displayAmplitudeBucketCount
+        )
+        #expect(abs(before.bucketDuration - after.bucketDuration) < 1e-9)
+        #expect(before.amplitudes.count == after.amplitudes.count)
+        for (lhs, rhs) in zip(before.amplitudes, after.amplitudes) {
+            #expect(abs(lhs - rhs) < 0.0001)
+        }
     }
 
     @Test("Bar x-positions stay on a fixed grid independent of generated chunks")
@@ -90,14 +134,17 @@ struct VoiceRibbonViewTests {
 
         for generatedDuration in [5.0, 10.0, 18.0, 24.0, 30.0] {
             let prefixCount = Int(generatedDuration * Double(windowsPerSecond))
-            let amplitudes = SayItBackend.PlaybackController.displayAmplitudeBuckets(
+            let display = Backend.displayAmplitudeBuckets(
                 from: Array(fullWindows.prefix(prefixCount)),
-                count: SayItBackend.PlaybackController.displayAmplitudeBucketCount
+                windowDuration: 1.0 / Double(windowsPerSecond),
+                maximumCount: Backend.displayAmplitudeBucketCount
             )
+            let amplitudes = display.amplitudes
             let pulseValue = VoiceRibbonView.slotAmplitude(
                 slot: pulseSlot,
                 slotCount: slotCount,
                 amplitudes: amplitudes,
+                bucketDuration: display.bucketDuration,
                 actualGeneratedDuration: generatedDuration,
                 displayTotalDuration: totalDuration
             )
@@ -105,6 +152,7 @@ struct VoiceRibbonViewTests {
                 slot: quietSlot,
                 slotCount: slotCount,
                 amplitudes: amplitudes,
+                bucketDuration: display.bucketDuration,
                 actualGeneratedDuration: generatedDuration,
                 displayTotalDuration: totalDuration
             )
@@ -122,6 +170,7 @@ struct VoiceRibbonViewTests {
                             slot: pendingSlot,
                             slotCount: slotCount,
                             amplitudes: amplitudes,
+                            bucketDuration: display.bucketDuration,
                             actualGeneratedDuration: generatedDuration,
                             displayTotalDuration: totalDuration
                         ) == nil
@@ -191,5 +240,102 @@ struct VoiceRibbonViewTests {
             totalDuration: 30
         )
         #expect(clampedSeek == 15)
+    }
+
+    @Test("Revealed bars hold their value while speech streams in small chunks")
+    func revealedBarsHoldStillWhileStreaming() {
+        // Mirrors the reported case: 4:20 estimate, ~1 minute generated, audio
+        // arriving in 80-480 ms frames. Bars for audio that already existed used
+        // to wobble on most updates because buckets and scale were recomputed
+        // over the whole growing waveform.
+        let total = 260.0
+        let slots = VoiceRibbonView.slotCount
+        let windows = Self.speechWindows(seconds: total)
+        var random = SeededRandom(state: 9)
+        var generated = 50.0
+        var previousSamples: [Float?] = []
+        var previousGenerated = 0.0
+        var previousPeak = 0.0
+        var changedSettledBars = 0
+        var peakDecreases = 0
+        while generated < 60 {
+            generated += 0.08 + random.next() * 0.4
+            let display = Backend.displayAmplitudeBuckets(
+                from: Array(windows.prefix(Int(generated * 20))),
+                windowDuration: 0.05,
+                maximumCount: Backend.displayAmplitudeBucketCount
+            )
+            let samples: [Float?] = (0..<slots).map { slot in
+                VoiceRibbonView.slotAmplitude(
+                    slot: slot,
+                    slotCount: slots,
+                    amplitudes: display.amplitudes,
+                    bucketDuration: display.bucketDuration,
+                    actualGeneratedDuration: generated,
+                    displayTotalDuration: total
+                )
+            }
+            let peak = VoiceRibbonView.displayPeak(
+                slotCount: slots,
+                amplitudes: display.amplitudes,
+                bucketDuration: display.bucketDuration,
+                actualGeneratedDuration: generated,
+                displayTotalDuration: total
+            )
+            if !previousSamples.isEmpty {
+                let settledSlots = Int(previousGenerated / total * Double(slots)) - 1
+                for slot in 0..<max(settledSlots, 0)
+                where previousSamples[slot] != samples[slot] {
+                    changedSettledBars += 1
+                }
+                if peak < previousPeak { peakDecreases += 1 }
+            }
+            previousSamples = samples
+            previousGenerated = generated
+            previousPeak = peak
+        }
+        #expect(changedSettledBars == 0)
+        // The scale only rises when a newly completed bar is louder.
+        #expect(peakDecreases == 0)
+    }
+
+    @Test("Display peak ignores the still-generating frontier bar")
+    func displayPeakSkipsFrontier() {
+        // 10 s total, 96 slots: a loud burst only in the still-filling frontier.
+        let windows = Array(repeating: Float(0.1), count: 40) + [Float(0.9)]
+        let peak = VoiceRibbonView.displayPeak(
+            slotCount: 96,
+            amplitudes: windows,
+            bucketDuration: 0.05,
+            actualGeneratedDuration: 2.05,
+            displayTotalDuration: 10
+        )
+        #expect(abs(peak - 0.1) < 0.0001)
+    }
+
+    struct SeededRandom {
+        var state: UInt64
+        mutating func next() -> Double {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            return Double(state >> 11) / Double(UInt64(1) << 53)
+        }
+    }
+
+    /// Deterministic speech-like 50 ms RMS windows: syllables plus pauses.
+    static func speechWindows(seconds: Double) -> [Float] {
+        var random = SeededRandom(state: 42)
+        var windows: [Float] = []
+        var pause = 0
+        for index in 0..<Int(seconds * 20) {
+            if pause > 0 {
+                pause -= 1
+                windows.append(Float(0.005 + 0.01 * random.next()))
+                continue
+            }
+            if random.next() < 0.01 { pause = 4 + Int(random.next() * 10) }
+            let syllable = 0.5 + 0.5 * sin(Double(index) / 20 * 2 * .pi * 4.3 + random.next())
+            windows.append(Float(0.05 + 0.25 * syllable * (0.5 + random.next())))
+        }
+        return windows
     }
 }

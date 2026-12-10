@@ -10,6 +10,9 @@ public struct PlaybackSnapshot: Codable, Sendable {
     public let currentTitle: String
     public let modelID: String?
     public let amplitudes: [Float]
+    /// Audio duration each amplitude bucket covers; zero means the buckets
+    /// evenly span `generatedDuration` (older backends).
+    public let amplitudeBucketDuration: TimeInterval
     public let spokenText: String
     public let spokenChunks: [PlaybackTextChunk]
     public let includesContent: Bool
@@ -28,6 +31,7 @@ public struct PlaybackSnapshot: Codable, Sendable {
         currentTitle: String = "",
         modelID: String? = nil,
         amplitudes: [Float] = [],
+        amplitudeBucketDuration: TimeInterval = 0,
         spokenText: String = "",
         spokenChunks: [PlaybackTextChunk] = [],
         includesContent: Bool = true,
@@ -44,6 +48,7 @@ public struct PlaybackSnapshot: Codable, Sendable {
         self.currentTitle = currentTitle
         self.modelID = modelID
         self.amplitudes = amplitudes
+        self.amplitudeBucketDuration = amplitudeBucketDuration
         self.spokenText = spokenText
         self.spokenChunks = spokenChunks
         self.includesContent = includesContent
@@ -62,6 +67,7 @@ public struct PlaybackSnapshot: Codable, Sendable {
         case currentTitle
         case modelID
         case amplitudes
+        case amplitudeBucketDuration
         case spokenText
         case spokenChunks
         case includesContent
@@ -97,6 +103,10 @@ public struct PlaybackSnapshot: Codable, Sendable {
             [Float].self,
             forKey: .amplitudes
         )
+        amplitudeBucketDuration = try container.decodeIfPresent(
+            TimeInterval.self,
+            forKey: .amplitudeBucketDuration
+        ) ?? 0
         spokenText = try container.decode(String.self, forKey: .spokenText)
         spokenChunks = try container.decode(
             [PlaybackTextChunk].self,

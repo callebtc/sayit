@@ -9,7 +9,9 @@ struct VoiceRibbonView: View {
     @State private var smoothedElapsed: TimeInterval = 0
     @State private var smoothedGeneratedDuration: TimeInterval = 0
     @State private var smoothedTotalDuration: TimeInterval = 0
+    @State private var smoothedPeak: Double = 0
     let amplitudes: [Float]
+    var amplitudeBucketDuration: TimeInterval = 0
     let elapsed: TimeInterval
     let generatedDuration: TimeInterval
     let estimatedDuration: TimeInterval
@@ -29,6 +31,16 @@ struct VoiceRibbonView: View {
 
     private var isProcessing: Bool {
         generation < 0.999
+    }
+
+    private var peakTarget: Double {
+        Self.displayPeak(
+            slotCount: Self.barCount(forWidth: ribbonWidth),
+            amplitudes: amplitudes,
+            bucketDuration: amplitudeBucketDuration,
+            actualGeneratedDuration: generatedDuration,
+            displayTotalDuration: totalDuration
+        )
     }
 
     nonisolated static func shouldPauseTimeline(
@@ -86,6 +98,7 @@ struct VoiceRibbonView: View {
         slot: Int,
         slotCount: Int,
         amplitudes: [Float],
+        bucketDuration: TimeInterval = 0,
         actualGeneratedDuration: TimeInterval,
         displayTotalDuration: TimeInterval
     ) -> Float? {
@@ -108,7 +121,11 @@ struct VoiceRibbonView: View {
                 slotEndFraction * displayTotalDuration,
                 actualGeneratedDuration
             )
-            let scale = Double(amplitudes.count) / actualGeneratedDuration
+            // Fixed-duration buckets keep each slot reading the same audio as
+            // more streams in; zero falls back to buckets spanning the audio.
+            let scale = bucketDuration > 0
+                ? 1 / bucketDuration
+                : Double(amplitudes.count) / actualGeneratedDuration
             sampleStart = slotStartTime * scale
             sampleEnd = slotEndTime * scale
         } else {
@@ -118,6 +135,44 @@ struct VoiceRibbonView: View {
         }
 
         return rmsAmplitude(in: amplitudes, from: sampleStart, to: sampleEnd)
+    }
+
+    /// Reference level bar heights scale to: the loudest bar whose audio is
+    /// final. Bars that reach into the still-filling trailing bucket are skipped
+    /// (unless no bar is final yet), so the scale only rises, and only when a
+    /// newly completed bar is louder.
+    nonisolated static func displayPeak(
+        slotCount: Int,
+        amplitudes: [Float],
+        bucketDuration: TimeInterval,
+        actualGeneratedDuration: TimeInterval,
+        displayTotalDuration: TimeInterval
+    ) -> Double {
+        guard slotCount > 0, !amplitudes.isEmpty else { return 0 }
+        let mapsTime = actualGeneratedDuration > 0 && displayTotalDuration > 0
+        // Every bucket except the last is complete; the last may still grow.
+        let settledEnd = bucketDuration > 0
+            ? min(Double(amplitudes.count - 1) * bucketDuration, actualGeneratedDuration)
+            : actualGeneratedDuration
+        var completePeak: Float?
+        var partialPeak: Float = 0
+        for slot in 0..<slotCount {
+            guard let sample = slotAmplitude(
+                slot: slot,
+                slotCount: slotCount,
+                amplitudes: amplitudes,
+                bucketDuration: bucketDuration,
+                actualGeneratedDuration: actualGeneratedDuration,
+                displayTotalDuration: displayTotalDuration
+            ) else { break }
+            let slotEnd = Double(slot + 1) / Double(slotCount) * displayTotalDuration
+            if !mapsTime || slotEnd <= settledEnd + 1e-9 {
+                completePeak = max(completePeak ?? 0, sample)
+            } else {
+                partialPeak = max(partialPeak, sample)
+            }
+        }
+        return Double(completePeak ?? partialPeak)
     }
 
     private nonisolated static func rmsAmplitude(
@@ -182,8 +237,10 @@ struct VoiceRibbonView: View {
         ) { timeline in
             RibbonCanvas(
                 amplitudes: amplitudes,
+                amplitudeBucketDuration: amplitudeBucketDuration,
                 actualGeneratedDuration: generatedDuration,
                 smoothedElapsed: smoothedElapsed,
+                smoothedPeak: smoothedPeak,
                 smoothedGeneratedDuration: smoothedGeneratedDuration,
                 smoothedTotalDuration: smoothedTotalDuration,
                 phase: timeline.date.timeIntervalSinceReferenceDate
@@ -272,6 +329,21 @@ struct VoiceRibbonView: View {
                 }
             }
         }
+        .onChange(of: peakTarget) { _, target in
+            guard isPresented else { return }
+            guard target != smoothedPeak else { return }
+            if smoothedPeak <= 0 || target <= 0 {
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    smoothedPeak = target
+                }
+            } else {
+                withAnimation(.smooth(duration: 0.45)) {
+                    smoothedPeak = target
+                }
+            }
+        }
         .onChange(of: isPresented, initial: true) { _, presented in
             guard presented else { return }
             snapTimelineState()
@@ -300,27 +372,34 @@ struct VoiceRibbonView: View {
             smoothedElapsed = elapsed
             smoothedGeneratedDuration = generatedDuration
             smoothedTotalDuration = totalDuration
+            smoothedPeak = peakTarget
         }
     }
 }
 
 private struct RibbonCanvas: View, Animatable {
     var amplitudes: [Float]
+    var amplitudeBucketDuration: TimeInterval
     var actualGeneratedDuration: TimeInterval
     var smoothedElapsed: TimeInterval
+    var smoothedPeak: Double
     var smoothedGeneratedDuration: TimeInterval
     var smoothedTotalDuration: TimeInterval
     var phase: Double
 
-    nonisolated var animatableData: AnimatablePair<Double, AnimatablePair<Double, Double>> {
+    nonisolated var animatableData: AnimatablePair<
+        AnimatablePair<Double, Double>,
+        AnimatablePair<Double, Double>
+    > {
         get {
             AnimatablePair(
-                smoothedElapsed,
+                AnimatablePair(smoothedElapsed, smoothedPeak),
                 AnimatablePair(smoothedGeneratedDuration, smoothedTotalDuration)
             )
         }
         set {
-            smoothedElapsed = newValue.first
+            smoothedElapsed = newValue.first.first
+            smoothedPeak = newValue.first.second
             smoothedGeneratedDuration = newValue.second.first
             smoothedTotalDuration = newValue.second.second
         }
@@ -348,7 +427,10 @@ private struct RibbonCanvas: View, Animatable {
                 0
             }
 
-            let maximum = max(amplitudes.max() ?? 0, 0.0001)
+            let peak = smoothedPeak > 0
+                ? smoothedPeak
+                : Double(amplitudes.max() ?? 0)
+            let maximum = max(peak, 0.0001)
             let sweep = (phase / 1.6)
                 .truncatingRemainder(dividingBy: 1.4) - 0.2
 
@@ -370,6 +452,7 @@ private struct RibbonCanvas: View, Animatable {
                     slot: slot,
                     slotCount: count,
                     amplitudes: amplitudes,
+                    bucketDuration: amplitudeBucketDuration,
                     actualGeneratedDuration: actualGeneratedDuration,
                     displayTotalDuration: smoothedTotalDuration
                 )
@@ -384,7 +467,7 @@ private struct RibbonCanvas: View, Animatable {
                 }
 
                 if reveal >= 0.999, let sample = waveformSample {
-                    let normalized = Double(sample / maximum)
+                    let normalized = min(Double(sample) / maximum, 1)
                     let halfHeight = max(1.5, normalized * (size.height * 0.44))
                     if slotCenter <= playedFraction {
                         played.move(to: CGPoint(x: x, y: midY - halfHeight))
@@ -410,7 +493,7 @@ private struct RibbonCanvas: View, Animatable {
                             pending.addLine(to: CGPoint(x: x, y: midY + pendingHalfHeight))
                         }
                     } else if let sample = waveformSample {
-                        let normalized = Double(sample / maximum)
+                        let normalized = min(Double(sample) / maximum, 1)
                         let liveHalfHeight = max(1.5, normalized * (size.height * 0.44))
                         let halfHeight = pendingHalfHeight
                             + (liveHalfHeight - pendingHalfHeight) * reveal
