@@ -11,6 +11,7 @@ final class PlaybackController {
     private(set) var generatedDuration: TimeInterval = 0
     private(set) var estimatedDuration: TimeInterval = 0
     private(set) var amplitudes: [Float] = []
+    private(set) var amplitudeBucketDuration: TimeInterval = 0
     private(set) var currentTitle = ""
     private(set) var modelID: ModelID?
     private(set) var spokenText = ""
@@ -48,8 +49,13 @@ final class PlaybackController {
         if estimatedDuration != snapshot.estimatedDuration {
             estimatedDuration = snapshot.estimatedDuration
         }
-        if snapshot.includesWaveform, amplitudes != snapshot.amplitudes {
-            amplitudes = snapshot.amplitudes
+        if snapshot.includesWaveform {
+            if amplitudes != snapshot.amplitudes {
+                amplitudes = snapshot.amplitudes
+            }
+            if amplitudeBucketDuration != snapshot.amplitudeBucketDuration {
+                amplitudeBucketDuration = snapshot.amplitudeBucketDuration
+            }
         }
         if snapshot.includesTiming,
            snapshot.timingStartIndex >= 0,

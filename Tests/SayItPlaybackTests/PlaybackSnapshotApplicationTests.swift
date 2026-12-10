@@ -13,8 +13,10 @@ struct PlaybackSnapshotApplicationTests {
             spokenText: "first second", spokenChunks: [first]
         ))
         controller.apply(PlaybackSnapshot(
-            amplitudes: [0.5], includesContent: false, includesWaveform: true
+            amplitudes: [0.5], amplitudeBucketDuration: 0.4,
+            includesContent: false, includesWaveform: true
         ))
+        #expect(controller.amplitudeBucketDuration == 0.4)
         #expect(controller.spokenText == "first second")
         #expect(controller.spokenChunks == [first])
         #expect(controller.amplitudes == [0.5])
@@ -31,6 +33,7 @@ struct PlaybackSnapshotApplicationTests {
         #expect(controller.spokenChunks == [finalized, nextFinal])
         #expect(controller.spokenText == "first second")
         #expect(controller.amplitudes == [0.5])
+        #expect(controller.amplitudeBucketDuration == 0.4)
         controller.apply(PlaybackSnapshot(
             spokenChunks: [], includesContent: false,
             includesTiming: true, timingStartIndex: 0

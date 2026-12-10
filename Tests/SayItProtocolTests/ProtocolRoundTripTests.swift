@@ -38,6 +38,26 @@ struct ProtocolRoundTripTests {
         #expect(legacy.audioEnd == nil)
     }
 
+    @Test("Waveform bucket duration survives wire encoding and defaults for old payloads")
+    func waveformBucketDurationRoundTrip() throws {
+        let original = PlaybackSnapshot(amplitudes: [0.2, 0.4], amplitudeBucketDuration: 0.4)
+        let decoded = try SayItWireCodec.decode(
+            PlaybackSnapshot.self, from: SayItWireCodec.encode(original)
+        )
+        #expect(decoded.amplitudes == [0.2, 0.4])
+        #expect(decoded.amplitudeBucketDuration == 0.4)
+
+        var legacy = try #require(
+            JSONSerialization.jsonObject(with: SayItWireCodec.encode(original)) as? [String: Any]
+        )
+        legacy.removeValue(forKey: "amplitudeBucketDuration")
+        let decodedLegacy = try SayItWireCodec.decode(
+            PlaybackSnapshot.self,
+            from: JSONSerialization.data(withJSONObject: legacy)
+        )
+        #expect(decodedLegacy.amplitudeBucketDuration == 0)
+    }
+
     @Test
     func applicationIdentityMatchesTheBuildMode() {
 #if DEBUG || SAYIT_LOCAL_BUILD

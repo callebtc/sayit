@@ -13,6 +13,7 @@ protocol BackendPlaybackControlling: PlaybackControlling {
     var generatedDuration: TimeInterval { get }
     var estimatedDuration: TimeInterval { get }
     var amplitudes: [Float] { get }
+    var amplitudeBucketDuration: TimeInterval { get }
     var currentTitle: String { get }
     var currentModelID: String? { get }
     var spokenText: String { get }
@@ -43,6 +44,9 @@ protocol BackendPlaybackControlling: PlaybackControlling {
 }
 
 extension BackendPlaybackControlling {
+    /// Zero means the buckets evenly span `generatedDuration`.
+    var amplitudeBucketDuration: TimeInterval { 0 }
+
     func setPlaybackMode(_ mode: PlaybackMode) {
         _ = mode
     }

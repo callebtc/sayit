@@ -80,8 +80,10 @@ public final class SayItBackendService: SayItService {
                 lastPlaybackContent = playbackContent
                 playbackContentRevision = revision
             }
-            if lastAmplitudes != playback.amplitudes {
+            if lastAmplitudes != playback.amplitudes
+                || lastAmplitudeBucketDuration != playback.amplitudeBucketDuration {
                 lastAmplitudes = playback.amplitudes
+                lastAmplitudeBucketDuration = playback.amplitudeBucketDuration
                 waveformRevision = revision
             }
             let chunks = playback.spokenChunks
@@ -119,6 +121,7 @@ public final class SayItBackendService: SayItService {
     private var timingRevision: UInt64 = 0
     private var timingResetRevision: UInt64 = 0
     private var lastAmplitudes: [Float] = []
+    private var lastAmplitudeBucketDuration: TimeInterval = 0
     private var lastSpokenChunks: [PlaybackTextChunk] = []
     private var timingRevisions: [UInt64] = []
     private var cachedServiceEvent: ServiceEvent?
@@ -2562,6 +2565,7 @@ public final class SayItBackendService: SayItService {
                 currentTitle: playbackContent.currentTitle,
                 modelID: playbackContent.modelID,
                 amplitudes: playback.amplitudes,
+                amplitudeBucketDuration: playback.amplitudeBucketDuration,
                 spokenText: playbackContent.spokenText,
                 spokenChunks: playback.spokenChunks,
                 includesContent: true
@@ -3676,6 +3680,8 @@ private extension ServiceSnapshot {
                 currentTitle: includesContent ? playback.currentTitle : "",
                 modelID: includesContent ? playback.modelID : nil,
                 amplitudes: includesWaveform ? playback.amplitudes : [],
+                amplitudeBucketDuration: includesWaveform
+                    ? playback.amplitudeBucketDuration : 0,
                 spokenText: includesContent ? playback.spokenText : "",
                 spokenChunks: includesTiming
                     ? Array(playback.spokenChunks.dropFirst(timingStartIndex)) : [],

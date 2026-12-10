@@ -21,6 +21,7 @@ struct PlaybackSectionView: View {
             } else {
                 VoiceRibbonView(
                     amplitudes: state.playback.amplitudes,
+                    amplitudeBucketDuration: state.playback.amplitudeBucketDuration,
                     elapsed: state.playback.elapsed,
                     generatedDuration: state.playback.generatedDuration,
                     estimatedDuration: state.playback.estimatedDuration,

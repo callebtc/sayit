@@ -90,6 +90,9 @@ final class PlaybackController: BackendPlaybackControlling {
     private(set) var generatedDuration: TimeInterval = 0
     private(set) var estimatedDuration: TimeInterval = 0
     private(set) var amplitudes: [Float] = []
+    /// Audio duration each entry of `amplitudes` covers. Buckets are anchored to
+    /// fixed time spans so already-published values stay put as audio streams in.
+    private(set) var amplitudeBucketDuration: TimeInterval = 0
     private(set) var currentTitle = ""
     private(set) var currentModelID: String?
     private(set) var spokenText = ""
@@ -1190,6 +1193,7 @@ final class PlaybackController: BackendPlaybackControlling {
         amplitudePendingSampleCount = 0
         amplitudeWindowFrameCount = max(Int(sampleRate / 20), 1)
         amplitudes.removeAll(keepingCapacity: false)
+        amplitudeBucketDuration = 0
     }
 
     private func appendAmplitudeSamples(_ samples: [Float]) {
@@ -1224,15 +1228,20 @@ final class PlaybackController: BackendPlaybackControlling {
             }
         }
         if windowsAdded > 0 {
-            amplitudes = Self.displayAmplitudeBuckets(
+            let display = Self.displayAmplitudeBuckets(
                 from: amplitudeWindows,
-                count: Self.displayAmplitudeBucketCount
+                windowDuration: Double(amplitudeWindowFrameCount) / sampleRate,
+                maximumCount: Self.displayAmplitudeBucketCount
             )
+            amplitudes = display.amplitudes
+            amplitudeBucketDuration = display.bucketDuration
         }
     }
 
     private func compactAmplitudeWindowsIfNeeded() {
-        guard amplitudeWindows.count > 4_096 else { return }
+        // Compact at an even count so every pair is complete and the pending
+        // partial window starts exactly on a doubled-window boundary.
+        guard amplitudeWindows.count >= 4_096 else { return }
         var compacted: [Float] = []
         compacted.reserveCapacity((amplitudeWindows.count + 1) / 2)
         var index = 0
@@ -1250,41 +1259,53 @@ final class PlaybackController: BackendPlaybackControlling {
         }
         amplitudeWindows = compacted
         amplitudeWindowFrameCount *= 2
-        amplitudePendingEnergy = 0
-        amplitudePendingSampleCount = 0
     }
 
+    struct DisplayAmplitudes: Equatable, Sendable {
+        var amplitudes: [Float]
+        var bucketDuration: TimeInterval
+    }
+
+    /// Groups RMS windows into buckets of a fixed power-of-two number of
+    /// windows, so each bucket covers a fixed span of audio. Appending audio only
+    /// changes the trailing (partial) bucket; the grouping doubles, merging
+    /// neighbours exactly, only when the bucket count would exceed `maximumCount`.
     nonisolated static func displayAmplitudeBuckets(
         from windows: [Float],
-        count: Int
-    ) -> [Float] {
-        guard !windows.isEmpty, count > 0 else { return [] }
+        windowDuration: TimeInterval,
+        maximumCount: Int
+    ) -> DisplayAmplitudes {
+        guard !windows.isEmpty, maximumCount > 0, windowDuration > 0 else {
+            return DisplayAmplitudes(amplitudes: [], bucketDuration: 0)
+        }
         let total = windows.count
-        guard total > count else { return windows }
+        var group = 1
+        while (total + group - 1) / group > maximumCount {
+            group *= 2
+        }
+        guard group > 1 else {
+            return DisplayAmplitudes(amplitudes: windows, bucketDuration: windowDuration)
+        }
 
+        let count = (total + group - 1) / group
         var result = [Float](repeating: 0, count: count)
-        let windowsPerBucket = Double(total) / Double(count)
         windows.withUnsafeBufferPointer { buffer in
             guard let base = buffer.baseAddress else { return }
             for bucketIndex in 0..<count {
-                let rangeStart = Double(bucketIndex) * windowsPerBucket
-                let rangeEnd = Double(bucketIndex + 1) * windowsPerBucket
-                let first = min(Int(floor(rangeStart)), total - 1)
-                let last = min(max(Int(ceil(rangeEnd)) - 1, first), total - 1)
-                var weightedEnergy = 0.0
-                for windowIndex in first...last {
-                    let overlap = min(Double(windowIndex + 1), rangeEnd)
-                        - max(Double(windowIndex), rangeStart)
-                    guard overlap > 0 else { continue }
+                let first = bucketIndex * group
+                let last = min(first + group, total)
+                var energy = 0.0
+                for windowIndex in first..<last {
                     let sample = Double(base[windowIndex])
-                    weightedEnergy += overlap * sample * sample
+                    energy += sample * sample
                 }
-                result[bucketIndex] = Float(
-                    sqrt(weightedEnergy / windowsPerBucket)
-                )
+                result[bucketIndex] = Float(sqrt(energy / Double(last - first)))
             }
         }
-        return result
+        return DisplayAmplitudes(
+            amplitudes: result,
+            bucketDuration: windowDuration * Double(group)
+        )
     }
 
     private func configureRemoteCommands() {
