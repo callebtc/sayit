@@ -18,6 +18,20 @@ struct HTTPVoiceSubmissionTests {
         #expect(submission.voice == nil)
         #expect(submission.voiceSelection == .profile(profileID))
         #expect(submission.source == .http)
+        #expect(submission.textPreprocessingMode == nil)
+        #expect(submission.pronunciationDictionaryEnabled == nil)
+    }
+
+    @Test("HTTP submission forwards per-request text preprocessing overrides")
+    func preprocessingOverridesForward() throws {
+        let request = HTTPSubmission(
+            text: "Already cleaned text.",
+            textPreprocessingMode: .raw,
+            pronunciationDictionaryEnabled: false
+        )
+        let submission = try request.serviceSubmission()
+        #expect(submission.textPreprocessingMode == .raw)
+        #expect(submission.pronunciationDictionaryEnabled == false)
     }
 
     @Test("Legacy and structured voice selectors conflict")

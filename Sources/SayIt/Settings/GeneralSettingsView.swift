@@ -1,3 +1,6 @@
+import AppKit
+import SayItCore
+import SayItProtocol
 import ServiceManagement
 import SwiftUI
 
@@ -156,6 +159,22 @@ struct GeneralSettingsView: View {
                             "Remove code blocks",
                             isOn: $settings.textCleaningStripCodeBlocks
                         )
+                        if settings.textCleaningStripCodeBlocks {
+                            Toggle(
+                                "Summarize code blocks aloud",
+                                isOn: $settings.textCleaningSummarizeCodeBlocks
+                            )
+                        }
+                        if settings.textCleaningStripMarkdown {
+                            Toggle(
+                                "Summarize Markdown tables",
+                                isOn: $settings.textCleaningSummarizeMarkdownTables
+                            )
+                        }
+                        Toggle(
+                            "Shorten bare URLs to domain names",
+                            isOn: $settings.textCleaningShortenURLs
+                        )
                         Toggle(
                             "Strip special characters",
                             isOn: $settings.textCleaningStripSpecialCharacters
@@ -174,10 +193,39 @@ struct GeneralSettingsView: View {
                     "Rules applied to selected, clipboard, and shared text before it reaches the model."
                 )
             }
+
+            Section {
+                Toggle(
+                    "Developer pronunciation dictionary",
+                    isOn: $settings.pronunciationDictionaryEnabled
+                )
+                if settings.pronunciationDictionaryEnabled {
+                    Group {
+                        Toggle(
+                            "Split camelCase and snake_case identifiers",
+                            isOn: $settings.pronunciationSplitIdentifiers
+                        )
+                        Button("Reveal Custom Dictionary in Finder") {
+                            revealCustomPronunciationDictionary()
+                        }
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            } header: {
+                Text("Pronunciation")
+            } footer: {
+                Text(
+                    "Rewrites developer terms and Mac key symbols only when speaking, leaving displayed text and history readable. Add personal overrides in pronunciation.json."
+                )
+            }
         }
         .animation(
             DesignTokens.smoothAnimation,
             value: settings.textCleaningEnabled
+        )
+        .animation(
+            DesignTokens.smoothAnimation,
+            value: settings.pronunciationDictionaryEnabled
         )
         .task {
             state.launchAtLogin.refresh()
@@ -233,5 +281,20 @@ struct GeneralSettingsView: View {
             launchError = error.localizedDescription
             launchAtLogin = state.launchAtLogin.isEnabled
         }
+    }
+
+    private func revealCustomPronunciationDictionary() {
+        guard let directories = try? AppDirectories.shared(
+            appGroupIdentifier: SayItServiceIdentifiers.appGroup
+        ) else {
+            return
+        }
+        let url = PronunciationDictionaryLoader.defaultUserDictionaryURL(
+            in: directories
+        )
+        if !FileManager.default.fileExists(atPath: url.path) {
+            try? Data("{\n}\n".utf8).write(to: url, options: .atomic)
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 }

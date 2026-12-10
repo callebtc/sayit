@@ -66,4 +66,38 @@ struct SpeechExportTests {
         #expect(try Data(contentsOf: url) == data)
         #expect(try FileManager.default.contentsOfDirectory(atPath: root.path) == ["speech.wav"])
     }
+
+    @Test("Preprocessing flags parse cleanly and reject conflicting combinations")
+    func preprocessingFlags() throws {
+        let rawCommand = try #require(
+            try SayItCommand.parseAsRoot(["speak", "Hello", "--raw"]) as? SpeakCommand
+        )
+        #expect(rawCommand.raw)
+        #expect(!rawCommand.developerCleanup)
+        #expect(rawCommand.pronunciationDictionary == nil)
+
+        let devCommand = try #require(
+            try SayItCommand.parseAsRoot(
+                ["speak", "Hello", "--developer-cleanup", "--no-pronunciation-dictionary"]
+            ) as? SpeakCommand
+        )
+        #expect(devCommand.developerCleanup)
+        #expect(devCommand.pronunciationDictionary == false)
+
+        let optInDict = try #require(
+            try SayItCommand.parseAsRoot(
+                ["speak", "Hello", "--pronunciation-dictionary"]
+            ) as? SpeakCommand
+        )
+        #expect(optInDict.pronunciationDictionary == true)
+
+        for conflicting in [
+            ["speak", "Hello", "--raw", "--developer-cleanup"],
+            ["speak", "Hello", "--raw", "--pronunciation-dictionary"]
+        ] {
+            #expect(throws: (any Error).self) {
+                _ = try SayItCommand.parseAsRoot(conflicting)
+            }
+        }
+    }
 }

@@ -109,7 +109,7 @@ struct ProtocolRoundTripTests {
             from: SayItWireCodec.encode(request)
         )
         #expect(decodedRequest == request)
-        #expect(SayItProtocolVersion.current == 10)
+        #expect(SayItProtocolVersion.current == 11)
     }
 
     @Test
@@ -301,6 +301,48 @@ struct ProtocolRoundTripTests {
         #expect(submission.voice == "af_heart")
         #expect(submission.voiceSelection == nil)
         #expect(submission.playbackEnabled == nil)
+        #expect(submission.textPreprocessingMode == nil)
+        #expect(submission.pronunciationDictionaryEnabled == nil)
+    }
+
+    @Test("Text preprocessing overrides and opt-in settings round-trip with legacy defaults")
+    func textPreprocessingRoundTrip() throws {
+        let submission = SpeechSubmission(
+            text: "Run kubectl.",
+            source: .commandLine,
+            textPreprocessingMode: .raw,
+            pronunciationDictionaryEnabled: false
+        )
+        let decodedSubmission = try SayItWireCodec.decode(
+            SpeechSubmission.self,
+            from: SayItWireCodec.encode(submission)
+        )
+        #expect(decodedSubmission.textPreprocessingMode == .raw)
+        #expect(decodedSubmission.pronunciationDictionaryEnabled == false)
+
+        let settings = BackendSettingsSnapshot(
+            voiceSelections: ["kokoro-bf16": .preset("af_heart")],
+            textCleaningSummarizeCodeBlocks: true,
+            textCleaningSummarizeMarkdownTables: true,
+            textCleaningShortenURLs: true,
+            pronunciationDictionaryEnabled: true,
+            pronunciationSplitIdentifiers: true
+        )
+        let decodedSettings = try SayItWireCodec.decode(
+            BackendSettingsSnapshot.self,
+            from: SayItWireCodec.encode(settings)
+        )
+        #expect(decodedSettings == settings)
+
+        let legacyDefaults = try SayItWireCodec.decode(
+            BackendSettingsSnapshot.self,
+            from: Data("{}".utf8)
+        )
+        #expect(!legacyDefaults.textCleaningSummarizeCodeBlocks)
+        #expect(!legacyDefaults.textCleaningSummarizeMarkdownTables)
+        #expect(!legacyDefaults.textCleaningShortenURLs)
+        #expect(!legacyDefaults.pronunciationDictionaryEnabled)
+        #expect(!legacyDefaults.pronunciationSplitIdentifiers)
     }
 
     @Test("Silent speech and WAV export speed survive wire encoding independently")

@@ -72,7 +72,36 @@ struct SpeakCommand: AsyncParsableCommand {
     )
     var allowLongText = false
 
+    @Flag(
+        name: .long,
+        help: "Bypass text cleanup and pronunciation rewriting (for pre-processed input)."
+    )
+    var raw = false
+
+    @Flag(
+        name: .long,
+        help: "Enable developer Markdown summaries (code blocks, tables, URLs) and pronunciation rewriting."
+    )
+    var developerCleanup = false
+
+    @Flag(
+        name: .long,
+        inversion: .prefixedNo,
+        help: "Override the developer pronunciation dictionary for this request."
+    )
+    var pronunciationDictionary: Bool?
+
     mutating func validate() throws {
+        if raw && developerCleanup {
+            throw ValidationError(
+                "Use either --raw or --developer-cleanup, not both."
+            )
+        }
+        if raw && pronunciationDictionary == true {
+            throw ValidationError(
+                "--raw cannot be combined with --pronunciation-dictionary."
+            )
+        }
         if let exportRate, !PlaybackRate.isSupported(exportRate) {
             throw ValidationError(
                 "Choose an --export-rate from \(PlaybackRate.minimum) to \(PlaybackRate.maximum)."
@@ -129,7 +158,11 @@ struct SpeakCommand: AsyncParsableCommand {
                         playbackRate: rate,
                         playbackEnabled: noPlay ? false : nil,
                         queuePolicy: queuePolicy.servicePolicy,
-                        permitsLongText: allowLongText
+                        permitsLongText: allowLongText,
+                        textPreprocessingMode: raw
+                            ? .raw
+                            : (developerCleanup ? .developer : nil),
+                        pronunciationDictionaryEnabled: pronunciationDictionary
                     )
                 )
             )

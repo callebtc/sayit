@@ -3051,6 +3051,95 @@ struct BackendServiceCommandTests {
             ).contains { $0.id == imported.id } == false
         )
     }
+
+    @Test("Developer preprocessing keeps display text readable, honors --raw bypass, and avoids history double-processing")
+    func developerPreprocessingAndDoubleProcessingGuards() async throws {
+        let fixture = try ServiceFixture(synthesizesAudio: true)
+        defer { fixture.remove() }
+        try fixture.seedInstallation(modelID: "kokoro-bf16")
+        await fixture.service.start()
+        fixture.playback.shouldStartWhenBuffered = true
+
+        // Write a malformed custom dictionary to verify warning diagnostic without failure.
+        let userDictURL = PronunciationDictionaryLoader.defaultUserDictionaryURL(
+            in: fixture.directories
+        )
+        try Data("{ invalid json".utf8).write(to: userDictURL)
+
+        var settings = try snapshot(
+            await fixture.service.handle(.init(command: .snapshot))
+        ).settings
+        settings.activeModelID = "kokoro-bf16"
+        settings.textCleaningSummarizeCodeBlocks = true
+        settings.textCleaningSummarizeMarkdownTables = true
+        settings.textCleaningShortenURLs = true
+        settings.pronunciationDictionaryEnabled = true
+        settings.pronunciationSplitIdentifiers = true
+        #expect(isAccepted(await fixture.service.handle(.init(command: .updateSettings(settings)))))
+
+        // 1. Standard submission with opt-in settings keeps display text readable and passes pronunciation options to synthesis.
+        let markdown = """
+        Check https://www.github.com/callebtc/sayit and run `kubectl_apply`.
+
+        ```tsx
+        const x = 1
+        ```
+        """
+        let devJob = try submittedJob(await fixture.service.handle(.init(command: .submit(
+            SpeechSubmission(
+                text: markdown,
+                source: .commandLine,
+                modelID: "kokoro-bf16",
+                playbackEnabled: false
+            )
+        ))))
+        try await waitForJobState(.completed, id: devJob.id, service: fixture.service)
+
+        let devCleaned = try #require(await fixture.synthesizer.requestedCleanedTexts.last)
+        let devPronunciation = try #require(await fixture.synthesizer.requestedPronunciationOptions.last)
+        #expect(devCleaned.text == "Check github.com and run kubectl_apply.\none line of Typescript.")
+        #expect(!devCleaned.text.contains("kube control"))
+        #expect(devCleaned.detectedCodeLanguages == ["typescript"])
+        #expect(devPronunciation.isEnabled)
+        #expect(devPronunciation.splitIdentifiers)
+
+        // Malformed custom dictionary emitted a warning diagnostic without failing the job.
+        let diagnosticsResponse = await fixture.service.handle(.init(command: .diagnostics))
+        guard case .diagnostics(let events) = diagnosticsResponse else {
+            Issue.record("Expected diagnostics response")
+            return
+        }
+        #expect(events.contains { $0.code == "pronunciation.user_dictionary_invalid" })
+
+        // 2. External pre-processed caller (e.g. SpeakIt) passes .raw to bypass both stages.
+        let rawInput = "Check https://www.github.com/callebtc/sayit and `kubectl`."
+        let rawJob = try submittedJob(await fixture.service.handle(.init(command: .submit(
+            SpeechSubmission(
+                text: rawInput,
+                source: .commandLine,
+                modelID: "kokoro-bf16",
+                playbackEnabled: false,
+                textPreprocessingMode: .raw
+            )
+        ))))
+        try await waitForJobState(.completed, id: rawJob.id, service: fixture.service)
+
+        let rawCleaned = try #require(await fixture.synthesizer.requestedCleanedTexts.last)
+        let rawPronunciation = try #require(await fixture.synthesizer.requestedPronunciationOptions.last)
+        #expect(rawCleaned.text == rawInput)
+        #expect(!rawPronunciation.isEnabled)
+
+        // 3. History regeneration does not re-run Stage-1 cleanup while preserving Stage-2 pronunciation preference.
+        let regenJob = try submittedJob(await fixture.service.handle(.init(command: .regenerateHistory(devJob.id))))
+        try await waitForJobState(.playing, id: regenJob.id, service: fixture.service)
+        fixture.playback.finishForTesting()
+        try await waitForJobState(.completed, id: regenJob.id, service: fixture.service)
+
+        let regenCleaned = try #require(await fixture.synthesizer.requestedCleanedTexts.last)
+        let regenPronunciation = try #require(await fixture.synthesizer.requestedPronunciationOptions.last)
+        #expect(regenCleaned.text == devCleaned.text)
+        #expect(regenPronunciation.isEnabled)
+    }
 }
 
 @MainActor
@@ -3357,6 +3446,8 @@ private actor DeterministicSynthesizer: BackendSpeechSynthesizing {
     private(set) var requestedLanguages: [String?] = []
     private(set) var requestedSpeakingPaces: [SpeakingPace] = []
     private(set) var requestedVoiceDescriptions: [String?] = []
+    private(set) var requestedCleanedTexts: [CleanedText] = []
+    private(set) var requestedPronunciationOptions: [PronunciationOptions] = []
     private(set) var referenceTranscripts: [String?] = []
     private(set) var referenceKinds: [VoiceReferenceKind] = []
     private(set) var sampleTunings: [VoiceSynthesisTuning] = []
@@ -3383,6 +3474,8 @@ private actor DeterministicSynthesizer: BackendSpeechSynthesizing {
         requestedLanguages.append(request.language)
         requestedSpeakingPaces.append(request.speakingPace)
         requestedVoiceDescriptions.append(request.voiceDescription)
+        requestedCleanedTexts.append(request.cleanedText)
+        requestedPronunciationOptions.append(request.pronunciationOptions)
         guard synthesizesAudio else {
             return AsyncThrowingStream { continuation in
                 continuation.yield(.loadingModel(request.model.id))

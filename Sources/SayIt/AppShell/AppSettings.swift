@@ -43,6 +43,16 @@ final class AppSettings {
             "textCleaningStripSpecialCharacters"
         static let textCleaningNormalizeWhitespace =
             "textCleaningNormalizeWhitespace"
+        static let textCleaningSummarizeCodeBlocks =
+            "textCleaningSummarizeCodeBlocks"
+        static let textCleaningSummarizeMarkdownTables =
+            "textCleaningSummarizeMarkdownTables"
+        static let textCleaningShortenURLs =
+            "textCleaningShortenURLs"
+        static let pronunciationDictionaryEnabled =
+            "pronunciationDictionaryEnabled"
+        static let pronunciationSplitIdentifiers =
+            "pronunciationSplitIdentifiers"
     }
 
     private let defaults: UserDefaults
@@ -267,6 +277,51 @@ final class AppSettings {
             notifyBackendChange()
         }
     }
+    var textCleaningSummarizeCodeBlocks: Bool {
+        didSet {
+            defaults.set(
+                textCleaningSummarizeCodeBlocks,
+                forKey: Key.textCleaningSummarizeCodeBlocks
+            )
+            notifyBackendChange()
+        }
+    }
+    var textCleaningSummarizeMarkdownTables: Bool {
+        didSet {
+            defaults.set(
+                textCleaningSummarizeMarkdownTables,
+                forKey: Key.textCleaningSummarizeMarkdownTables
+            )
+            notifyBackendChange()
+        }
+    }
+    var textCleaningShortenURLs: Bool {
+        didSet {
+            defaults.set(
+                textCleaningShortenURLs,
+                forKey: Key.textCleaningShortenURLs
+            )
+            notifyBackendChange()
+        }
+    }
+    var pronunciationDictionaryEnabled: Bool {
+        didSet {
+            defaults.set(
+                pronunciationDictionaryEnabled,
+                forKey: Key.pronunciationDictionaryEnabled
+            )
+            notifyBackendChange()
+        }
+    }
+    var pronunciationSplitIdentifiers: Bool {
+        didSet {
+            defaults.set(
+                pronunciationSplitIdentifiers,
+                forKey: Key.pronunciationSplitIdentifiers
+            )
+            notifyBackendChange()
+        }
+    }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -376,6 +431,21 @@ final class AppSettings {
         textCleaningNormalizeWhitespace = defaults.object(
             forKey: Key.textCleaningNormalizeWhitespace
         ) as? Bool ?? true
+        textCleaningSummarizeCodeBlocks = defaults.bool(
+            forKey: Key.textCleaningSummarizeCodeBlocks
+        )
+        textCleaningSummarizeMarkdownTables = defaults.bool(
+            forKey: Key.textCleaningSummarizeMarkdownTables
+        )
+        textCleaningShortenURLs = defaults.bool(
+            forKey: Key.textCleaningShortenURLs
+        )
+        pronunciationDictionaryEnabled = defaults.bool(
+            forKey: Key.pronunciationDictionaryEnabled
+        )
+        pronunciationSplitIdentifiers = defaults.bool(
+            forKey: Key.pronunciationSplitIdentifiers
+        )
     }
 
     var globalShortcut: GlobalShortcut {
@@ -424,7 +494,13 @@ final class AppSettings {
             textCleaningStripCodeBlocks: textCleaningStripCodeBlocks,
             textCleaningStripSpecialCharacters:
                 textCleaningStripSpecialCharacters,
-            textCleaningNormalizeWhitespace: textCleaningNormalizeWhitespace
+            textCleaningNormalizeWhitespace: textCleaningNormalizeWhitespace,
+            textCleaningSummarizeCodeBlocks: textCleaningSummarizeCodeBlocks,
+            textCleaningSummarizeMarkdownTables:
+                textCleaningSummarizeMarkdownTables,
+            textCleaningShortenURLs: textCleaningShortenURLs,
+            pronunciationDictionaryEnabled: pronunciationDictionaryEnabled,
+            pronunciationSplitIdentifiers: pronunciationSplitIdentifiers
         )
     }
 
@@ -458,6 +534,13 @@ final class AppSettings {
             snapshot.textCleaningStripSpecialCharacters
         textCleaningNormalizeWhitespace =
             snapshot.textCleaningNormalizeWhitespace
+        textCleaningSummarizeCodeBlocks =
+            snapshot.textCleaningSummarizeCodeBlocks
+        textCleaningSummarizeMarkdownTables =
+            snapshot.textCleaningSummarizeMarkdownTables
+        textCleaningShortenURLs = snapshot.textCleaningShortenURLs
+        pronunciationDictionaryEnabled = snapshot.pronunciationDictionaryEnabled
+        pronunciationSplitIdentifiers = snapshot.pronunciationSplitIdentifiers
         isApplyingBackendSnapshot = false
     }
 

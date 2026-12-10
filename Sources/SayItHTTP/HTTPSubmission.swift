@@ -13,6 +13,8 @@ struct HTTPSubmission: Codable, Sendable {
     var playbackRate: Double?
     var queuePolicy: QueuePolicy?
     var permitsLongText: Bool?
+    var textPreprocessingMode: TextPreprocessingMode?
+    var pronunciationDictionaryEnabled: Bool?
 
     func serviceSubmission() throws -> SpeechSubmission {
         guard voice == nil || voiceSelection == nil else {
@@ -34,7 +36,9 @@ struct HTTPSubmission: Codable, Sendable {
             speakingPace: speakingPace,
             playbackRate: playbackRate,
             queuePolicy: queuePolicy ?? .enqueue,
-            permitsLongText: permitsLongText ?? false
+            permitsLongText: permitsLongText ?? false,
+            textPreprocessingMode: textPreprocessingMode,
+            pronunciationDictionaryEnabled: pronunciationDictionaryEnabled
         )
     }
 }

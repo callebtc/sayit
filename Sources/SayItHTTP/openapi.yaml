@@ -479,6 +479,13 @@ components:
         permitsLongText:
           type: boolean
           default: false
+        textPreprocessingMode:
+          type: string
+          enum: [raw, standard, developer]
+          description: Optional per-request preprocessing override. Omit to use service settings.
+        pronunciationDictionaryEnabled:
+          type: boolean
+          description: Optional per-request pronunciation dictionary override. Omit to follow textPreprocessingMode or service settings.
     VoiceSelection:
       oneOf:
         - type: object

@@ -179,4 +179,47 @@ struct AppSettingsTests {
         let restored = AppSettings(defaults: defaults)
         #expect(restored.showLyricsBlockSeparators == true)
     }
+
+    @Test("Opt-in developer cleanup and pronunciation settings default off and persist")
+    @MainActor
+    func developerPreprocessingSettingsPersist() throws {
+        let suiteName = "SayItTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+        let settings = AppSettings(defaults: defaults)
+        #expect(!settings.textCleaningSummarizeCodeBlocks)
+        #expect(!settings.textCleaningSummarizeMarkdownTables)
+        #expect(!settings.textCleaningShortenURLs)
+        #expect(!settings.pronunciationDictionaryEnabled)
+        #expect(!settings.pronunciationSplitIdentifiers)
+
+        settings.textCleaningSummarizeCodeBlocks = true
+        settings.textCleaningSummarizeMarkdownTables = true
+        settings.textCleaningShortenURLs = true
+        settings.pronunciationDictionaryEnabled = true
+        settings.pronunciationSplitIdentifiers = true
+
+        let snapshot = settings.backendSnapshot()
+        #expect(snapshot.textCleaningSummarizeCodeBlocks)
+        #expect(snapshot.textCleaningSummarizeMarkdownTables)
+        #expect(snapshot.textCleaningShortenURLs)
+        #expect(snapshot.pronunciationDictionaryEnabled)
+        #expect(snapshot.pronunciationSplitIdentifiers)
+
+        let restored = AppSettings(defaults: defaults)
+        #expect(restored.textCleaningSummarizeCodeBlocks)
+        #expect(restored.textCleaningSummarizeMarkdownTables)
+        #expect(restored.textCleaningShortenURLs)
+        #expect(restored.pronunciationDictionaryEnabled)
+        #expect(restored.pronunciationSplitIdentifiers)
+
+        restored.apply(BackendSettingsSnapshot())
+        #expect(!restored.textCleaningSummarizeCodeBlocks)
+        #expect(!restored.textCleaningSummarizeMarkdownTables)
+        #expect(!restored.textCleaningShortenURLs)
+        #expect(!restored.pronunciationDictionaryEnabled)
+        #expect(!restored.pronunciationSplitIdentifiers)
+    }
 }

@@ -16,6 +16,10 @@ public struct SpeechSubmission: Codable, Sendable {
     public let playbackEnabled: Bool?
     public let queuePolicy: QueuePolicy
     public let permitsLongText: Bool
+    /// Nil uses the service's configured text cleanup and pronunciation settings.
+    public let textPreprocessingMode: TextPreprocessingMode?
+    /// Nil follows `textPreprocessingMode` or the service's configured setting.
+    public let pronunciationDictionaryEnabled: Bool?
 
     public init(
         text: String,
@@ -31,7 +35,9 @@ public struct SpeechSubmission: Codable, Sendable {
         playbackRate: Double? = nil,
         playbackEnabled: Bool? = nil,
         queuePolicy: QueuePolicy = .enqueue,
-        permitsLongText: Bool = false
+        permitsLongText: Bool = false,
+        textPreprocessingMode: TextPreprocessingMode? = nil,
+        pronunciationDictionaryEnabled: Bool? = nil
     ) {
         self.text = text
         self.inputFormat = inputFormat
@@ -47,5 +53,7 @@ public struct SpeechSubmission: Codable, Sendable {
         self.playbackEnabled = playbackEnabled
         self.queuePolicy = queuePolicy
         self.permitsLongText = permitsLongText
+        self.textPreprocessingMode = textPreprocessingMode
+        self.pronunciationDictionaryEnabled = pronunciationDictionaryEnabled
     }
 }
