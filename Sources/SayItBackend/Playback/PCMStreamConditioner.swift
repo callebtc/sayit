@@ -25,20 +25,18 @@ struct PCMStreamConditioner: Sendable {
 
     func speechStartFrameOffset(
         logicalChunkIndex: Int,
-        startsParagraph: Bool,
-        paragraphPauseFrameCount: Int
+        pauseFrameCount: Int
     ) -> Int {
         guard let currentLogicalChunkIndex,
               currentLogicalChunkIndex != logicalChunkIndex,
-              startsParagraph, paragraphPauseFrameCount > 0 else { return 0 }
-        return pendingTail.count + paragraphPauseFrameCount
+              pauseFrameCount > 0 else { return 0 }
+        return pendingTail.count + pauseFrameCount
     }
 
     mutating func append(
         _ samples: [Float],
         logicalChunkIndex: Int,
-        startsParagraph: Bool,
-        paragraphPauseFrameCount: Int
+        pauseFrameCount: Int
     ) throws -> [Float] {
         guard !samples.isEmpty else { return [] }
 
@@ -89,10 +87,10 @@ struct PCMStreamConditioner: Sendable {
         }
 
         self.currentLogicalChunkIndex = logicalChunkIndex
-        if startsParagraph, paragraphPauseFrameCount > 0 {
-            return paragraphBoundary(
+        if pauseFrameCount > 0 {
+            return pausedBoundary(
                 incoming: processed,
-                pauseFrameCount: paragraphPauseFrameCount
+                pauseFrameCount: pauseFrameCount
             )
         }
         return crossfadedBoundary(incoming: processed)
@@ -192,7 +190,7 @@ struct PCMStreamConditioner: Sendable {
         return Array(outgoingPrefix) + crossfade + holdTail(from: remainder)
     }
 
-    private mutating func paragraphBoundary(
+    private mutating func pausedBoundary(
         incoming: [Float],
         pauseFrameCount: Int
     ) -> [Float] {
