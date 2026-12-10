@@ -16,7 +16,15 @@ public actor TextCleaner: TextIngesting {
     }
 
     public func ingest(_ payload: TextSourcePayload) async throws -> CleanedText {
-        let parsed = try parser.parse(payload)
+        try await ingest(payload, options: nil)
+    }
+
+    public func ingest(
+        _ payload: TextSourcePayload,
+        options overrideOptions: TextCleaningOptions?
+    ) async throws -> CleanedText {
+        let activeParser = overrideOptions.map { TextParser(options: $0) } ?? parser
+        let parsed = try activeParser.parse(payload)
         guard !parsed.text.isEmpty else {
             throw TextIngestionError.noReadableText
         }
@@ -40,7 +48,10 @@ public actor TextCleaner: TextIngesting {
                 : parsed.listItemStartOffsets,
             paragraphBreakStartOffsets: parsed.paragraphBreakStartOffsets.isEmpty
                 ? nil
-                : parsed.paragraphBreakStartOffsets
+                : parsed.paragraphBreakStartOffsets,
+            detectedCodeLanguages: parsed.detectedCodeLanguages.isEmpty
+                ? nil
+                : parsed.detectedCodeLanguages
         )
     }
 

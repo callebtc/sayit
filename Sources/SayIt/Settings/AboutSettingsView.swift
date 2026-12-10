@@ -58,6 +58,12 @@ struct AboutSettingsView: View {
                         ) ?? URL(filePath: "/")
                     )
                     Link(
+                        "SpeakIt",
+                        destination: URL(
+                            string: "https://github.com/cesarnml/speakit"
+                        ) ?? URL(filePath: "/")
+                    )
+                    Link(
                         "Model licenses",
                         destination: URL(
                             string: "https://huggingface.co/mlx-community"

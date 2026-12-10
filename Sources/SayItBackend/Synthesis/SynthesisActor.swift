@@ -117,6 +117,14 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         let reference: HiggsV3Reference
     }
 
+    private struct PronunciationLexiconCacheKey: Hashable {
+        let includeBundled: Bool
+        let languages: [String]
+        let userDictionaryPath: String?
+        let fileSize: Int64
+        let modifiedTimeInterval: TimeInterval
+    }
+
     private let modelURLProvider: ModelURLProvider
     private var chunker: TextChunker
     private var chunkDelay: Double = 0
@@ -136,6 +144,11 @@ actor SynthesisActor: BackendSpeechSynthesizing {
     private var zonos3SpeakerCacheOrder: [Zonos3SpeakerCacheKey] = []
     private var higgs3ReferenceCache: [Higgs3ReferenceCacheKey: Higgs3ReferenceCacheEntry] = [:]
     private var higgs3ReferenceCacheOrder: [Higgs3ReferenceCacheKey] = []
+    private let pronunciationLoader = PronunciationDictionaryLoader()
+    private var cachedPronunciationLexicon: (
+        key: PronunciationLexiconCacheKey,
+        lexicon: PronunciationLexicon
+    )?
     private var operationGeneration: UInt64 = 0
     private var requestArrivalOrder: UInt64 = 0
     private var activeOperation: ActiveOperation?
@@ -757,6 +770,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         // Fit chunk 0 before deciding whether automaticStable has multiple
         // model calls: a single >300-byte Drama sentence can split into multiple
         // fitted pieces that must all share the same voice.
+        let pronunciationRewriter = cachedPronunciationRewriter(for: request)
         var prefittedFirstChunk = false
         if !chunks.isEmpty,
            request.voiceMode == .automaticStable,
@@ -765,7 +779,8 @@ actor SynthesisActor: BackendSpeechSynthesizing {
             let fittedFirst = try await fittingPieces(
                 for: chunks[0],
                 request: request,
-                model: loadedModel
+                model: loadedModel,
+                rewriter: pronunciationRewriter
             )
             chunks.replaceSubrange(0...0, with: fittedFirst)
             prefittedFirstChunk = true
@@ -814,12 +829,19 @@ actor SynthesisActor: BackendSpeechSynthesizing {
             // would delay first audio even though the model consumes one chunk.
             if !(prefittedFirstChunk && chunkCursor == 0) {
                 let pieces = try await fittingPieces(
-                    for: chunks[chunkCursor], request: request, model: loadedModel
+                    for: chunks[chunkCursor],
+                    request: request,
+                    model: loadedModel,
+                    rewriter: pronunciationRewriter
                 )
                 chunks.replaceSubrange(chunkCursor...chunkCursor, with: pieces)
             }
             prefittedFirstChunk = false
             let chunk = chunks[chunkCursor]
+            let spokenChunkText = Self.synthesisText(
+                for: chunk,
+                rewriter: pronunciationRewriter
+            )
             continuation.yield(
                 .chunkStarted(
                     index: completedChunkCount,
@@ -940,7 +962,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                    tuning.parameters["diffusionSteps"] != nil {
                     let samples = try await SerializedSpeechModel(omniVoice)
                         .generateOmniVoiceSamples(
-                            text: chunk.text,
+                            text: spokenChunkText,
                             voice: voiceArgument,
                             referenceAudio: SerializedMLXArray(
                                 usesReference ? referenceAudio : nil
@@ -957,7 +979,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     // spawning an extra stream producer task.
                     let samples = try await SerializedSpeechModel(loadedModel)
                         .generateSamples(
-                            text: chunk.text,
+                            text: spokenChunkText,
                             voice: voiceArgument,
                             referenceAudio: SerializedMLXArray(
                                 usesReference ? referenceAudio : nil
@@ -984,7 +1006,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     }
                     let managed = SerializedSpeechModel(drama)
                         .makeManagedDramaSamplesStream(
-                            text: chunk.text,
+                            text: spokenChunkText,
                             referenceAudio: SerializedMLXArray(
                                 usesReference ? referenceAudio : nil
                             ),
@@ -1007,7 +1029,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     let managed = PocketTTSStreamRunner.makeManagedSamplesStream(
                         model: pocketTTS,
                         modelFolder: modelURL,
-                        text: chunk.text,
+                        text: spokenChunkText,
                         voice: voiceArgument,
                         referenceAudio: usesReference ? referenceAudio : nil,
                         generationParameters: parameters,
@@ -1056,7 +1078,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     let qwenStreamingInterval = chunkCursor == 0 ? 0.32 : 2.0
                     let managed = SerializedSpeechModel(qwen3)
                         .makeManagedQwen3SamplesStream(
-                            text: chunk.text,
+                            text: spokenChunkText,
                             conditioning: conditioning,
                             generationParameters: parameters,
                             streamingInterval: qwenStreamingInterval
@@ -1083,7 +1105,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     }
                     let managed = SerializedSpeechModel(zonos3)
                         .makeManagedZonos3SamplesStream(
-                            text: chunk.text,
+                            text: spokenChunkText,
                             voice: speakerEmbedding == nil ? voiceArgument : nil,
                             speakerEmbedding: SerializedMaterializedArray(speakerEmbedding),
                             language: request.language,
@@ -1133,7 +1155,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     }
                     let samples = try await SerializedSpeechModel(higgs)
                         .generateHiggs3Samples(
-                            text: chunk.text,
+                            text: spokenChunkText,
                             reference: SerializedHiggs3Reference(cachedReference),
                             generationParameters: parameters
                         )
@@ -1147,7 +1169,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     )
                     let managed = SerializedSpeechModel(mingDense)
                         .makeManagedMingDenseSamplesStream(
-                            text: chunk.text,
+                            text: spokenChunkText,
                             voice: mingVoice,
                             referenceAudio: SerializedMLXArray(
                                 usesReference ? referenceAudio : nil
@@ -1173,7 +1195,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     )
                     let samples = try await SerializedSpeechModel(mingTiny)
                         .generateMingTinySamples(
-                            text: chunk.text,
+                            text: spokenChunkText,
                             voice: mingVoice,
                             referenceAudio: SerializedMLXArray(
                                 usesReference ? referenceAudio : nil
@@ -1191,7 +1213,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                         : streamingInterval
                     let stream = SerializedSpeechModel(loadedModel)
                         .generateSamplesStream(
-                        text: chunk.text,
+                        text: spokenChunkText,
                         voice: voiceArgument,
                         referenceAudio: SerializedMLXArray(
                             usesReference ? referenceAudio : nil
@@ -1282,7 +1304,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                        selfAnchorSamples.count <= maxAnchorFrames {
                         referenceAudio = MLXArray(selfAnchorSamples)
                         retainedReferenceAudio = referenceAudio
-                        referenceText = chunk.text
+                        referenceText = spokenChunkText
                     } else {
                         let anchor = try await synthesizeArticleVoiceAnchor(
                             for: request,
@@ -1995,18 +2017,108 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         return resampled
     }
 
+    static func synthesisText(
+        for chunk: SpeechChunk,
+        rewriter: PronunciationRewriter?
+    ) -> String {
+        guard let rewriter else { return chunk.text }
+        return rewriter.rewrite(chunk.text)
+    }
+
+    static func pronunciationRewriter(
+        for request: SpeechRequest,
+        loader: PronunciationDictionaryLoader = PronunciationDictionaryLoader()
+    ) -> PronunciationRewriter? {
+        let options = request.pronunciationOptions
+        guard options.isEnabled else { return nil }
+        let effectiveLanguage = request.language ?? request.cleanedText.detectedLanguage
+        let isEnglish = PronunciationRewriter.isEnglishLanguage(effectiveLanguage)
+        let languages = isEnglish ? (request.cleanedText.detectedCodeLanguages ?? []) : []
+        let loaded = loader.loadLexicon(
+            languages: languages,
+            includeBundled: isEnglish,
+            userDictionaryURL: options.userDictionaryURL
+        )
+        let splitIdentifiers = isEnglish && options.splitIdentifiers
+        guard !loaded.lexicon.isEmpty || splitIdentifiers else {
+            return nil
+        }
+        return PronunciationRewriter(
+            lexicon: loaded.lexicon,
+            splitIdentifiers: splitIdentifiers
+        )
+    }
+
+    private func cachedPronunciationRewriter(
+        for request: SpeechRequest
+    ) -> PronunciationRewriter? {
+        let options = request.pronunciationOptions
+        guard options.isEnabled else { return nil }
+        let effectiveLanguage = request.language ?? request.cleanedText.detectedLanguage
+        let isEnglish = PronunciationRewriter.isEnglishLanguage(effectiveLanguage)
+        let languages = isEnglish ? (request.cleanedText.detectedCodeLanguages ?? []) : []
+        let standardizedURL = options.userDictionaryURL?.standardizedFileURL
+        let resourceValues = try? standardizedURL?.resourceValues(
+            forKeys: [.fileSizeKey, .contentModificationDateKey]
+        )
+        let cacheKey = PronunciationLexiconCacheKey(
+            includeBundled: isEnglish,
+            languages: languages,
+            userDictionaryPath: standardizedURL?.path,
+            fileSize: Int64(resourceValues?.fileSize ?? -1),
+            modifiedTimeInterval: resourceValues?.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
+        )
+        let lexicon: PronunciationLexicon
+        if let cached = cachedPronunciationLexicon, cached.key == cacheKey {
+            lexicon = cached.lexicon
+        } else {
+            let loaded = pronunciationLoader.loadLexicon(
+                languages: languages,
+                includeBundled: isEnglish,
+                userDictionaryURL: standardizedURL
+            )
+            cachedPronunciationLexicon = (cacheKey, loaded.lexicon)
+            lexicon = loaded.lexicon
+        }
+        let splitIdentifiers = isEnglish && options.splitIdentifiers
+        guard !lexicon.isEmpty || splitIdentifiers else {
+            return nil
+        }
+        return PronunciationRewriter(
+            lexicon: lexicon,
+            splitIdentifiers: splitIdentifiers
+        )
+    }
+
+    static func fitChunkPreservingOffsets(
+        _ chunk: SpeechChunk,
+        chunker: TextChunker,
+        rewriter: PronunciationRewriter?,
+        fitsSpokenText: (String) throws -> Bool
+    ) rethrows -> [SpeechChunk] {
+        try chunker.fittingPieces(for: chunk) { displayText in
+            let spoken = rewriter?.rewrite(displayText) ?? displayText
+            return try fitsSpokenText(spoken)
+        }
+    }
+
     private func fittingPieces(
         for chunk: SpeechChunk,
         request: SpeechRequest,
-        model: SpeechGenerationModel
+        model: SpeechGenerationModel,
+        rewriter: PronunciationRewriter?
     ) async throws -> [SpeechChunk] {
         let modelType = request.model.modelType.lowercased()
         if modelType == "fish_drama3" {
             // Bound each Drama 3 prompt using the existing text
             // budget in UTF-8 bytes, as the reference implementation does.
-            return try chunker.fittingPieces(for: chunk) { text in
+            return try Self.fitChunkPreservingOffsets(
+                chunk,
+                chunker: chunker,
+                rewriter: rewriter
+            ) { spoken in
                 try Task.checkCancellation()
-                return text.utf8.count <= 300
+                return spoken.utf8.count <= 300
             }
         }
         guard let loadedTextProcessor else { return [chunk] }
@@ -2023,10 +2135,14 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                 loadedTextProcessor as? KokoroMultilingualProcessor {
                 try await processor.prepare(for: language)
             }
-            return try chunker.fittingPieces(for: chunk) { text in
+            return try Self.fitChunkPreservingOffsets(
+                chunk,
+                chunker: chunker,
+                rewriter: rewriter
+            ) { spoken in
                 try Task.checkCancellation()
                 let processed = try loadedTextProcessor.process(
-                    text: text,
+                    text: spoken,
                     language: language
                 )
                 return processed.unicodeScalars.count
@@ -2038,10 +2154,14 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                     .config.plbert.maxPositionEmbeddings
                 ?? 512
             let tokenBudget = max(contextLength - 2, 1)
-            return try chunker.fittingPieces(for: chunk) { text in
+            return try Self.fitChunkPreservingOffsets(
+                chunk,
+                chunker: chunker,
+                rewriter: rewriter
+            ) { spoken in
                 try Task.checkCancellation()
                 let processed = try loadedTextProcessor.process(
-                    text: text,
+                    text: spoken,
                     language: request.language
                 )
                 return processed.count <= tokenBudget

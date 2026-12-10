@@ -13,6 +13,7 @@ public struct SpeechRequest: Identifiable, Sendable {
     public let voiceProfileName: String?
     public let voiceTuning: VoiceSynthesisTuning?
     public let speakingPace: SpeakingPace
+    public let pronunciationOptions: PronunciationOptions
     public let source: TriggerSource
     public let createdAt: Date
 
@@ -29,6 +30,7 @@ public struct SpeechRequest: Identifiable, Sendable {
         voiceProfileName: String? = nil,
         voiceTuning: VoiceSynthesisTuning? = nil,
         speakingPace: SpeakingPace = .natural,
+        pronunciationOptions: PronunciationOptions = .init(),
         source: TriggerSource,
         createdAt: Date = .now
     ) {
@@ -44,6 +46,7 @@ public struct SpeechRequest: Identifiable, Sendable {
         self.voiceProfileName = voiceProfileName
         self.voiceTuning = voiceTuning
         self.speakingPace = speakingPace
+        self.pronunciationOptions = pronunciationOptions
         self.source = source
         self.createdAt = createdAt
     }

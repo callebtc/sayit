@@ -17,12 +17,17 @@ struct TextParser: Sendable {
         static let fences = compile(#"(?m)^[ \t]*(`{3,}|~{3,})"#)
         static let horizontalRule = compile(#"^(([-*_])\s*){3,}$|^=+$"#)
         static let bullet = compile(#"^[-*+•][\p{Zs}\t]+"#)
+        static let taskCheckbox = compile(#"^\[[ xX]\][\p{Zs}\t]+"#)
         static let numberedList = compile(#"^\d+[.)][\p{Zs}\t]+"#)
         static let heading = compile(#"^#{1,6}\s+"#)
         static let blockquote = compile(#"^>\s?"#)
         static let codeSpan = compile(#"(?<![\\`])(`+)(?!`)(.+?)\1(?!`)"#)
-        static let markdownImage = compile(#"!\[([^\]]*)\]\([^)]+\)"#)
-        static let markdownLink = compile(#"\[([^\]]+)\]\([^)]+\)"#)
+        static let markdownImage = compile(#"!\[([^\]]*)\]\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)"#)
+        static let markdownLink = compile(#"\[([^\]]+)\]\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)"#)
+        static let angleURL = compile(#"<((?:https?|ftp)://[^>\s]+)>"#, options: .caseInsensitive)
+        static let bareURL = compile(#"\b(?:https?|ftp)://[^\s<>()]+[^\s<>().,;:!?'"]"#, options: .caseInsensitive)
+        static let tableRow = compile(#"^\s*\|.*\|\s*$|^[^|\n]*[^\\|\n]\|[^\n]*$"#)
+        static let tableRule = compile(#"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$"#)
         static let boldAsterisk = compile(#"(?<!\\)\*\*(?!\s)([^\s*\\]|[^\s*][^*]*?[^\s*\\])\*\*"#)
         static let boldUnderscore = compile(#"(?<![\w\\])__(?!\s)([^\s_\\]|[^\s_][^_]*?[^\s_\\])__(?!\w)"#)
         static let italicAsterisk = compile(#"(?<!\\)\*(?!\s)([^\s*\\]|[^\s*][^*]*?[^\s*\\])\*"#)
@@ -62,7 +67,8 @@ struct TextParser: Sendable {
         removedCodeBlocks: Int,
         normalizedWhitespace: Bool,
         listItemStartOffsets: [Int],
-        paragraphBreakStartOffsets: [Int]
+        paragraphBreakStartOffsets: [Int],
+        detectedCodeLanguages: [String]
     ) {
         guard options.isEnabled else {
             return try rawPassthrough(payload)
@@ -70,7 +76,12 @@ struct TextParser: Sendable {
 
         let listMarker = "SAYITLIST" + UUID().uuidString
         let breakMarker = "SAYITBREAK" + UUID().uuidString
-        let parsed: (text: String, sourceFormat: String, removedCodeBlocks: Int)
+        let parsed: (
+            text: String,
+            sourceFormat: String,
+            removedCodeBlocks: Int,
+            detectedCodeLanguages: [String]
+        )
 
         let plainText = payload.plainText.flatMap { text in
             sanitize(text).isEmpty ? nil : text
@@ -97,15 +108,21 @@ struct TextParser: Sendable {
                     listMarker: listMarker,
                     breakMarker: breakMarker
                 )
-                parsed = (cleaned.text, "HTML", cleaned.removedCodeBlocks)
+                parsed = (cleaned.text, "HTML", cleaned.removedCodeBlocks, [])
             } else if let raw = decodeHTMLSource(html) {
                 let cleaned = removeHTMLCodeBlocks(from: raw)
-                parsed = (cleaned.text, "HTML", cleaned.removedCodeBlocks)
+                parsed = (cleaned.text, "HTML", cleaned.removedCodeBlocks, [])
             } else {
                 throw TextIngestionError.invalidRepresentation
             }
         } else if let richText = payload.richText {
-            parsed = (try cleanRichText(richText), "Rich text", 0)
+            let text = try cleanRichText(richText)
+            parsed = (
+                options.shortenURLs ? shortenBareURLs(in: text) : text,
+                "Rich text",
+                0,
+                []
+            )
         } else if let plainText {
             parsed = cleanPlainText(
                 plainText,
@@ -160,7 +177,8 @@ struct TextParser: Sendable {
             removedCodeBlocks: parsed.removedCodeBlocks,
             normalizedWhitespace: text != unnormalizedPlain,
             listItemStartOffsets: listItemStartOffsets,
-            paragraphBreakStartOffsets: paragraphBreakStartOffsets
+            paragraphBreakStartOffsets: paragraphBreakStartOffsets,
+            detectedCodeLanguages: parsed.detectedCodeLanguages
         )
     }
 
@@ -170,7 +188,8 @@ struct TextParser: Sendable {
         removedCodeBlocks: Int,
         normalizedWhitespace: Bool,
         listItemStartOffsets: [Int],
-        paragraphBreakStartOffsets: [Int]
+        paragraphBreakStartOffsets: [Int],
+        detectedCodeLanguages: [String]
     ) {
         if let plainText = payload.plainText {
             return (
@@ -179,15 +198,16 @@ struct TextParser: Sendable {
                 0,
                 false,
                 [],
+                [],
                 []
             )
         }
         if let html = payload.html,
            let raw = decodeHTMLSource(html) {
-            return (sanitize(raw), "HTML", 0, false, [], [])
+            return (sanitize(raw), "HTML", 0, false, [], [], [])
         }
         if let richText = payload.richText {
-            return (sanitize(try cleanRichText(richText)), "Rich text", 0, false, [], [])
+            return (sanitize(try cleanRichText(richText)), "Rich text", 0, false, [], [], [])
         }
         throw TextIngestionError.noReadableText
     }
@@ -209,7 +229,8 @@ struct TextParser: Sendable {
     ) -> (
         text: String,
         sourceFormat: String,
-        removedCodeBlocks: Int
+        removedCodeBlocks: Int,
+        detectedCodeLanguages: [String]
     ) {
         let detectionInput = sanitize(input)
 
@@ -225,15 +246,18 @@ struct TextParser: Sendable {
                listMarker: listMarker,
                breakMarker: breakMarker
            ) {
-            return (html.text, "HTML", html.removedCodeBlocks)
+            return (html.text, "HTML", html.removedCodeBlocks, [])
         }
 
         if !hasFences, !options.stripHTML, looksLikeHTML(detectionInput) {
             let cleaned = removeHTMLCodeBlocks(from: input)
-            return (cleaned.text, "HTML", cleaned.removedCodeBlocks)
+            return (cleaned.text, "HTML", cleaned.removedCodeBlocks, [])
         }
 
-        if hasFences || looksLikeMarkdown(detectionInput) {
+        let hasTable = options.stripMarkdown
+            && options.summarizeMarkdownTables
+            && hasMarkdownTable(detectionInput)
+        if hasFences || looksLikeMarkdown(detectionInput) || hasTable {
             if options.stripMarkdown {
                 let stripped = stripMarkdownBlocks(from: detectionInput)
                 let parsed = parseMarkdown(
@@ -241,15 +265,37 @@ struct TextParser: Sendable {
                     listMarker: listMarker,
                     breakMarker: breakMarker
                 )
-                return (parsed, "Markdown", stripped.removedCodeBlocks)
+                return (
+                    parsed,
+                    "Markdown",
+                    stripped.removedCodeBlocks,
+                    stripped.detectedCodeLanguages
+                )
             }
             if options.stripCodeBlocks {
-                let stripped = removeCodeBlocks(from: detectionInput)
-                return (stripped.text, "Markdown", stripped.removedCodeBlocks)
+                let stripped = processCodeBlocks(
+                    from: detectionInput,
+                    summarize: options.summarizeCodeBlocks
+                )
+                let text = options.shortenURLs
+                    ? shortenBareURLsOutsideCodeFences(in: stripped.text)
+                    : stripped.text
+                return (
+                    text,
+                    "Markdown",
+                    stripped.removedCodeBlocks,
+                    stripped.detectedCodeLanguages
+                )
             }
+            let languages = detectCodeLanguages(in: detectionInput)
+            let text = options.shortenURLs
+                ? shortenBareURLsOutsideCodeFences(in: input)
+                : input
+            return (text, "Plain text", 0, languages)
         }
 
-        return (input, "Plain text", 0)
+        let text = options.shortenURLs ? shortenBareURLs(in: input) : input
+        return (text, "Plain text", 0, [])
     }
 
     private func parseMarkdown(
@@ -257,23 +303,54 @@ struct TextParser: Sendable {
         listMarker: String,
         breakMarker: String
     ) -> String {
+        let lines = input.components(separatedBy: "\n")
+        var output: [String] = []
+        output.reserveCapacity(lines.count)
         var fence: String?
-        return input.components(separatedBy: "\n").map { line in
+        var index = 0
+
+        while index < lines.count {
+            let line = lines[index]
             if let open = fence {
                 if closesFence(line, openedBy: open) { fence = nil }
                 // Code removal is off: preserve its contents verbatim.
-                return line
+                output.append(line)
+                index += 1
+                continue
             }
             if let open = openingFence(in: line) {
-                fence = open
-                return line
+                fence = open.fence
+                output.append(line)
+                index += 1
+                continue
             }
-            return cleanMarkdownLine(
-                line,
-                listMarker: listMarker,
-                breakMarker: breakMarker
+            if options.summarizeMarkdownTables,
+               index + 1 < lines.count,
+               isTableLine(line),
+               isTableRule(lines[index + 1]) {
+                var endIndex = index + 2
+                while endIndex < lines.count, isTableLine(lines[endIndex]) {
+                    endIndex += 1
+                }
+                let rowCount = endIndex - index - 2
+                let summary = summarizeMarkdownTable(
+                    headerLine: line,
+                    rowCount: rowCount
+                )
+                output.append(breakMarker + summary + breakMarker)
+                index = endIndex
+                continue
+            }
+            output.append(
+                cleanMarkdownLine(
+                    line,
+                    listMarker: listMarker,
+                    breakMarker: breakMarker
+                )
             )
-        }.joined(separator: "\n")
+            index += 1
+        }
+        return output.joined(separator: "\n")
     }
 
     private func cleanMarkdownLine(
@@ -294,6 +371,10 @@ struct TextParser: Sendable {
             // Keep the list boundary as metadata, never as a spoken symbol.
             prefix = listMarker
             working.removeSubrange(bullet)
+            if working.first == "[",
+               let checkbox = firstMatchRange(Regex.taskCheckbox, in: working) {
+                working.removeSubrange(checkbox)
+            }
         } else if working.unicodeScalars.first?.properties.numericType == .decimal,
                   let number = firstMatchRange(Regex.numberedList, in: working) {
             prefix = listMarker + String(working[number])
@@ -346,6 +427,9 @@ struct TextParser: Sendable {
                 working = replacingMatches(in: working, using: Regex.markdownImage, with: "$1")
             }
             working = replacingMatches(in: working, using: Regex.markdownLink, with: "$1")
+        }
+        if options.shortenURLs, working.contains("://") {
+            working = shortenBareURLs(in: working)
         }
         if working.contains("*") {
             if working.contains("**") {
@@ -411,7 +495,12 @@ struct TextParser: Sendable {
             let withoutTags = replacingMatches(in: source, using: Regex.htmlTag, with: "")
             extracted = decodeCommonHTMLEntities(in: withoutTags)
         }
-        return (extracted.replacing(boundary, with: "\n"), codeCleanup.removedCodeBlocks)
+        return (
+            options.shortenURLs
+                ? shortenBareURLs(in: extracted.replacing(boundary, with: "\n"))
+                : extracted.replacing(boundary, with: "\n"),
+            codeCleanup.removedCodeBlocks
+        )
     }
 
     private func removeHTMLCodeBlocks(from source: String) -> (text: String, removedCodeBlocks: Int) {
@@ -464,7 +553,8 @@ struct TextParser: Sendable {
 
     private func stripMarkdownBlocks(from input: String) -> (
         text: String,
-        removedCodeBlocks: Int
+        removedCodeBlocks: Int,
+        detectedCodeLanguages: [String]
     ) {
         var working = input
         if working.hasPrefix("---\n"),
@@ -475,47 +565,343 @@ struct TextParser: Sendable {
             working.removeSubrange(working.startIndex..<range.upperBound)
         }
         guard options.stripCodeBlocks else {
-            return (working, 0)
+            return (working, 0, detectCodeLanguages(in: working))
         }
-        return removeCodeBlocks(from: working)
+        return processCodeBlocks(
+            from: working,
+            summarize: options.summarizeCodeBlocks
+        )
     }
 
-    private func removeCodeBlocks(from input: String) -> (
+    private func processCodeBlocks(
+        from input: String,
+        summarize: Bool
+    ) -> (
         text: String,
-        removedCodeBlocks: Int
+        removedCodeBlocks: Int,
+        detectedCodeLanguages: [String]
     ) {
         var fence: String?
+        var currentTag = ""
+        var bodyLines: [String] = []
         var count = 0
+        var detectedLanguages: [String] = []
         var lines: [String] = []
+
+        func recordLanguage(_ tag: String) {
+            guard let info = Self.codeLanguageInfo(for: tag),
+                  !detectedLanguages.contains(info.pack) else {
+                return
+            }
+            detectedLanguages.append(info.pack)
+        }
+
+        func appendClosedBlock(unclosedAtEOF: Bool) {
+            if summarize {
+                if unclosedAtEOF, bodyLines.last?.isEmpty == true {
+                    bodyLines.removeLast()
+                }
+                let summary = Self.codeBlockSummary(
+                    languageTag: currentTag,
+                    lineCount: bodyLines.count
+                )
+                lines.append("")
+                lines.append(summary)
+                lines.append("")
+            } else {
+                lines.append("")
+            }
+            bodyLines.removeAll(keepingCapacity: true)
+            currentTag = ""
+        }
+
         for line in input.components(separatedBy: "\n") {
             if let open = fence {
                 if closesFence(line, openedBy: open) {
                     fence = nil
-                    lines.append("")
+                    appendClosedBlock(unclosedAtEOF: false)
+                } else if summarize {
+                    bodyLines.append(line)
                 }
             } else if let open = openingFence(in: line) {
-                fence = open
+                fence = open.fence
+                currentTag = open.languageTag
+                recordLanguage(open.languageTag)
                 count += 1
-                lines.append("")
+                bodyLines.removeAll(keepingCapacity: true)
+                if !summarize {
+                    lines.append("")
+                }
             } else {
                 lines.append(line)
             }
         }
-        return (lines.joined(separator: "\n"), count)
+        if fence != nil {
+            appendClosedBlock(unclosedAtEOF: true)
+        }
+        return (lines.joined(separator: "\n"), count, detectedLanguages)
     }
 
-    private func openingFence(in line: String) -> String? {
+    private func detectCodeLanguages(in input: String) -> [String] {
+        var fence: String?
+        var detected: [String] = []
+        for line in input.components(separatedBy: "\n") {
+            if let open = fence {
+                if closesFence(line, openedBy: open) { fence = nil }
+            } else if let open = openingFence(in: line) {
+                fence = open.fence
+                if let info = Self.codeLanguageInfo(for: open.languageTag),
+                   !detected.contains(info.pack) {
+                    detected.append(info.pack)
+                }
+            }
+        }
+        return detected
+    }
+
+    private func openingFence(in line: String) -> (fence: String, languageTag: String)? {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         guard let first = trimmed.first, first == "`" || first == "~" else {
             return nil
         }
         let fence = trimmed.prefix(while: { $0 == first })
-        return fence.count >= 3 ? String(fence) : nil
+        guard fence.count >= 3 else { return nil }
+        let remainder = trimmed.dropFirst(fence.count)
+            .drop(while: { $0 == " " || $0 == "\t" })
+        let tag = remainder.prefix(while: { !$0.isWhitespace && $0 != "`" })
+        return (String(fence), String(tag).lowercased())
     }
 
     private func closesFence(_ line: String, openedBy fence: String) -> Bool {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         return trimmed.count >= fence.count && trimmed.allSatisfy { $0 == fence.first }
+    }
+
+    private static let countWords = [
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+        "eighteen", "nineteen", "twenty"
+    ]
+
+    private static let codeLanguageTable: [String: (pack: String, spoken: String)] = {
+        let specs: [(pack: String, spoken: String, tags: [String])] = [
+            ("typescript", "Typescript", ["ts", "tsx", "typescript", "mts", "cts"]),
+            ("javascript", "Javascript", ["js", "jsx", "javascript", "mjs", "cjs", "node"]),
+            ("python", "Python", ["py", "python", "python3", "ipython"]),
+            ("shell", "shell", ["sh", "bash", "zsh", "shell", "console", "fish", "powershell", "ps1"]),
+            ("swift", "Swift", ["swift"]),
+            ("rust", "Rust", ["rs", "rust"]),
+            ("go", "Go", ["go", "golang"]),
+            ("java", "Java", ["java"]),
+            ("kotlin", "Kotlin", ["kt", "kotlin"]),
+            ("ruby", "Ruby", ["rb", "ruby"]),
+            ("c", "C", ["c", "h"]),
+            ("cpp", "C plus plus", ["cpp", "c++", "cc", "hpp", "cxx"]),
+            ("csharp", "C sharp", ["cs", "csharp", "c#"]),
+            ("php", "P H P", ["php"]),
+            ("sql", "S Q L", ["sql"]),
+            ("html", "H T M L", ["html", "xml", "svg"]),
+            ("css", "C S S", ["css", "scss", "sass", "less"]),
+            ("json", "jay son", ["json", "jsonc", "json5"]),
+            ("yaml", "yammel", ["yaml", "yml"]),
+            ("toml", "tom ul", ["toml"]),
+            ("markdown", "markdown", ["md", "markdown", "mdx"]),
+            ("diff", "diff", ["diff", "patch"])
+        ]
+        var table: [String: (pack: String, spoken: String)] = [:]
+        for spec in specs {
+            for tag in spec.tags {
+                table[tag] = (spec.pack, spec.spoken)
+            }
+        }
+        return table
+    }()
+
+    private static func codeLanguageInfo(
+        for tag: String
+    ) -> (pack: String, spoken: String)? {
+        codeLanguageTable[tag.lowercased()]
+    }
+
+    private static func spokenCount(_ count: Int) -> String {
+        if count >= 1, count <= countWords.count {
+            return countWords[count - 1]
+        }
+        return "\(count)"
+    }
+
+    private static func codeBlockSummary(
+        languageTag: String,
+        lineCount: Int
+    ) -> String {
+        let spoken = codeLanguageInfo(for: languageTag)?.spoken ?? "code"
+        if lineCount <= 0 {
+            return "Empty \(spoken) block."
+        }
+        let unit = lineCount == 1 ? "line" : "lines"
+        return "\(spokenCount(lineCount)) \(unit) of \(spoken)."
+    }
+
+    private func isTableLine(_ line: String) -> Bool {
+        line.contains("|") && hasMatch(Regex.tableRow, in: line)
+    }
+
+    private func isTableRule(_ line: String) -> Bool {
+        line.contains("-") && line.contains("|") && hasMatch(Regex.tableRule, in: line)
+    }
+
+    private func hasMarkdownTable(_ input: String) -> Bool {
+        guard input.contains("|"), input.contains("-") else { return false }
+        let lines = input.components(separatedBy: "\n")
+        guard lines.count >= 2 else { return false }
+        var fence: String?
+        for index in 0..<(lines.count - 1) {
+            let line = lines[index]
+            if let open = fence {
+                if closesFence(line, openedBy: open) { fence = nil }
+                continue
+            }
+            if let open = openingFence(in: line) {
+                fence = open.fence
+                continue
+            }
+            if isTableLine(line), isTableRule(lines[index + 1]) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private func summarizeMarkdownTable(
+        headerLine: String,
+        rowCount: Int
+    ) -> String {
+        let columns = extractTableColumns(from: headerLine)
+        let size = rowCount == 0
+            ? ""
+            : ", \(Self.spokenCount(rowCount)) \(rowCount == 1 ? "row" : "rows")"
+        let columnSummary = columns.isEmpty ? "" : ": \(columns.joined(separator: ", "))"
+        return "A table\(size)\(columnSummary)."
+    }
+
+    private func extractTableColumns(from row: String) -> [String] {
+        var trimmed = row.trimmingCharacters(in: .whitespaces)
+        if trimmed.hasPrefix("|") {
+            trimmed.removeFirst()
+        }
+        if trimmed.hasSuffix("|"), !trimmed.hasSuffix("\\|") {
+            trimmed.removeLast()
+        }
+        var rawCells: [String] = []
+        var current = ""
+        var escaped = false
+        for ch in trimmed {
+            if escaped {
+                current.append(ch)
+                escaped = false
+            } else if ch == "\\" {
+                escaped = true
+            } else if ch == "|" {
+                rawCells.append(current)
+                current = ""
+            } else {
+                current.append(ch)
+            }
+        }
+        if escaped {
+            current.append("\\")
+        }
+        rawCells.append(current)
+
+        return rawCells.compactMap { cell in
+            let cleaned = cleanMarkdownCodeSpans(cell.trimmingCharacters(in: .whitespaces))
+                .trimmingCharacters(in: CharacterSet(charactersIn: ".:"))
+                .trimmingCharacters(in: .whitespaces)
+            guard !cleaned.isEmpty else { return nil }
+            let lower = cleaned.lowercased()
+            if lower == "#" || lower == "no" || lower == "n" {
+                return nil
+            }
+            return cleaned
+        }
+    }
+
+    private func shortenBareURLsOutsideCodeFences(in input: String) -> String {
+        guard input.contains("://") else { return input }
+        var fence: String?
+        return input.components(separatedBy: "\n").map { line in
+            if let open = fence {
+                if closesFence(line, openedBy: open) { fence = nil }
+                return line
+            }
+            if let open = openingFence(in: line) {
+                fence = open.fence
+                return line
+            }
+            return shortenBareURLs(in: line)
+        }.joined(separator: "\n")
+    }
+
+    private func shortenBareURLs(in input: String) -> String {
+        guard input.contains("://") else { return input }
+        var working = replaceURLMatches(
+            in: input,
+            using: Regex.angleURL,
+            captureGroup: 1
+        )
+        working = replaceURLMatches(
+            in: working,
+            using: Regex.bareURL,
+            captureGroup: 0
+        )
+        return working
+    }
+
+    private func replaceURLMatches(
+        in input: String,
+        using expression: NSRegularExpression,
+        captureGroup: Int
+    ) -> String {
+        let matches = expression.matches(
+            in: input,
+            range: NSRange(input.startIndex..., in: input)
+        )
+        guard !matches.isEmpty else { return input }
+        var output = ""
+        output.reserveCapacity(input.utf8.count)
+        var cursor = input.startIndex
+        for match in matches {
+            guard let fullRange = Range(match.range, in: input),
+                  let urlRange = Range(match.range(at: captureGroup), in: input) else {
+                continue
+            }
+            output += input[cursor..<fullRange.lowerBound]
+            let urlString = String(input[urlRange])
+            output += Self.siteOf(urlString)
+            cursor = fullRange.upperBound
+        }
+        output += input[cursor...]
+        return output
+    }
+
+    private static func siteOf(_ url: String) -> String {
+        guard let schemeRange = url.range(of: "://") else { return url }
+        let afterScheme = url[schemeRange.upperBound...]
+        let authorityEnd = afterScheme.firstIndex(where: { $0 == "/" || $0 == "?" || $0 == "#" })
+            ?? afterScheme.endIndex
+        var host = String(afterScheme[..<authorityEnd])
+        if let atIndex = host.lastIndex(of: "@") {
+            host = String(host[host.index(after: atIndex)...])
+        }
+        if host.lowercased().hasPrefix("www.") {
+            host = String(host.dropFirst(4))
+        }
+        if let colonIndex = host.lastIndex(of: ":"),
+           !host.hasPrefix("["),
+           host[host.index(after: colonIndex)...].allSatisfy(\.isNumber) {
+            host = String(host[..<colonIndex])
+        }
+        return host.isEmpty ? url : host
     }
 
     private func normalize(_ input: String) -> String {

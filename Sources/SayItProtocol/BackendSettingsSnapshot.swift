@@ -26,6 +26,11 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
     public var textCleaningStripCodeBlocks: Bool
     public var textCleaningStripSpecialCharacters: Bool
     public var textCleaningNormalizeWhitespace: Bool
+    public var textCleaningSummarizeCodeBlocks: Bool
+    public var textCleaningSummarizeMarkdownTables: Bool
+    public var textCleaningShortenURLs: Bool
+    public var pronunciationDictionaryEnabled: Bool
+    public var pronunciationSplitIdentifiers: Bool
 
     public init(
         activeModelID: String = "kokoro-bf16",
@@ -52,7 +57,12 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         textCleaningStripHTML: Bool = true,
         textCleaningStripCodeBlocks: Bool = true,
         textCleaningStripSpecialCharacters: Bool = true,
-        textCleaningNormalizeWhitespace: Bool = true
+        textCleaningNormalizeWhitespace: Bool = true,
+        textCleaningSummarizeCodeBlocks: Bool = false,
+        textCleaningSummarizeMarkdownTables: Bool = false,
+        textCleaningShortenURLs: Bool = false,
+        pronunciationDictionaryEnabled: Bool = false,
+        pronunciationSplitIdentifiers: Bool = false
     ) {
         self.activeModelID = activeModelID
         self.activeVoice = activeVoice
@@ -80,6 +90,12 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         self.textCleaningStripSpecialCharacters =
             textCleaningStripSpecialCharacters
         self.textCleaningNormalizeWhitespace = textCleaningNormalizeWhitespace
+        self.textCleaningSummarizeCodeBlocks = textCleaningSummarizeCodeBlocks
+        self.textCleaningSummarizeMarkdownTables =
+            textCleaningSummarizeMarkdownTables
+        self.textCleaningShortenURLs = textCleaningShortenURLs
+        self.pronunciationDictionaryEnabled = pronunciationDictionaryEnabled
+        self.pronunciationSplitIdentifiers = pronunciationSplitIdentifiers
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -108,6 +124,11 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         case textCleaningStripCodeBlocks
         case textCleaningStripSpecialCharacters
         case textCleaningNormalizeWhitespace
+        case textCleaningSummarizeCodeBlocks
+        case textCleaningSummarizeMarkdownTables
+        case textCleaningShortenURLs
+        case pronunciationDictionaryEnabled
+        case pronunciationSplitIdentifiers
     }
 
     public init(from decoder: any Decoder) throws {
@@ -215,5 +236,25 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
             Bool.self,
             forKey: .textCleaningNormalizeWhitespace
         ) ?? true
+        textCleaningSummarizeCodeBlocks = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .textCleaningSummarizeCodeBlocks
+        ) ?? false
+        textCleaningSummarizeMarkdownTables = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .textCleaningSummarizeMarkdownTables
+        ) ?? false
+        textCleaningShortenURLs = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .textCleaningShortenURLs
+        ) ?? false
+        pronunciationDictionaryEnabled = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .pronunciationDictionaryEnabled
+        ) ?? false
+        pronunciationSplitIdentifiers = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .pronunciationSplitIdentifiers
+        ) ?? false
     }
 }

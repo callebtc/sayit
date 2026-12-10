@@ -17,6 +17,11 @@ public struct CleanedText: Codable, Equatable, Sendable {
     /// remain decodable.
     public let paragraphBreakStartOffsets: [Int]?
 
+    /// Normalized programming-language pack names detected from fenced code
+    /// blocks during cleanup (in order of first appearance). Optional so older
+    /// stored records remain decodable.
+    public let detectedCodeLanguages: [String]?
+
     public init(
         text: String,
         title: String,
@@ -24,7 +29,8 @@ public struct CleanedText: Codable, Equatable, Sendable {
         cleanupSummary: CleanupSummary,
         requiresLongTextConfirmation: Bool,
         listItemStartOffsets: [Int]? = nil,
-        paragraphBreakStartOffsets: [Int]? = nil
+        paragraphBreakStartOffsets: [Int]? = nil,
+        detectedCodeLanguages: [String]? = nil
     ) {
         self.text = text
         self.title = title
@@ -34,5 +40,6 @@ public struct CleanedText: Codable, Equatable, Sendable {
         self.requiresLongTextConfirmation = requiresLongTextConfirmation
         self.listItemStartOffsets = listItemStartOffsets
         self.paragraphBreakStartOffsets = paragraphBreakStartOffsets
+        self.detectedCodeLanguages = detectedCodeLanguages
     }
 }

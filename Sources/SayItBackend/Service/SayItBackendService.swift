@@ -1605,7 +1605,14 @@ public final class SayItBackendService: SayItService {
 
         do {
             let payload = try payload(for: pending.submission)
-            let cleaned = try await textCleaner.ingest(payload)
+            let cleaningOptions = Self.resolvedCleaningOptions(
+                for: pending.submission,
+                settings: settingsStore.value
+            )
+            let cleaned = try await textCleaner.ingest(
+                payload,
+                options: cleaningOptions
+            )
             try Task.checkCancellation()
             if var job = jobsByID[id] {
                 job.title = cleaned.title
@@ -1794,6 +1801,23 @@ public final class SayItBackendService: SayItService {
         let voiceDescription = model.capabilities.voiceDescription
             ? resolvedVoice.preset ?? customVoiceDescription
             : customVoiceDescription
+        let pronunciationOptions = resolvedPronunciationOptions(
+            for: submission,
+            settings: settings
+        )
+        if pronunciationOptions.isEnabled,
+           let userURL = pronunciationOptions.userDictionaryURL,
+           let warning = PronunciationDictionaryLoader().loadUserLayer(from: userURL).warning {
+            await diagnostics.record(
+                DiagnosticEvent(
+                    severity: .warning,
+                    category: .ingestion,
+                    code: "pronunciation.user_dictionary_invalid"
+                )
+            )
+            diagnosticsRevision &+= 1
+            _ = warning
+        }
         let request = SpeechRequest(
             id: id,
             cleanedText: cleaned,
@@ -1810,6 +1834,7 @@ public final class SayItBackendService: SayItService {
             voiceProfileName: resolvedVoice.profileName,
             voiceTuning: resolvedVoice.tuning,
             speakingPace: model.supportsNativeSpeakingPace ? pace : .natural,
+            pronunciationOptions: pronunciationOptions,
             source: submission.source.triggerSource
         )
         activeRequest = request
@@ -3252,7 +3277,9 @@ public final class SayItBackendService: SayItService {
                 voiceSelection: item.serviceSnapshot.voiceSelection,
                 language: item.language,
                 queuePolicy: .replaceAll,
-                permitsLongText: true
+                permitsLongText: true,
+                textPreprocessingMode: .raw,
+                pronunciationDictionaryEnabled: settingsStore.value.pronunciationDictionaryEnabled
             )
         )
     }
@@ -3282,7 +3309,9 @@ public final class SayItBackendService: SayItService {
                 modelID: id.rawValue,
                 language: context.language,
                 queuePolicy: .replaceAll,
-                permitsLongText: true
+                permitsLongText: true,
+                textPreprocessingMode: .raw,
+                pronunciationDictionaryEnabled: settingsStore.value.pronunciationDictionaryEnabled
             )
         )
     }
@@ -3492,7 +3521,7 @@ public final class SayItBackendService: SayItService {
         )
     }
 
-    private static func textCleaningOptions(
+    private nonisolated static func textCleaningOptions(
         from settings: BackendSettingsSnapshot
     ) -> TextCleaningOptions {
         TextCleaningOptions(
@@ -3501,7 +3530,72 @@ public final class SayItBackendService: SayItService {
             stripHTML: settings.textCleaningStripHTML,
             stripCodeBlocks: settings.textCleaningStripCodeBlocks,
             stripSpecialCharacters: settings.textCleaningStripSpecialCharacters,
-            normalizeWhitespace: settings.textCleaningNormalizeWhitespace
+            normalizeWhitespace: settings.textCleaningNormalizeWhitespace,
+            summarizeCodeBlocks: settings.textCleaningSummarizeCodeBlocks,
+            summarizeMarkdownTables: settings.textCleaningSummarizeMarkdownTables,
+            shortenURLs: settings.textCleaningShortenURLs
+        )
+    }
+
+    nonisolated static func resolvedCleaningOptions(
+        for submission: SpeechSubmission,
+        settings: BackendSettingsSnapshot
+    ) -> TextCleaningOptions {
+        switch submission.textPreprocessingMode {
+        case .raw:
+            return TextCleaningOptions(isEnabled: false)
+        case .standard:
+            var options = textCleaningOptions(from: settings)
+            options.isEnabled = true
+            options.summarizeCodeBlocks = false
+            options.summarizeMarkdownTables = false
+            options.shortenURLs = false
+            return options
+        case .developer:
+            var options = textCleaningOptions(from: settings)
+            options.isEnabled = true
+            options.stripMarkdown = true
+            options.stripCodeBlocks = true
+            options.summarizeCodeBlocks = true
+            options.summarizeMarkdownTables = true
+            options.shortenURLs = true
+            return options
+        case nil:
+            return textCleaningOptions(from: settings)
+        }
+    }
+
+    private func resolvedPronunciationOptions(
+        for submission: SpeechSubmission,
+        settings: BackendSettingsSnapshot
+    ) -> PronunciationOptions {
+        let isEnabled: Bool
+        if let explicit = submission.pronunciationDictionaryEnabled {
+            isEnabled = explicit
+        } else {
+            switch submission.textPreprocessingMode {
+            case .raw, .standard:
+                isEnabled = false
+            case .developer:
+                isEnabled = true
+            case nil:
+                isEnabled = settings.pronunciationDictionaryEnabled
+            }
+        }
+        let splitIdentifiers: Bool = switch submission.textPreprocessingMode {
+        case .developer:
+            true
+        case .raw, .standard:
+            false
+        case nil:
+            settings.pronunciationSplitIdentifiers
+        }
+        return PronunciationOptions(
+            isEnabled: isEnabled,
+            splitIdentifiers: splitIdentifiers,
+            userDictionaryURL: PronunciationDictionaryLoader.defaultUserDictionaryURL(
+                in: directories
+            )
         )
     }
 
