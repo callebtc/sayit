@@ -94,10 +94,10 @@ struct SynthesisActorTests {
 
         The second paragraph continues with a distinct subject, enough words to require several safe synthesis requests, and a clear ending.
         """
-        let chunks = SynthesisActor.orpheusChunker.chunks(
-            for: text,
-            separatesParagraphs: true
-        )
+        let chunks = SynthesisActor.boundedChunker(
+            TextChunker(),
+            characterLimit: SynthesisActor.orpheusCharacterLimit
+        ).chunks(for: text)
 
         #expect(chunks.count >= 3)
         #expect(chunks.allSatisfy { $0.text.count <= 120 })
@@ -207,10 +207,10 @@ struct SynthesisActorTests {
             repeating: "This sentence keeps Ming generation safely inside its step budget.",
             count: 8
         ).joined(separator: " ")
-        let chunks = SynthesisActor.mingChunker.chunks(
-            for: paragraph,
-            separatesParagraphs: true
-        )
+        let chunks = SynthesisActor.boundedChunker(
+            TextChunker(),
+            characterLimit: SynthesisActor.mingCharacterLimit
+        ).chunks(for: paragraph)
         #expect(chunks.count > 1)
         #expect(chunks.allSatisfy { $0.text.count <= 240 })
         #expect(SynthesisActor.normalizedMingLanguage("en-US") == "en")
@@ -226,9 +226,9 @@ struct SynthesisActorTests {
         )
         let boundedLarge = SynthesisActor.boundedChunker(
             oversizedConfigured,
-            ceiling: SynthesisActor.zonos3Chunker
+            characterLimit: SynthesisActor.zonos3CharacterLimit
         )
-        #expect(boundedLarge.targetCharacterCount == 300)
+        #expect(boundedLarge.targetCharacterCount == 450)
         #expect(boundedLarge.hardCharacterLimit == 450)
 
         let compactConfigured = TextChunker(
@@ -237,7 +237,7 @@ struct SynthesisActorTests {
         )
         let boundedCompact = SynthesisActor.boundedChunker(
             compactConfigured,
-            ceiling: SynthesisActor.zonos3Chunker
+            characterLimit: SynthesisActor.zonos3CharacterLimit
         )
         #expect(boundedCompact.targetCharacterCount == 150)
         #expect(boundedCompact.hardCharacterLimit == 450)
@@ -245,15 +245,12 @@ struct SynthesisActorTests {
         let longText = """
         \(Array(repeating: "This long paragraph stays well inside ZONOS3's reliable utterance window.", count: 10).joined(separator: " "))
 
-        \(Array(repeating: "The second paragraph starts on a fresh chunk without merging across paragraph breaks.", count: 8).joined(separator: " "))
+        \(Array(repeating: "The second paragraph continues after the first without exceeding the limit.", count: 8).joined(separator: " "))
         """
-        let chunks = boundedLarge.chunks(
-            for: longText,
-            separatesParagraphs: true
-        )
+        let chunks = boundedLarge.chunks(for: longText)
         #expect(chunks.count >= 4)
         #expect(chunks.allSatisfy { $0.text.count <= 450 })
-        #expect(chunks.contains { $0.startsParagraph && $0.text.hasPrefix("The second paragraph") })
+        #expect(chunks.contains { $0.text.contains("The second paragraph") })
         #expect(
             chunks.flatMap { $0.text.split(whereSeparator: \.isWhitespace) }
                 == longText.split(whereSeparator: \.isWhitespace)
@@ -267,44 +264,119 @@ struct SynthesisActorTests {
         #expect(SynthesisActor.resolvedZonos3Speed(for: .faster) == 1.25)
     }
 
-    @Test("Model chunk ceilings bound every token-capped architecture against oversized blocks")
-    func modelChunkCeilingsCoverTokenCappedArchitectures() throws {
+    @Test("Capped models pack short paragraphs into shared model calls up to their limit")
+    func cappedModelsPackParagraphsUpToLimit() {
+        // Mirrors an article with short paragraphs and one long paragraph.
+        let paragraphs = [
+            "This first paragraph sets the scene in a single sentence of moderate length for the reader.",
+            "The second paragraph is short. It adds one more thought.",
+            Array(
+                repeating: "The third paragraph keeps going with several sentences of similar length.",
+                count: 6
+            ).joined(separator: " "),
+            "A closing paragraph wraps everything up.",
+            "One more short paragraph follows it."
+        ]
+        let text = paragraphs.joined(separator: "\n\n")
+        let configured = TextChunker(targetCharacterCount: 1_700, hardCharacterLimit: 2_050)
+        let limit = SynthesisActor.zonos3CharacterLimit
+        let chunks = SynthesisActor.boundedChunker(configured, characterLimit: limit)
+            .chunks(for: text)
+
+        #expect(chunks.allSatisfy { $0.text.count <= limit })
+        // The first two short paragraphs share one generation instead of two.
+        #expect(chunks[0].text.contains("It adds one more thought."))
+        // The two trailing short paragraphs share a generation, packed after the
+        // end of the long paragraph rather than each starting a new one.
+        #expect(chunks.last?.text.contains("A closing paragraph wraps everything up.") == true)
+        #expect(chunks.last?.text.hasSuffix("One more short paragraph follows it.") == true)
+        // Packing to the limit leaves fewer calls than one per paragraph or sentence.
+        #expect(chunks.count < paragraphs.count)
+        // Every block except the last is filled past the old 300-character target
+        // whenever the next sentence would still have fit.
+        for (current, next) in zip(chunks, chunks.dropFirst()) {
+            let firstSentenceOfNext = next.text.split(separator: ".", maxSplits: 1).first?.count ?? 0
+            #expect(current.text.count + 2 + firstSentenceOfNext > limit)
+        }
+        #expect(
+            chunks.flatMap { $0.text.split(whereSeparator: \.isWhitespace) }
+                == text.split(whereSeparator: \.isWhitespace)
+        )
+    }
+
+    @Test("Model character limits bound every token-capped architecture against oversized blocks")
+    func modelCharacterLimitsCoverTokenCappedArchitectures() throws {
         let oversized = TextChunker(
             targetCharacterCount: 1_714,
             hardCharacterLimit: 2_064
         )
-        let expected: [(String, Int, Int)] = [
-            ("orpheus", 90, 120),
-            ("llama_tts", 90, 120),
-            ("qwen3", 90, 120),
-            ("irodori_tts", 140, 200),
-            ("ming_dense", 160, 240),
-            ("ming_tiny", 160, 240),
-            ("chatterbox", 220, 300),
-            ("chatterbox_turbo", 220, 300),
-            ("echo_tts", 220, 300),
-            ("breeze_tts", 220, 300),
-            ("indextts", 220, 300),
-            ("zonos3", 300, 450),
-            ("higgs_audio_v3", 300, 450),
-            ("csm", 450, 650),
-            ("vibevoice_streaming", 450, 650)
+        let expected: [(String, Int)] = [
+            ("orpheus", 120),
+            ("llama_tts", 120),
+            ("qwen3", 120),
+            ("irodori_tts", 200),
+            ("ming_dense", 240),
+            ("ming_tiny", 240),
+            ("chatterbox", 300),
+            ("chatterbox_turbo", 300),
+            ("echo_tts", 300),
+            ("breeze_tts", 300),
+            ("indextts", 300),
+            ("zonos3", 450),
+            ("higgs_audio_v3", 450),
+            ("csm", 650),
+            ("vibevoice_streaming", 650)
         ]
-        for (modelType, target, hard) in expected {
-            let ceiling = try #require(
-                SynthesisActor.modelChunkCeiling(forModelType: modelType),
-                "Missing chunk ceiling for \(modelType)"
+        for (modelType, limit) in expected {
+            let modelLimit = try #require(
+                SynthesisActor.modelCharacterLimit(forModelType: modelType),
+                "Missing character limit for \(modelType)"
             )
-            let bounded = SynthesisActor.boundedChunker(oversized, ceiling: ceiling)
-            #expect(bounded.targetCharacterCount == target, "Target mismatch for \(modelType)")
-            #expect(bounded.hardCharacterLimit == hard, "Hard limit mismatch for \(modelType)")
+            #expect(modelLimit == limit, "Limit mismatch for \(modelType)")
+            let bounded = SynthesisActor.boundedChunker(oversized, characterLimit: modelLimit)
+            #expect(bounded.targetCharacterCount == limit, "Target mismatch for \(modelType)")
+            #expect(bounded.hardCharacterLimit == limit, "Hard limit mismatch for \(modelType)")
         }
         for unbounded in ["kokoro", "qwen3_tts", "pocket_tts", "phonon", "voxtral_tts", "voxcpm2"] {
             #expect(
-                SynthesisActor.modelChunkCeiling(forModelType: unbounded) == nil,
-                "Unexpected ceiling for \(unbounded)"
+                SynthesisActor.modelCharacterLimit(forModelType: unbounded) == nil,
+                "Unexpected limit for \(unbounded)"
             )
         }
+    }
+
+    @Test("Separate model calls pause at paragraphs and sentence ends but not mid-sentence")
+    func boundaryPausesBetweenModelCalls() {
+        func frames(paragraph: Bool, listItem: Bool = false, sentenceEnd: Bool) -> Int {
+            SynthesisActor.boundaryPauseFrameCount(
+                sampleRate: 1_000,
+                paragraphPause: 0.2,
+                startsParagraph: paragraph,
+                startsListItem: listItem,
+                followsSentenceEnd: sentenceEnd
+            )
+        }
+        #expect(frames(paragraph: true, sentenceEnd: true) == 200)
+        #expect(frames(paragraph: true, sentenceEnd: false) == 200)
+        #expect(frames(paragraph: false, listItem: true, sentenceEnd: false) == 250)
+        #expect(frames(paragraph: false, sentenceEnd: true) == 100)
+        #expect(frames(paragraph: false, sentenceEnd: false) == 0)
+        #expect(SynthesisActor.boundaryPauseFrameCount(
+            sampleRate: 1_000,
+            paragraphPause: 0,
+            startsParagraph: false,
+            startsListItem: false,
+            followsSentenceEnd: true
+        ) == 0)
+
+        #expect(SynthesisActor.endsSentence("It ends here."))
+        #expect(SynthesisActor.endsSentence("Did it end?  "))
+        #expect(SynthesisActor.endsSentence("He said \"stop!\""))
+        #expect(SynthesisActor.endsSentence("(as noted above.)"))
+        #expect(SynthesisActor.endsSentence("\u{6587}\u{3002}"))
+        #expect(!SynthesisActor.endsSentence("which continues,"))
+        #expect(!SynthesisActor.endsSentence("a clause cut at a space"))
+        #expect(!SynthesisActor.endsSentence(""))
     }
 
     @Test("Pre-cancelled synthesis or voice-sample caller does not preempt active operation")

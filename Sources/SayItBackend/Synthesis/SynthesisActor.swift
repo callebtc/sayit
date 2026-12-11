@@ -22,44 +22,35 @@ actor SynthesisActor: BackendSpeechSynthesizing {
     private static let dramaFastStartFirstChunkThreshold = 95
     private static let qwenFastStartFirstChunkTarget = 60
     private static let qwenFastStartFirstChunkThreshold = 95
+    // Per-architecture ceilings on characters per model call. Each value is the
+    // longest text the architecture reliably finishes in one generation; the
+    // chunker packs whole sentences up to it, so every limit doubles as both the
+    // packing target and the hard split point.
+    //
     // MLX Audio caps Orpheus and Vyvo (SNAC) at 1,200 audio tokens, roughly 15 seconds.
     // Short inputs let each request reach EOS instead of truncating mid-block.
-    static let orpheusChunker = TextChunker(
-        targetCharacterCount: 90,
-        hardCharacterLimit: 120
-    )
+    static let orpheusCharacterLimit = 120
     // Irodori caps each DiT pass at 30 s and silently truncates past 256 text
     // tokens; keep chunks small enough for Japanese and CJK text density too.
-    static let irodoriChunker = TextChunker(
-        targetCharacterCount: 140,
-        hardCharacterLimit: 200
-    )
+    static let irodoriCharacterLimit = 200
     // Ming 3.0 Tiny caps at 250 decode steps (~20 s) and Ming 3.0 0.5B caps
     // combined prompt + patch positions at 512. Keep chunks bounded so long
     // passages complete cleanly instead of truncating mid-paragraph.
-    static let mingChunker = TextChunker(
-        targetCharacterCount: 160,
-        hardCharacterLimit: 240
-    )
+    static let mingCharacterLimit = 240
     // Echo (~29.7 s / 768 bytes), Chatterbox (~30.7 s at 768 tokens without
     // prompt tokens), Breeze (60 s across CJK/English), and IndexTTS
     // (maxTextTokens / maxMelTokens) silently truncate or drift on longer blocks.
-    static let shortUtteranceChunker = TextChunker(
-        targetCharacterCount: 220,
-        hardCharacterLimit: 300
-    )
+    static let shortUtteranceCharacterLimit = 300
     // ZONOS3-Mini (2,000 frames without LACI rollback) and Higgs Audio v3
     // (2,048 frames ≈ 82 s across English/Chinese) stay reliable within ~20-30 s.
-    static let zonos3Chunker = TextChunker(
-        targetCharacterCount: 300,
-        hardCharacterLimit: 450
-    )
+    static let zonos3CharacterLimit = 450
     // Marvis/CSM (750 frames = 60 s) and VibeVoice Realtime (512 frames = 68 s)
     // handle standard blocks cleanly but truncate when users raise block size.
-    static let oneMinuteChunker = TextChunker(
-        targetCharacterCount: 450,
-        hardCharacterLimit: 650
-    )
+    static let oneMinuteCharacterLimit = 650
+    // Separate model calls that meet at a sentence end get this fraction of the
+    // paragraph pause, so sentences from independent generations do not run
+    // together while a single generation's own sentence rhythm stays untouched.
+    static let sentenceJoinPauseFraction = 0.5
     // ZONOS3's speaking_rate condition maps 1.5x (22.79 UTF-8 bytes/s) into
     // tail bucket 27/30, which destabilizes decoding and triggers early EOA.
     // 1.25x (bucket 23/30) stays reliably aligned across voices.
@@ -158,6 +149,35 @@ actor SynthesisActor: BackendSpeechSynthesizing {
     ) -> Int {
         let minimumPause = startsListItem ? minimumListItemPause : 0
         return Int(sampleRate * max(paragraphPause, minimumPause))
+    }
+
+    /// Silence inserted before a model call's first audio. Paragraph and list
+    /// starts get the paragraph pause, a call that resumes after a sentence end
+    /// gets a shorter pause, and mid-sentence joins stay seamless.
+    static func boundaryPauseFrameCount(
+        sampleRate: Double,
+        paragraphPause: Double,
+        startsParagraph: Bool,
+        startsListItem: Bool,
+        followsSentenceEnd: Bool
+    ) -> Int {
+        if startsParagraph || startsListItem {
+            return pauseFrameCount(
+                sampleRate: sampleRate,
+                paragraphPause: paragraphPause,
+                startsListItem: startsListItem
+            )
+        }
+        guard followsSentenceEnd else { return 0 }
+        return Int(sampleRate * paragraphPause * sentenceJoinPauseFraction)
+    }
+
+    /// Whether text ends a sentence, ignoring trailing quotes and brackets.
+    static func endsSentence(_ text: String) -> Bool {
+        let closers: Set<Character> = ["\"", "'", "\u{201D}", "\u{2019}", ")", "]", "}", "\u{00BB}"]
+        let terminal = text.reversed().first { !$0.isWhitespace && !closers.contains($0) }
+        guard let terminal else { return false }
+        return ".!?\u{2026}\u{3002}\u{FF01}\u{FF1F}".contains(terminal)
     }
 
     func synthesize(
@@ -724,17 +744,14 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         )
         let modelTypeLower = request.model.modelType.lowercased()
         let activeChunker: TextChunker
-        let separatesParagraphs: Bool
-        if let ceiling = Self.modelChunkCeiling(forModelType: modelTypeLower) {
-            activeChunker = Self.boundedChunker(
-                chunker,
-                ceiling: ceiling
-            )
-            separatesParagraphs = true
+        if let limit = Self.modelCharacterLimit(forModelType: modelTypeLower) {
+            activeChunker = Self.boundedChunker(chunker, characterLimit: limit)
         } else {
             activeChunker = chunker
-            separatesParagraphs = request.voiceMode == .randomPerParagraph
         }
+        // Paragraphs share a model call whenever they fit; only random voices
+        // need each paragraph to be its own generation.
+        let separatesParagraphs = request.voiceMode == .randomPerParagraph
         var chunks = try activeChunker.chunks(
             for: request.cleanedText.text,
             separatesParagraphs: separatesParagraphs,
@@ -838,6 +855,16 @@ actor SynthesisActor: BackendSpeechSynthesizing {
             var initialAudioDuration = 0.0
             var recentDeliveries: [(seconds: Double, audio: Double)] = []
             let conditionerBeforeChunk = conditioner
+            let boundaryPauseFrames = Self.boundaryPauseFrameCount(
+                sampleRate: Double(loadedModel.sampleRate),
+                paragraphPause: paragraphPause,
+                startsParagraph: chunk.startsParagraph,
+                startsListItem: listItemStartOffsets.contains(
+                    chunk.sourceRange.lowerBound
+                ),
+                followsSentenceEnd: chunkCursor > 0
+                    && Self.endsSentence(chunks[chunkCursor - 1].text)
+            )
             let usesReference = referenceAudio != nil
                 && request.voiceMode != .randomPerParagraph
             let voiceArgument = embeddingVoice ?? (usesReference
@@ -868,27 +895,17 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                         selfAnchorSamples.append(contentsOf: samples)
                     }
 
-                    let pauseFrameCount = chunk.startsParagraph
-                        && generatedSamples > 0
-                        && chunkSamples == 0
-                        ? Self.pauseFrameCount(
-                            sampleRate: Double(loadedModel.sampleRate),
-                            paragraphPause: paragraphPause,
-                            startsListItem: listItemStartOffsets.contains(
-                                chunk.sourceRange.lowerBound
-                            )
-                        )
+                    let pauseFrameCount = generatedSamples > 0 && chunkSamples == 0
+                        ? boundaryPauseFrames
                         : 0
                     let speechStartFrames = conditioner.speechStartFrameOffset(
                         logicalChunkIndex: completedChunkCount,
-                        startsParagraph: chunk.startsParagraph,
-                        paragraphPauseFrameCount: pauseFrameCount
+                        pauseFrameCount: pauseFrameCount
                     )
                     let conditioned = try conditioner.append(
                         samples,
                         logicalChunkIndex: completedChunkCount,
-                        startsParagraph: chunk.startsParagraph,
-                        paragraphPauseFrameCount: pauseFrameCount
+                        pauseFrameCount: pauseFrameCount
                     )
                     guard !conditioned.isEmpty else { return }
 
@@ -1425,42 +1442,45 @@ actor SynthesisActor: BackendSpeechSynthesizing {
         }
     }
 
-    static func modelChunkCeiling(forModelType modelType: String) -> TextChunker? {
+    static func modelCharacterLimit(forModelType modelType: String) -> Int? {
         switch modelType.lowercased() {
         case "orpheus", "orpheus_tts", "llama_tts", "llama3_tts", "llama3", "llama",
              "qwen3", "qwen":
-            orpheusChunker
+            orpheusCharacterLimit
         case "irodori_tts", "irodori":
-            irodoriChunker
+            irodoriCharacterLimit
         case "ming_dense", "dense", "ming_tiny", "lingv3_tts":
-            mingChunker
+            mingCharacterLimit
         case "chatterbox", "chatterbox_tts", "chatterbox_turbo",
              "echo_tts", "echo",
              "breeze_tts", "breeze",
              "indextts", "index_tts":
-            shortUtteranceChunker
+            shortUtteranceCharacterLimit
         case "zonos3", "zonos3_mini",
              "higgs_audio_v3", "higgs_multimodal_qwen3":
-            zonos3Chunker
+            zonos3CharacterLimit
         case "csm", "sesame", "vibevoice_streaming":
-            oneMinuteChunker
+            oneMinuteCharacterLimit
         default:
             nil
         }
     }
 
+    /// Caps the configured chunker at a model's character limit. The limit is
+    /// both target and hard split point, so blocks pack whole sentences up to
+    /// it instead of stopping well short and adding avoidable model calls.
     static func boundedChunker(
         _ configured: TextChunker,
-        ceiling: TextChunker
+        characterLimit: Int
     ) -> TextChunker {
         TextChunker(
             targetCharacterCount: min(
                 configured.targetCharacterCount,
-                ceiling.targetCharacterCount
+                characterLimit
             ),
             hardCharacterLimit: min(
                 configured.hardCharacterLimit,
-                ceiling.hardCharacterLimit
+                characterLimit
             )
         )
     }

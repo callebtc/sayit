@@ -30,15 +30,13 @@ struct PCMStreamConditionerTests {
             output += try conditioner.append(
                 [Float](repeating: 0.5, count: 100),
                 logicalChunkIndex: index,
-                startsParagraph: chunk.startsParagraph,
-                paragraphPauseFrameCount: frames
+                pauseFrameCount: frames
             )
             // Another streaming packet from the same item must not repeat the pause.
             output += try conditioner.append(
                 [Float](repeating: 0.5, count: 100),
                 logicalChunkIndex: index,
-                startsParagraph: chunk.startsParagraph,
-                paragraphPauseFrameCount: frames
+                pauseFrameCount: frames
             )
         }
         output += conditioner.finish()
@@ -57,25 +55,25 @@ struct PCMStreamConditionerTests {
     func speechStartOffsets() throws {
         var conditioner = try PCMStreamConditioner(sampleRate: 1_000)
         #expect(conditioner.speechStartFrameOffset(
-            logicalChunkIndex: 0, startsParagraph: true, paragraphPauseFrameCount: 500
+            logicalChunkIndex: 0, pauseFrameCount: 500
         ) == 0)
         _ = try conditioner.append(
             signal(count: 100, phase: 0), logicalChunkIndex: 0,
-            startsParagraph: true, paragraphPauseFrameCount: 0
+            pauseFrameCount: 0
         )
         #expect(conditioner.retainedFrameCount == 8)
         #expect(conditioner.speechStartFrameOffset(
-            logicalChunkIndex: 1, startsParagraph: true, paragraphPauseFrameCount: 500
+            logicalChunkIndex: 1, pauseFrameCount: 500
         ) == 508)
         _ = try conditioner.append(
             signal(count: 100, phase: 100), logicalChunkIndex: 1,
-            startsParagraph: true, paragraphPauseFrameCount: 500
+            pauseFrameCount: 500
         )
         #expect(conditioner.speechStartFrameOffset(
-            logicalChunkIndex: 1, startsParagraph: true, paragraphPauseFrameCount: 500
+            logicalChunkIndex: 1, pauseFrameCount: 500
         ) == 0)
         #expect(conditioner.speechStartFrameOffset(
-            logicalChunkIndex: 2, startsParagraph: false, paragraphPauseFrameCount: 0
+            logicalChunkIndex: 2, pauseFrameCount: 0
         ) == 0)
         _ = conditioner.finish()
         #expect(conditioner.retainedFrameCount == 0)
@@ -87,14 +85,12 @@ struct PCMStreamConditionerTests {
         var output = try conditioner.append(
             signal(count: 20, phase: 0),
             logicalChunkIndex: 0,
-            startsParagraph: true,
-            paragraphPauseFrameCount: 0
+            pauseFrameCount: 0
         )
         output += try conditioner.append(
             signal(count: 20, phase: 20),
             logicalChunkIndex: 0,
-            startsParagraph: true,
-            paragraphPauseFrameCount: 0
+            pauseFrameCount: 0
         )
         output += conditioner.finish()
 
@@ -109,14 +105,12 @@ struct PCMStreamConditionerTests {
         var output = try conditioner.append(
             signal(count: 20, phase: 0),
             logicalChunkIndex: 0,
-            startsParagraph: false,
-            paragraphPauseFrameCount: 0
+            pauseFrameCount: 0
         )
         output += try conditioner.append(
             signal(count: 20, phase: 120),
             logicalChunkIndex: 1,
-            startsParagraph: false,
-            paragraphPauseFrameCount: 0
+            pauseFrameCount: 0
         )
         output += conditioner.finish()
 
@@ -130,14 +124,12 @@ struct PCMStreamConditionerTests {
         var output = try conditioner.append(
             signal(count: 20, phase: 0),
             logicalChunkIndex: 0,
-            startsParagraph: false,
-            paragraphPauseFrameCount: 0
+            pauseFrameCount: 0
         )
         output += try conditioner.append(
             signal(count: 20, phase: 20),
             logicalChunkIndex: 1,
-            startsParagraph: true,
-            paragraphPauseFrameCount: 10
+            pauseFrameCount: 10
         )
         output += conditioner.finish()
 
@@ -155,8 +147,7 @@ struct PCMStreamConditionerTests {
             _ = try conditioner.append(
                 [.nan],
                 logicalChunkIndex: 0,
-                startsParagraph: false,
-                paragraphPauseFrameCount: 0
+                pauseFrameCount: 0
             )
         }
     }
@@ -168,14 +159,12 @@ struct PCMStreamConditionerTests {
         var output = try conditioner.append(
             loud,
             logicalChunkIndex: 0,
-            startsParagraph: false,
-            paragraphPauseFrameCount: 0
+            pauseFrameCount: 0
         )
         output += try conditioner.append(
             loud,
             logicalChunkIndex: 1,
-            startsParagraph: false,
-            paragraphPauseFrameCount: 0
+            pauseFrameCount: 0
         )
         output += conditioner.finish()
 
