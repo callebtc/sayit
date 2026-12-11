@@ -29,7 +29,7 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/arraypress/swift-tts.git",
-            exact: "3.2.1"
+            exact: "4.1.0"
         ),
         .package(
             url: "https://github.com/ml-explore/mlx-swift-lm.git",
@@ -38,7 +38,7 @@ let package = Package(
         .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.6"),
         .package(
             url: "https://github.com/Blaizzy/mlx-audio-swift.git",
-            revision: "cd0a5a594808ff649ae5cd50b3ecea41d71753e8"
+            revision: "ff174ab2e961aa7516dedecf273be54c24b6426d"
         ),
         .package(
             url: "https://github.com/ml-explore/mlx-swift.git",
@@ -90,7 +90,6 @@ let package = Package(
             dependencies: [
                 .product(name: "PlaybackDSP", package: "PlaybackDSP"),
                 .product(name: "DramaTTS", package: "swift-tts"),
-                .product(name: "SupertonicTTS", package: "swift-tts"),
                 .product(name: "SpeechSynthesizer", package: "swift-tts"),
                 "SayItCore",
                 "SayItProtocol",

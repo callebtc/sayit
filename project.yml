@@ -10,7 +10,7 @@ options:
 packages:
   DramaTTS:
     url: https://github.com/arraypress/swift-tts.git
-    exactVersion: 3.2.1
+    exactVersion: 4.1.0
   MLXSwiftLM:
     url: https://github.com/ml-explore/mlx-swift-lm.git
     exactVersion: 3.33.0
@@ -24,7 +24,7 @@ packages:
     exactVersion: 2.9.6
   MLXAudio:
     url: https://github.com/Blaizzy/mlx-audio-swift.git
-    revision: cd0a5a594808ff649ae5cd50b3ecea41d71753e8
+    revision: ff174ab2e961aa7516dedecf273be54c24b6426d
   MLXSwift:
     url: https://github.com/ml-explore/mlx-swift.git
     revision: 00afc1ddefbd31b5440d6423ae7ad34941e13108
@@ -146,8 +146,6 @@ targets:
       - target: DramaTTSLinkage
         link: true
         embed: false
-      - package: DramaTTS
-        product: SupertonicTTS
       - package: PlaybackDSP
         product: PlaybackDSP
       - target: SayItCore

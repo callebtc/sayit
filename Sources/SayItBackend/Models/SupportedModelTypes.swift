@@ -29,7 +29,6 @@ enum SupportedModelTypes {
         ["voxcpm2", "vox_cpm2"],
         ["ming_dense", "dense"],
         ["ming_tiny", "lingv3_tts"],
-        ["supertonic", "supertonic_tts"],
         ["vibevoice_streaming"],
         ["vibevoice"],
         ["voxtral_tts"],
@@ -48,8 +47,6 @@ enum SupportedModelTypes {
             "ming_tiny"
         case "higgs_multimodal_qwen3":
             "higgs_audio_v3"
-        case "supertonic_tts":
-            "supertonic"
         default:
             modelType.lowercased()
         }

@@ -968,8 +968,8 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                         )
                     try checkOperation(operationID)
                     try emit(samples)
-                } else if loadedModel is KokoroModel || loadedModel is SupertonicLibraryModel {
-                    // Kokoro and Supertonic emit a whole text chunk offline.
+                } else if loadedModel is KokoroModel {
+                    // Kokoro emits a whole text chunk offline.
                     // Materialize directly in the serialized task without
                     // spawning an extra stream producer task.
                     let samples = try await SerializedSpeechModel(loadedModel)
@@ -1393,7 +1393,7 @@ actor SynthesisActor: BackendSpeechSynthesizing {
     ) -> (target: Int, minimumLength: Int)? {
         switch modelType {
         case "kokoro", "kokoro_tts", "kitten", "kitten_tts", "omnivoice", "soprano", "soprano_tts",
-             "supertonic", "supertonic_tts", "zonos3", "zonos3_mini", "vibevoice_streaming", "voxtral_tts":
+             "zonos3", "zonos3_mini", "vibevoice_streaming", "voxtral_tts":
             (fastStartFirstChunkTarget, fastStartFirstChunkThreshold)
         case "fish_drama3":
             (dramaFastStartFirstChunkTarget, dramaFastStartFirstChunkThreshold)
@@ -1639,8 +1639,6 @@ actor SynthesisActor: BackendSpeechSynthesizing {
             switch model.modelType.lowercased() {
             case "fish_drama3":
                 candidate = try await DramaLibraryModel.fromDirectory(modelURL)
-            case "supertonic", "supertonic_tts":
-                candidate = try await SupertonicLibraryModel.fromDirectory(modelURL)
             case "omnivoice":
                 let hubCache = ProcessInfo.processInfo.environment[
                     "HF_HUB_CACHE"
@@ -2105,11 +2103,6 @@ actor SynthesisActor: BackendSpeechSynthesizing {
                 throw SynthesisError.speakingPaceUnavailable
             }
             kokoro.speed = Float(pace.rawValue)
-        case "supertonic", "supertonic_tts":
-            guard let supertonic = loadedModel as? SupertonicLibraryModel else {
-                throw SynthesisError.speakingPaceUnavailable
-            }
-            supertonic.speed = Float(pace.rawValue)
         case "zonos3", "zonos3_mini":
             guard loadedModel is Zonos3Model else {
                 throw SynthesisError.speakingPaceUnavailable

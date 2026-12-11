@@ -97,7 +97,6 @@ struct ModelManagerTests {
         #expect(SupportedModelTypes.areCompatible("voxcpm2", "vox_cpm2"))
         #expect(SupportedModelTypes.areCompatible("ming_dense", "dense"))
         #expect(SupportedModelTypes.areCompatible("ming_tiny", "lingv3_tts"))
-        #expect(SupportedModelTypes.areCompatible("supertonic", "supertonic_tts"))
         #expect(SupportedModelTypes.areCompatible("higgs_audio_v3", "higgs_multimodal_qwen3"))
         #expect(SupportedModelTypes.loaderType(for: "gradium_phonon_tts") == "phonon")
         #expect(SupportedModelTypes.loaderType(for: "dense") == "ming_dense")
@@ -154,55 +153,6 @@ struct ModelManagerTests {
         let installed = try #require(await manager.installedURL(for: model.id))
         try Data([9]).write(to: installed.appending(path: "default-voice.safetensors"))
         #expect(await manager.availableVoices(for: model.id) == [])
-    }
-
-    @Test("Supertonic validates ONNX graphs and voice style JSON files")
-    func installsSupertonicSnapshot() async throws {
-        let fixture = try TemporaryBackendFixture(prefix: "SayItSupertonicTests")
-        defer { fixture.remove() }
-        let ttsJSON = Data(#"{"ae":{"sample_rate":44100}}"#.utf8)
-        let indexer = Data("[0,1,2]".utf8)
-        let onnxBytes = Data([1, 2, 3, 4])
-        let voiceStyle = Data(#"{"style_ttl":{"data":[[[0]]],"dims":[1,1,1]}}"#.utf8)
-        let contents: [(String, Data)] = [
-            ("onnx/tts.json", ttsJSON),
-            ("onnx/unicode_indexer.json", indexer),
-            ("onnx/duration_predictor.onnx", onnxBytes),
-            ("onnx/text_encoder.onnx", onnxBytes),
-            ("onnx/vector_estimator.onnx", onnxBytes),
-            ("onnx/vocoder.onnx", onnxBytes),
-            ("voice_styles/F1.json", voiceStyle)
-        ]
-        let model = makeModel(
-            id: "supertonic-test",
-            revision: "revision",
-            modelType: "supertonic",
-            files: contents.map { path, data in
-                ModelFileDescriptor(
-                    path: path, byteCount: Int64(data.count), sha256: sha256(data)
-                )
-            },
-            voices: ["F1"]
-        )
-        let manager = ModelManager(
-            catalog: makeCatalog(models: [model]),
-            directories: fixture.directories,
-            activeModelID: ModelID("other")
-        )
-        let staging = fixture.directories.downloads.appending(
-            path: "supertonic-test-revision.partial"
-        )
-        for (path, data) in contents {
-            let url = staging.appending(path: path)
-            try FileManager.default.createDirectory(
-                at: url.deletingLastPathComponent(),
-                withIntermediateDirectories: true
-            )
-            try data.write(to: url)
-        }
-        try await manager.install(model.id)
-        #expect(await manager.availableVoices(for: model.id) == ["F1"])
-        #expect(await manager.installedURL(for: model.id) != nil)
     }
 
     @Test("A complete staged snapshot installs, reports progress, and removes")

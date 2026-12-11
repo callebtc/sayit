@@ -8,13 +8,13 @@ struct ModelCatalogTests {
     func bundledCatalogIsValid() throws {
         let catalog = try ModelCatalogLoader().bundledCatalog()
 
-        #expect(catalog.models.count == 35)
+        #expect(catalog.models.count == 34)
         #expect(catalog.models.first?.id == ModelID("phonon-31m-en"))
         #expect(catalog.models.allSatisfy { $0.revision.count == 40 })
         #expect(catalog.models.allSatisfy {
             [
                 "0.1.3", "bf14ae0", "624fd54", "624fd54 + DramaTTS 3.2.1",
-                "cd0a5a5", "cd0a5a5 + SupertonicTTS 3.2.1"
+                "cd0a5a5"
             ].contains($0.testedMLXAudioVersion)
         })
     }
@@ -226,7 +226,6 @@ struct ModelCatalogTests {
         #expect(
             supportedIDs == [
                 ModelID("kokoro-bf16"),
-                ModelID("supertonic-3"),
                 ModelID("zonos3-mini")
             ]
         )
@@ -362,7 +361,6 @@ struct ModelCatalogTests {
         #expect(kokoro.capabilities.voiceCloneRequirements == nil)
 
         for id in [
-            "supertonic-3",
             "zonos3-mini",
             "voxcpm2-4bit",
             "ming-3-05b-8bit",
@@ -378,14 +376,7 @@ struct ModelCatalogTests {
             #expect(entry.revision.count == 40, "\(id)")
         }
 
-        let supertonic = try #require(models["supertonic-3"])
-        #expect(supertonic.modelType == "supertonic")
-        #expect(supertonic.stability == .experimental)
-        #expect(supertonic.experience?.note?.localizedCaseInsensitiveContains("glitchy") == true)
-        #expect(supertonic.voices.count == 10)
-        #expect(supertonic.languages.count == 31)
-        #expect(!supertonic.capabilities.languageSelection)
-        #expect(supertonic.supportsNativeSpeakingPace)
+        #expect(models["supertonic-3"] == nil)
 
         let vibeVoice15B = try #require(models["vibevoice-15b"])
         #expect(vibeVoice15B.stability == .experimental)

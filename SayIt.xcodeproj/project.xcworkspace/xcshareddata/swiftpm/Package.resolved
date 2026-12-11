@@ -1,5 +1,5 @@
 {
-  "originHash" : "3491c4ec577235766e0bab0dbf9fd4cde9802ed2b4b848fecd109b2b43d24020",
+  "originHash" : "836db24f6feb6e71fbc3215f613dc92277b2bb5ed6900bb96fed57a69b701b78",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -42,7 +42,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Blaizzy/mlx-audio-swift.git",
       "state" : {
-        "revision" : "cd0a5a594808ff649ae5cd50b3ecea41d71753e8"
+        "revision" : "ff174ab2e961aa7516dedecf273be54c24b6426d"
       }
     },
     {
@@ -60,15 +60,6 @@
       "state" : {
         "revision" : "ca661dc6885f8603e911746838b60d312439a368",
         "version" : "3.33.0"
-      }
-    },
-    {
-      "identity" : "onnxruntime-swift-package-manager",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/microsoft/onnxruntime-swift-package-manager.git",
-      "state" : {
-        "revision" : "b7fb7f7dea8a2469e6335d95a61b8f36d0dc83b2",
-        "version" : "1.24.2"
       }
     },
     {
@@ -193,8 +184,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/huggingface/swift-huggingface.git",
       "state" : {
-        "revision" : "b721959445b617d0bf03910b2b4aced345fd93bf",
-        "version" : "0.9.0"
+        "revision" : "4937896c2202083ddeb7af4396ab6be909c5b572",
+        "version" : "1.0.2"
       }
     },
     {
@@ -337,8 +328,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/arraypress/swift-tts.git",
       "state" : {
-        "revision" : "338c0bc8794ada080ffbf7f492a8b4044f31f709",
-        "version" : "3.2.1"
+        "revision" : "af7a2c0a4607fecb332bd08439d3994e9818cf12",
+        "version" : "4.1.0"
       }
     },
     {

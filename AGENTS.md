@@ -25,7 +25,7 @@ source of truth for the generated `SayIt.xcodeproj`.
 - `xcodegen generate --spec project.yml` refreshes the Xcode project after
   target or build-setting changes.
 
-Development requires macOS 15+, Apple silicon, Xcode with Swift 6.2+, and
+Development requires macOS 15+, Apple silicon, Xcode with Swift 6.3+, and
 XcodeGen.
 
 ## Coding Style & Naming Conventions
