@@ -139,7 +139,7 @@ integration provided by
 
 ## Build from source
 
-Install Xcode with Swift 6.2 or later and
+Install Xcode with Swift 6.3 or later and
 [XcodeGen](https://github.com/yonaskolb/XcodeGen), then run:
 
 ```sh
