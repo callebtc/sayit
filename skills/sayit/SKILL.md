@@ -9,8 +9,8 @@ Use `sayit` as a live companion to the work, not as a text report reader. The
 listener should hear the agent begin, explore, discover, adjust, and finish in
 near real time while the underlying task continues without waiting for speech.
 
-`sayit` owns a shared playback queue. Each invocation appends one utterance,
-and queued utterances play in order without talking over one another.
+Say It owns a shared playback queue. Its CLI defaults to interrupting the
+current utterance. Always enqueue progress updates and the final handoff.
 
 ## Activation is a sticky session mode
 
@@ -47,54 +47,37 @@ Voice mode belongs to the current conversation. A separate thread, fork, or
 side conversation is a new session and does not inherit voice mode unless the
 user activates it there.
 
-## Absolute rule: speech must return instantly
+## Queue speech without waiting for playback
 
-Never run `sayit` in the foreground. Never wait for playback. Never make the
-task depend on TTS completion.
+Once per session, check `command -v sayit` and inspect `sayit help speak` for
+both `--enqueue` and `--detach`. When both are supported, use this command for
+every utterance, including the first update and the final handoff.
 
-Every utterance must be launched disowned in the background with its output
-detached from the tool harness:
-
-```zsh
-sayit "I’m checking the current branch and its recent commits." >/dev/null 2>&1 &!
+```sh
+sayit speak --enqueue --detach "I’m checking the current branch and its recent commits."
 ```
 
-The complete `>/dev/null 2>&1 &!` suffix is mandatory. `&!` disowns the job;
-redirecting both output streams prevents an inherited pipe from keeping the
-tool call open. A bare `sayit "..."`, ordinary `&`, or `2>&1 &!` without
-detaching output can still block or lose playback in some harnesses.
+`--enqueue` preserves earlier speech. `--detach` returns a job ID as soon as
+the service accepts the request. Run the command directly in any macOS shell.
+Leave stderr visible. Shell backgrounding can hide submission failures, and
+no shell options need to change.
 
-For the first utterance, check `command -v sayit` once. A background shell can
-report exit code 0 even when dispatch failed, so treat any launch-time shell
-warning or error as a failed utterance. Do not add a blocking delivery check to
-normal speech. If the user reports that nothing played, troubleshoot then:
-check `sayit service status`, start the service if it is stopped, and retry one
-short audible confirmation before resuming narration.
+Check the exit status and job ID, then immediately continue the task. A
+successful submission confirms acceptance only. Never wait for playback or
+poll the queue during ordinary narration.
 
-> **Coding-agent sandbox note:** Agents such as Codex may run shell commands in
-> a restricted sandbox even though ordinary coding agents do not. In a
-> sandboxed zsh, backgrounding may emit `nice(5) failed: operation not
-> permitted`, and audio access itself may require narrow approval. Keep the
-> normal command above as the default. Only when this sandbox-specific failure
-> occurs, disable zsh background-job priority adjustment and retry with the
-> environment's narrow audio permission:
->
-> ```zsh
-> unsetopt BG_NICE 2>/dev/null || true
-> sayit "I’ve restored spoken updates." >/dev/null 2>&1 &!
-> ```
+### Troubleshooting
 
-After launching an utterance, immediately continue the user’s task. Do not
-poll the speech engine, sleep, wait, or check completion unless the user says
-they cannot hear anything and troubleshooting is now the task.
-
-Use a separate, tiny shell call for speech when that gives control back sooner.
-If speech precedes a shell investigation in the same call, keep it as the first
-line, fully detached, and start the real command immediately on the next line.
-
-When the sandbox note applies and audio needs approval, request it once for the
-narrow `sayit` command. After approval, retain the instant-return pattern for
-every update.
+- If the sandbox blocks the CLI or its connection to the service, request
+  narrow permission for the same command under the host's approval rules.
+  Retry once after permission is granted. Do not repeat an accepted job.
+- If the user reports silence, check `sayit service status` and `sayit status`.
+  Start the service with `sayit service start` if stopped. Use `sayit jobs`
+  only as needed to check the relevant job. Keep unrelated history private.
+  Submit one short audio check and ask whether the listener heard it.
+- A service or permission error does not establish that a flag is missing.
+  Diagnose the failure before switching commands. If speech remains
+  unavailable, tell the user in text and continue the task.
 
 ## The live narration loop
 
@@ -213,22 +196,24 @@ sentence in plain language rather than risking shell interpretation. Do not
 combine a speech launch with unrelated globs or cleanup commands that could
 abort the line before the utterance is queued.
 
-## Availability and fallback
+## Older versions and fallback
 
-Check `command -v sayit` once when needed. If it is unavailable on macOS, use
-the built-in `say` command with the same instant-return contract:
+If an older CLI supports `--enqueue` but lacks `--detach`, submit
+`sayit speak --enqueue "Progress update"` through the agent host's asynchronous
+process runner. Return to work immediately and keep diagnostics available.
 
-```zsh
-say "I’ll keep you updated while I investigate." >/dev/null 2>&1 &!
-```
+If Say It is absent or lacks `--enqueue`, use the macOS `say` command when
+available. Run `say "Progress update"` asynchronously through the host.
+Only run one fallback speaker at a time. Coalesce pending updates while it
+is busy so voices never overlap.
 
-If neither command exists, say so in text and continue the task without
-pretending audio was delivered.
+If the host cannot run the fallback asynchronously, or neither command is
+available, explain the limitation in text and continue without blocking.
 
 ## Anti-patterns
 
 - Silent research followed by one giant spoken report.
-- Foreground speech or any wait for playback.
+- Waiting for playback, suppressing errors, or assuming submission means the listener heard audio.
 - Treating the TTS process as part of task success.
 - Treating a completed task or written final response as automatic voice-mode
   deactivation.
