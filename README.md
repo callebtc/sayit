@@ -121,6 +121,16 @@ concise written updates for details you may need to copy. Resolve the path
 again after upgrading Say It so the guidance stays aligned with the installed
 CLI.
 
+For live updates, use the same command as the skill.
+
+```sh
+sayit speak --enqueue --detach "The tests passed."
+```
+
+By default, a new speech request interrupts the current one. `--enqueue`
+keeps earlier speech playing, and `--detach` prints the job ID as soon as the
+service accepts the request. The shell can continue immediately.
+
 ## Architecture
 
 The native SwiftUI frontend is separate from a per-user backend service that
