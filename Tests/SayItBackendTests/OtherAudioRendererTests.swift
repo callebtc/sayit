@@ -22,20 +22,34 @@ struct OtherAudioRendererTests {
         #expect(output.allSatisfy { $0 == 0 })
     }
 
-    @Test("Gain ramps smoothly to the target and stays there")
-    func gainRampsToTarget() throws {
+    @Test("Audio that cannot be replayed is not detected")
+    func requiresSomewhereToReplay() {
         let renderer = OtherAudioRenderer(sampleRate: sampleRate)
-        renderer.setTargetGain(0.2)
+        _ = render(renderer, [stereo(0.5, frames: 64)], hasOutput: false)
+        #expect(!renderer.hasDetectedAudio)
+    }
+
+    @Test(
+        "Gain ramps down from full volume and back without dropping out",
+        arguments: [Float(0), 0.2, 0.9]
+    )
+    func gainRampsToTarget(level: Float) throws {
+        let renderer = OtherAudioRenderer(sampleRate: sampleRate)
+        renderer.setTargetGain(level)
+        // Listening before the takeover must not move the gain.
+        _ = render(renderer, [stereo(1, frames: 500)])
         renderer.startReplaying()
 
-        let lowered = render(renderer, [stereo(1, frames: 200)])
+        let lowered = render(renderer, [stereo(1, frames: 310)])
+        #expect(try #require(lowered.first) > 0.99)
+        #expect(try #require(lowered.min()) >= level - 0.0001)
         for index in 2..<lowered.count {
             #expect(abs(lowered[index] - lowered[index - 2]) < 0.0034)
         }
-        #expect(abs(try #require(lowered.last) - 0.2) < 0.0001)
+        #expect(abs(try #require(lowered.last) - level) < 0.0001)
 
         renderer.setTargetGain(1)
-        let restored = render(renderer, [stereo(1, frames: 300)])
+        let restored = render(renderer, [stereo(1, frames: 310)])
         #expect(abs(try #require(restored.last) - 1) < 0.0001)
     }
 
@@ -66,11 +80,8 @@ struct OtherAudioRendererTests {
 
     @Test("Differing channel counts keep frames aligned")
     func mapsChannels() {
-        let renderer = OtherAudioRenderer(sampleRate: 1)
-        renderer.setTargetGain(1)
+        let renderer = OtherAudioRenderer(sampleRate: sampleRate)
         renderer.startReplaying()
-        let warmUp = Stream(channels: 2, samples: [0, 0, 0, 0, 0, 0, 0, 0])
-        _ = render(renderer, [warmUp], outputChannels: 4)
         let output = render(
             renderer,
             [Stream(channels: 2, samples: [0.1, 0.2, 0.3, 0.4])],
@@ -91,7 +102,8 @@ struct OtherAudioRendererTests {
     private func render(
         _ renderer: OtherAudioRenderer,
         _ inputs: [Stream],
-        outputChannels: Int = 2
+        outputChannels: Int = 2,
+        hasOutput: Bool = true
     ) -> [Float] {
         let input = AudioBufferList.allocate(maximumBuffers: inputs.count)
         defer { input.unsafeMutablePointer.deallocate() }
@@ -114,6 +126,7 @@ struct OtherAudioRendererTests {
         let output = AudioBufferList.allocate(maximumBuffers: 1)
         defer { output.unsafeMutablePointer.deallocate() }
         output[0] = AudioBuffer(samples, numberOfChannels: outputChannels)
+        output.count = hasOutput ? 1 : 0
 
         renderer.render(
             input: input.unsafePointer,
