@@ -11,18 +11,19 @@ final class OtherAudioRenderer: @unchecked Sendable {
     static let fullRampDuration = 0.3
 
     private let gainStep: Float
-    private let targetGainBits = Atomic<UInt32>(Float.zero.bitPattern)
+    private let targetGainBits = Atomic<UInt32>(Float(1).bitPattern)
     private let replaysAudio = Atomic<Bool>(false)
     private let detectedAudio = Atomic<Bool>(false)
-    // Accessed only by the audio thread.
-    private var gain: Float = 0
+    // Accessed only by the audio thread. Starts at full volume so replaying
+    // continues from the original loudness instead of from silence.
+    private var gain: Float = 1
 
     init(sampleRate: Double) {
         gainStep = Float(1 / (Self.fullRampDuration * max(sampleRate, 1)))
     }
 
-    /// True once a tap has delivered real samples. A tap without permission
-    /// reports success but only ever delivers zeros.
+    /// True once a tap has delivered real samples that can also be replayed. A
+    /// tap without permission reports success but only ever delivers zeros.
     var hasDetectedAudio: Bool {
         detectedAudio.load(ordering: .relaxed)
     }
@@ -56,9 +57,14 @@ final class OtherAudioRenderer: @unchecked Sendable {
         }
 
         // Tap streams follow any input streams the hardware itself has.
+        // Without somewhere to replay it, audio must not count as detected:
+        // the original would be muted with nothing to take its place.
         guard let source = inputs.last,
               let sourceData = source.mData,
-              source.mNumberChannels > 0 else {
+              source.mNumberChannels > 0,
+              let destination = outputs.first,
+              let destinationData = destination.mData,
+              destination.mNumberChannels > 0 else {
             return
         }
         let sourceSamples = sourceData.assumingMemoryBound(to: Float.self)
@@ -76,12 +82,7 @@ final class OtherAudioRenderer: @unchecked Sendable {
             if peak > 0 { detectedAudio.store(true, ordering: .relaxed) }
         }
 
-        guard replaysAudio.load(ordering: .relaxed),
-              let destination = outputs.first,
-              let destinationData = destination.mData,
-              destination.mNumberChannels > 0 else {
-            return
-        }
+        guard replaysAudio.load(ordering: .relaxed) else { return }
         let destinationSamples = destinationData.assumingMemoryBound(
             to: Float.self
         )

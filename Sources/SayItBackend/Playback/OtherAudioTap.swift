@@ -113,10 +113,7 @@ final class OtherAudioTap {
             of: kAudioTapPropertyFormat,
             default: AudioStreamBasicDescription()
         )
-        guard format.mFormatID == kAudioFormatLinearPCM,
-              format.mFormatFlags & kAudioFormatFlagIsFloat != 0,
-              format.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0,
-              format.mBitsPerChannel == 32 else {
+        guard format.isInterleavedFloat32 else {
             throw OtherAudioTapError.unsupportedFormat
         }
 
@@ -144,6 +141,7 @@ final class OtherAudioTap {
             ),
             "create aggregate device"
         )
+        try requireReplayableOutput()
 
         try check(
             AudioDeviceCreateIOProcIDWithBlock(
@@ -159,26 +157,30 @@ final class OtherAudioTap {
         try check(AudioDeviceStart(aggregateID, ioProcID), "start tap")
     }
 
+    /// Multi-Output and Aggregate devices cannot be nested. Core Audio reports
+    /// success for them but provides no output, so muting the original audio
+    /// would silence it completely.
+    private func requireReplayableOutput() throws {
+        let streams = try aggregateID.streams(in: kAudioObjectPropertyScopeOutput)
+        guard let stream = streams.first else {
+            throw OtherAudioTapError.unsupportedOutputDevice
+        }
+        let format: AudioStreamBasicDescription = try stream.value(
+            of: kAudioStreamPropertyVirtualFormat,
+            default: AudioStreamBasicDescription()
+        )
+        guard format.isInterleavedFloat32 else {
+            throw OtherAudioTapError.unsupportedFormat
+        }
+    }
+
     /// Headsets can expose a microphone on the same device. Only the tap may be
     /// read; leaving other inputs enabled would open the microphone.
     private func disableHardwareInputs() throws {
         guard let ioProcID else { return }
-        var streams = AudioObjectPropertyAddress(
-            kAudioDevicePropertyStreams,
-            scope: kAudioObjectPropertyScopeInput
-        )
-        var byteCount: UInt32 = 0
-        try check(
-            AudioObjectGetPropertyDataSize(
-                aggregateID,
-                &streams,
-                0,
-                nil,
-                &byteCount
-            ),
-            "count input streams"
-        )
-        let streamCount = Int(byteCount) / MemoryLayout<AudioObjectID>.size
+        let streamCount = try aggregateID.streams(
+            in: kAudioObjectPropertyScopeInput
+        ).count
         guard streamCount > 0 else {
             throw OtherAudioTapError.unsupportedFormat
         }
@@ -266,8 +268,51 @@ private extension AudioObjectPropertyAddress {
     }
 }
 
+private extension AudioStreamBasicDescription {
+    var isInterleavedFloat32: Bool {
+        mFormatID == kAudioFormatLinearPCM
+            && mFormatFlags & kAudioFormatFlagIsFloat != 0
+            && mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0
+            && mBitsPerChannel == 32
+    }
+}
+
 private extension AudioObjectID {
     static let system = AudioObjectID(kAudioObjectSystemObject)
+
+    func streams(
+        in scope: AudioObjectPropertyScope
+    ) throws -> [AudioObjectID] {
+        var address = AudioObjectPropertyAddress(
+            kAudioDevicePropertyStreams,
+            scope: scope
+        )
+        var byteCount: UInt32 = 0
+        try check(
+            AudioObjectGetPropertyDataSize(self, &address, 0, nil, &byteCount),
+            "count streams"
+        )
+        let capacity = Int(byteCount) / MemoryLayout<AudioObjectID>.size
+        guard capacity > 0 else { return [] }
+        var streams = [AudioObjectID](
+            repeating: kAudioObjectUnknown,
+            count: capacity
+        )
+        try check(
+            AudioObjectGetPropertyData(
+                self,
+                &address,
+                0,
+                nil,
+                &byteCount,
+                &streams
+            ),
+            "read streams"
+        )
+        return Array(
+            streams.prefix(Int(byteCount) / MemoryLayout<AudioObjectID>.size)
+        )
+    }
 
     func value<Value: BitwiseCopyable>(
         of selector: AudioObjectPropertySelector,
