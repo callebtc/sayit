@@ -990,6 +990,9 @@ struct BackendServiceCommandTests {
         value.volume = -0.1
         invalidCases.append((value, "settings.invalid_volume"))
         value = original
+        value.otherAudioLevel = 1.1
+        invalidCases.append((value, "settings.invalid_other_audio_level"))
+        value = original
         value.chunkCharacterTarget = 0
         invalidCases.append((value, "settings.invalid_chunk_size"))
         value = original
@@ -1018,6 +1021,8 @@ struct BackendServiceCommandTests {
         updated.rewindInterval = 7
         updated.forwardInterval = 42
         updated.showNowPlayingTitles = true
+        updated.lowersOtherAudio = true
+        updated.otherAudioLevel = 0.35
         updated.httpEnabled = true
         updated.httpPort = 49_999
         updated.chunkCharacterTarget = 1
@@ -1037,6 +1042,7 @@ struct BackendServiceCommandTests {
         #expect(fixture.playback.backwardSkipInterval == 7)
         #expect(fixture.playback.forwardSkipInterval == 42)
         #expect(fixture.playback.showTitleInNowPlaying)
+        #expect(fixture.audioDucker.events == [.requestAccess])
         #expect(
             httpConfigurations.last
                 == HTTPServiceConfiguration(
@@ -1063,6 +1069,45 @@ struct BackendServiceCommandTests {
                     port: 49_999
                 )
         )
+    }
+
+    @Test("Playback lowers other audio only while the setting is enabled")
+    func playbackLowersOtherAudio() async throws {
+        let fixture = try ServiceFixture()
+        defer { fixture.remove() }
+        await fixture.service.start()
+        fixture.playback.prepare(
+            requestID: UUID(),
+            title: "Title",
+            estimatedDuration: 1,
+            modelID: nil
+        )
+        fixture.playback.play()
+        #expect(fixture.audioDucker.events.isEmpty)
+
+        var settings = try snapshot(
+            await fixture.service.handle(.init(command: .snapshot))
+        ).settings
+        settings.lowersOtherAudio = true
+        settings.otherAudioLevel = 0.4
+        #expect(
+            isAccepted(
+                await fixture.service.handle(
+                    .init(command: .updateSettings(settings))
+                )
+            )
+        )
+        #expect(fixture.audioDucker.events == [.lower(0.4), .requestAccess])
+
+        settings.lowersOtherAudio = false
+        #expect(
+            isAccepted(
+                await fixture.service.handle(
+                    .init(command: .updateSettings(settings))
+                )
+            )
+        )
+        #expect(fixture.audioDucker.events.last == .restore)
     }
 
     @Test("Submission validation and queue commands are deterministic")
@@ -3058,6 +3103,7 @@ private final class ServiceFixture {
     let root: URL
     let directories: AppDirectories
     let playback: RecordingBackendPlayback
+    let audioDucker = RecordingAudioDucker()
     let synthesizer: DeterministicSynthesizer
     let service: SayItBackendService
     let seedModelID = "qwen3-06b-base-8bit"
@@ -3112,6 +3158,7 @@ private final class ServiceFixture {
             directories: directories,
             serviceVersion: "test-version",
             playback: playback,
+            audioDucker: audioDucker,
             synthesizer: synthesizer,
             catalogOverride: downloadCatalog,
             modelManagerOverride: modelManager,

@@ -11,6 +11,7 @@ public final class SayItBackendService: SayItService {
     private let synthesizer: any BackendSpeechSynthesizing
     private let textCleaner = TextCleaner()
     private let playback: any BackendPlaybackControlling
+    private let audioDucking: AudioDuckingCoordinator
     private let history: HistoryStore
     private let audioArchive: AudioArchive
     private let voiceAudioArchive: AudioArchive
@@ -146,6 +147,7 @@ public final class SayItBackendService: SayItService {
         directories: AppDirectories,
         serviceVersion: String = "0.1.0",
         playback: any BackendPlaybackControlling,
+        audioDucker: any AudioDucking = SystemAudioDucker(),
         synthesizer: (any BackendSpeechSynthesizing)? = nil,
         catalogOverride: ModelCatalog? = nil,
         modelManagerOverride: ModelManager? = nil,
@@ -155,6 +157,7 @@ public final class SayItBackendService: SayItService {
         self.directories = directories
         self.serviceVersion = serviceVersion
         self.playback = playback
+        audioDucking = AudioDuckingCoordinator(ducker: audioDucker)
         self.synthesisStallTimeout = synthesisStallTimeout
         if let eventSleep {
             eventHub = ServiceEventHub(sleep: eventSleep)
@@ -2327,6 +2330,7 @@ public final class SayItBackendService: SayItService {
     }
 
     private func playbackStateDidChange(_ state: PlaybackState) {
+        audioDucking.playbackStateDidChange(state)
         if var timing = requestTiming {
             var events: [DiagnosticEvent] = []
             func milliseconds(since start: ContinuousClock.Instant) -> Int {
@@ -3421,6 +3425,12 @@ public final class SayItBackendService: SayItService {
                 message: "Volume must be between 0 and 2."
             )
         }
+        guard (0...1).contains(settings.otherAudioLevel) else {
+            throw ServiceFailure(
+                code: "settings.invalid_other_audio_level",
+                message: "The level for other audio must be between 0 and 1."
+            )
+        }
         guard (1...5_000).contains(settings.chunkCharacterTarget) else {
             throw ServiceFailure(
                 code: "settings.invalid_chunk_size",
@@ -3455,6 +3465,10 @@ public final class SayItBackendService: SayItService {
             httpServiceConfigurationHandler?(httpServiceConfiguration)
         }
         applyPlaybackSettings(settings)
+        if settings.lowersOtherAudio, !previousSettings.lowersOtherAudio {
+            // Ask while the user is looking at the setting, not mid-sentence.
+            audioDucking.requestAccess()
+        }
         await synthesizer.updateConfiguration(
             chunkTarget: settings.chunkCharacterTarget,
             chunkDelay: settings.chunkDelaySeconds,
@@ -3482,6 +3496,10 @@ public final class SayItBackendService: SayItService {
         playback.backwardSkipInterval = settings.rewindInterval
         playback.forwardSkipInterval = settings.forwardInterval
         playback.showTitleInNowPlaying = settings.showNowPlayingTitles
+        audioDucking.configure(
+            isEnabled: settings.lowersOtherAudio,
+            level: settings.otherAudioLevel
+        )
     }
 
     private var httpServiceConfiguration: HTTPServiceConfiguration {

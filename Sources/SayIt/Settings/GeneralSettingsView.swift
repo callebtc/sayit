@@ -1,3 +1,4 @@
+import AppKit
 import ServiceManagement
 import SwiftUI
 
@@ -50,7 +51,7 @@ struct GeneralSettingsView: View {
                 )
             }
 
-            Section("Playback") {
+            Section {
                 Picker("Rewind interval", selection: $settings.rewindInterval) {
                     ForEach([5.0, 10, 15, 30], id: \.self) {
                         Text("\(Int($0)) seconds").tag($0)
@@ -67,6 +68,37 @@ struct GeneralSettingsView: View {
                 }
                 .onChange(of: settings.forwardInterval) { _, interval in
                     updateForwardInterval(interval)
+                }
+
+                Toggle(
+                    "Lower other audio while speaking",
+                    isOn: $settings.lowersOtherAudio
+                )
+                if settings.lowersOtherAudio {
+                    Group {
+                        advancedSlider(
+                            title: "Other audio level",
+                            value: $settings.otherAudioLevel,
+                            range: 0...0.9,
+                            step: 0.05,
+                            label: otherAudioLevelLabel
+                        )
+                        LabeledContent("System audio access") {
+                            Button(
+                                "Open Settings…",
+                                action: openSystemAudioSettings
+                            )
+                        }
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            } header: {
+                Text("Playback")
+            } footer: {
+                if settings.lowersOtherAudio {
+                    Text(
+                        "Music, video, and other apps return to their normal volume when speech pauses or ends. macOS asks for System Audio Recording access to allow this. Say It never saves or sends that audio."
+                    )
                 }
             }
 
@@ -179,6 +211,10 @@ struct GeneralSettingsView: View {
             DesignTokens.smoothAnimation,
             value: settings.textCleaningEnabled
         )
+        .animation(
+            DesignTokens.smoothAnimation,
+            value: settings.lowersOtherAudio
+        )
         .task {
             state.launchAtLogin.refresh()
             launchAtLogin = state.launchAtLogin.isEnabled
@@ -210,11 +246,29 @@ struct GeneralSettingsView: View {
             if let step {
                 Slider(value: value, in: range, step: step)
                     .accessibilityLabel(title)
+                    .accessibilityValue(label)
             } else {
                 Slider(value: value, in: range)
                     .accessibilityLabel(title)
+                    .accessibilityValue(label)
             }
         }
+    }
+
+    private var otherAudioLevelLabel: String {
+        let level = state.settings.otherAudioLevel
+        return level < 0.025
+            ? "Muted"
+            : level.formatted(.percent.precision(.fractionLength(0)))
+    }
+
+    private func openSystemAudioSettings() {
+        guard let url = URL(
+            string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture"
+        ) else {
+            return
+        }
+        NSWorkspace.shared.open(url)
     }
 
     private func updateRewindInterval(_ interval: Double) {

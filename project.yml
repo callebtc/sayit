@@ -230,6 +230,8 @@ targets:
         com.apple.security.app-sandbox: true
         com.apple.security.application-groups:
           - group.sh.sayit.mac
+        # Required to read other apps' audio while lowering it during speech.
+        com.apple.security.device.audio-input: true
         com.apple.security.network.client: true
         com.apple.security.network.server: true
     dependencies:
@@ -255,6 +257,9 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Config/SayItAgent.entitlements
         EXECUTABLE_NAME: SayItAgent
         GENERATE_INFOPLIST_FILE: true
+        # Repeats the app's NSAudioCaptureUsageDescription in case macOS treats
+        # the agent as its own requester. Xcode has no INFOPLIST_KEY for it.
+        INFOPLIST_FILE: Config/SayItAgent-Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Say It Background Service
         INFOPLIST_KEY_LSBackgroundOnly: true
         INFOPLIST_KEY_LSMinimumSystemVersion: "$(MACOSX_DEPLOYMENT_TARGET)"
@@ -336,6 +341,9 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSMinimumSystemVersion: "$(MACOSX_DEPLOYMENT_TARGET)"
         LSUIElement: true
+        # macOS attributes the embedded agent's request to this app and refuses it
+        # without prompting if this text is missing here.
+        NSAudioCaptureUsageDescription: Say It uses system audio only to lower the volume of other apps while it speaks. Nothing is recorded or saved.
         NSMicrophoneUsageDescription: Say It uses the microphone only when you choose to record a local voice reference.
         SUFeedURL: "$(SAYIT_UPDATE_FEED_URL)"
         SUPublicEDKey: aYJwSZLrVeSxVjJ71m9qondDl/zSMxFlWD8FIgtWrBE=
