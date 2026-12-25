@@ -79,6 +79,33 @@ struct AppSettingsTests {
         #expect(restoredSettings.volume == 0)
     }
 
+    @Test("Lowering other audio is off by default and persists")
+    @MainActor
+    func lowersOtherAudioPersists() throws {
+        let suiteName = "SayItTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer {
+            defaults.removePersistentDomain(forName: suiteName)
+        }
+
+        let settings = AppSettings(defaults: defaults)
+        #expect(!settings.lowersOtherAudio)
+        #expect(settings.otherAudioLevel == 0.2)
+
+        settings.lowersOtherAudio = true
+        settings.otherAudioLevel = 0
+
+        let restored = AppSettings(defaults: defaults)
+        #expect(restored.lowersOtherAudio)
+        #expect(restored.otherAudioLevel == 0)
+        #expect(restored.backendSnapshot().lowersOtherAudio)
+        #expect(restored.backendSnapshot().otherAudioLevel == 0)
+
+        restored.apply(BackendSettingsSnapshot(otherAudioLevel: 0.5))
+        #expect(!restored.lowersOtherAudio)
+        #expect(restored.otherAudioLevel == 0.5)
+    }
+
     @Test("Voice selections persist independently for each model")
     @MainActor
     func voiceSelectionsPersistPerModel() throws {

@@ -6,6 +6,14 @@ Events, or broad filesystem access. Its optional selection shortcut uses a
 dedicated Accessibility helper only when the user explicitly configures access
 or invokes that shortcut.
 
+Lowering other apps while speaking is off by default. When enabled, the speech
+agent uses a Core Audio process tap, which macOS protects with the System Audio
+Recording permission. Audio from other apps is held only in the current render
+buffer, played back at the chosen level, and never stored, logged, or sent. The
+tap exists only around speech playback, apart from a one-second check that
+prompts for permission when the setting is turned on. Microphone streams on the
+output device are disabled before the tap starts.
+
 The app stores only cleaned plain text in history. Diagnostic events use stable
 codes and allowlisted numeric or categorical metadata; source text, access
 tokens, local paths, exported filenames, machine names, and account names are

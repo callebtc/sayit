@@ -24,6 +24,9 @@ stay on your Mac.
 - **A native menu-bar player.** Read the clipboard, pause, seek, change playback
   speed, follow the spoken text, and revisit history without leaving your
   current app.
+- **Hear speech over your music.** Optionally lower every other app while Say It
+  speaks, to a level you choose, with **Settings → General → Lower other audio
+  while speaking**.
 - **Open models from Hugging Face.** Download supported MLX models in the app,
   including [Qwen3 TTS](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit),
   [Kokoro](https://huggingface.co/mlx-community/Kokoro-82M-bf16),
